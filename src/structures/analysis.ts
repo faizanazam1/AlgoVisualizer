@@ -9,6 +9,8 @@ import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
 import { layoutLinked, linkNodeClasses } from './linkedList'
+import { recordSize } from './record'
+import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -31,6 +33,8 @@ export interface Analysis {
   readonly structures: readonly StructureInfo[]
   // The Structure index of every Heap object delivered in the Trace.
   readonly structureOf: ReadonlyMap<number, number>
+  // The Trace-wide tree facts (ticket 16), which the tree Views need to lay out a Step.
+  readonly trees: TreeFacts
 }
 
 export interface LabelRef {
@@ -50,6 +54,20 @@ export function refsOf(obj: HeapObj): ReadonlySet<number> {
   return refs
 }
 
+const rootRefCache = new WeakMap<HeapObj, ReadonlySet<number>>()
+
+// The ids that find a Structure's entry points: as refsOf, but a `parent` attribute does not count, since a child refers to
+// its parent and the parent is still the entry point (ticket 16).
+function rootRefsOf(obj: HeapObj): ReadonlySet<number> {
+  if (obj.t !== 'instance' || !(PARENT in obj.attrs)) return refsOf(obj)
+  let refs = rootRefCache.get(obj)
+  if (!refs) {
+    const attrs = Object.fromEntries(Object.entries(obj.attrs).filter(([name]) => name !== PARENT))
+    rootRefCache.set(obj, (refs = objectRefs({ t: 'instance', cls: obj.cls, attrs })))
+  }
+  return refs
+}
+
 // The members of a Structure that are present in the heap, ascending. Roots are the present members that no
 // other present member refers to (the entry points); a Structure with a cycle and no entry point uses all of them.
 export function presentRoots(members: readonly number[], heap: ReadonlyMap<number, HeapObj>): { present: number[]; roots: number[] } {
@@ -57,7 +75,7 @@ export function presentRoots(members: readonly number[], heap: ReadonlyMap<numbe
   const presentSet = new Set(present)
   const referenced = new Set<number>()
   for (const id of present) {
-    for (const to of refsOf(heap.get(id)!)) if (to !== id && presentSet.has(to)) referenced.add(to)
+    for (const to of rootRefsOf(heap.get(id)!)) if (to !== id && presentSet.has(to)) referenced.add(to)
   }
   const roots = present.filter((id) => !referenced.has(id))
   return { present, roots: roots.length > 0 ? roots : present }
@@ -101,6 +119,8 @@ interface Working {
   refs: Map<string, LabelRef>
   // The Heap object types among the members, over the lifetime (a deque is a runtime shape, ticket 14).
   kinds: Set<string>
+  // Whether a member has been a tree node at some Step (ticket 16).
+  nodes: boolean
   alive: boolean[]
   size: Record<ViewId, Size>
 }
@@ -112,6 +132,10 @@ const NO_SIZES: Record<ViewId, Size> = {
   hashMap: NO_SIZE,
   set: NO_SIZE,
   linked: NO_SIZE,
+  binary: NO_SIZE,
+  nary: NO_SIZE,
+  trie: NO_SIZE,
+  record: NO_SIZE,
   raw: NO_SIZE,
 }
 
@@ -131,7 +155,7 @@ function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
 function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>): Evidence {
   const ops = new Set<string>()
   for (const ref of w.refs.values()) for (const op of usage.get(refKey(ref.func, ref.name)) ?? []) ops.add(op)
-  return { ops, names: w.labels, deque: w.kinds.has('deque') }
+  return { ops, names: w.labels, deque: w.kinds.has('deque'), nodes: w.nodes }
 }
 
 function analyse(trace: Trace): Analysis {
@@ -144,13 +168,15 @@ function analyse(trace: Trace): Analysis {
     labels: new Set<string>(),
     refs: new Map<string, LabelRef>(),
     kinds: new Set<string>(),
+    nodes: false,
     alive: DETECTORS.map(() => true),
     size: NO_SIZES,
   }))
   const active: number[] = []
   const heap = new Map<number, HeapObj>()
   const frames = new Map<number, Frame>()
-  const ctx = { heap, nodeClasses: linkNodeClasses(trace.steps) }
+  const trees = treeFactsOf(trace.steps)
+  const ctx = { heap, nodeClasses: linkNodeClasses(trace.steps), ...trees }
   // The current roots of each Structure, as of the last Step that changed it.
   const rootsOf = new Map<number, Set<number>>()
 
@@ -188,11 +214,12 @@ function analyse(trace: Trace): Analysis {
       rootsOf.set(s, new Set(roots))
       const objs = present.map((id) => heap.get(id)!)
       const rootObjs = roots.map((id) => heap.get(id)!)
-      const shape = { members: objs, roots: rootObjs, ctx }
+      const shape = { ids: present, members: objs, roots: rootObjs, ctx }
       DETECTORS.forEach((detector, d) => {
         w.alive[d] = w.alive[d] && detector.fits(shape)
       })
       for (const obj of objs) w.kinds.add(obj.t)
+      if (!w.nodes) w.nodes = objs.some((obj) => nodeSlotsOf(obj, ctx) !== null)
       const lists = rootObjs.filter((obj) => obj.t === 'list')
       const sequences = rootObjs.filter(isSequence)
       w.size = {
@@ -203,6 +230,10 @@ function analyse(trace: Trace): Analysis {
         set: maxSize(w.size.set, rowsSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
         linked: maxSize(w.size.linked, layoutLinked(present, heap).size),
+        binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary')),
+        nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary')),
+        trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie')),
+        record: maxSize(w.size.record, recordSize(objs.filter((obj) => obj.t === 'instance').map((obj) => Object.keys(obj.attrs).length))),
       }
     }
 
@@ -253,7 +284,7 @@ function analyse(trace: Trace): Analysis {
       size: w.size,
     }
   })
-  return { structures, structureOf }
+  return { structures, structureOf, trees }
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()

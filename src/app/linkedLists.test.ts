@@ -94,11 +94,11 @@ describe('structural fallback (D36)', () => {
     expect(body.edges.every((e) => e.kind === 'next')).toBe(true)
   })
 
-  it('a user class that is not a list node (its attribute holds a list, not a node) is drawn raw', () => {
+  it('a user class that is not a list node (its attribute holds a list, not a node) is drawn as a record (ticket 16)', () => {
     const state = openTrace(loadFixture('structures_attr_list'))
     const card = onlyCard(sceneAt(state, lastIndex(state)))
-    expect(card.view).toBe('raw')
-    expect(card.views.map((v) => v.view)).toEqual(['raw'])
+    expect(card.view).toBe('record')
+    expect(card.views.map((v) => v.view)).toEqual(['record', 'raw'])
   })
 })
 

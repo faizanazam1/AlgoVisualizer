@@ -9,6 +9,8 @@ import { HashMapView } from '../views/HashMapView'
 import { LinkedListView } from '../views/LinkedListView'
 import { QueueView } from '../views/QueueView'
 import { RawView } from '../views/RawView'
+import { RecordView } from '../views/RecordView'
+import { TreeView } from '../views/TreeView'
 import { SetView } from '../views/SetView'
 import { StackView } from '../views/StackView'
 
@@ -27,6 +29,10 @@ function BodyView({ body }: { body: CardScene['body'] }) {
       return <HashMapView body={body} />
     case 'linked':
       return <LinkedListView body={body} />
+    case 'tree':
+      return <TreeView body={body} />
+    case 'record':
+      return <RecordView body={body} />
     case 'raw':
       return <RawView body={body} />
   }

@@ -72,12 +72,14 @@ describe('grouping and merging (ADR-0001)', () => {
     expect(groups.body.kind === 'hashMap' && groups.body.maps.map((m) => m.id)).toEqual([4])
   })
 
-  it('a container owned by a node is part of the node Card (an n-ary tree is one Card)', () => {
+  it('a container owned by a node is part of the node Card (an n-ary tree is one Card, ticket 16)', () => {
     const scene = sceneAtEnd('structures_children')
     expect(scene.canvas.cards).toHaveLength(1)
     const [card] = scene.canvas.cards
     expect(card.title).toBe('root')
-    expect(card.body.kind === 'raw' && card.body.blocks).toHaveLength(6)
+    // Three tree nodes; their children lists are part of the drawing, not Cards of their own.
+    expect(card.view).toBe('nary')
+    expect(card.body.kind === 'tree' && card.body.nodes).toHaveLength(3)
     expect(sceneAtEnd('structures_attr_list').canvas.cards.map((c) => c.title)).toEqual(['bag'])
   })
 
@@ -173,10 +175,10 @@ describe('Candidates (D9, D34)', () => {
     expect(card.views.map((v) => v.label)).toEqual(['Array', 'Raw value'])
   })
 
-  it('an instance that is not a list node offers only the raw-value View, a dict offers the hash map first (ticket 14), and a linked list offers the linked View first (ticket 15)', () => {
-    expect(sceneAtEnd('structures_attr_list').canvas.cards.map((c) => c.views.map((v) => v.view))).toEqual([['raw']])
+  it('an instance that is not a list or tree node offers the record View, then the raw-value View; a dict offers the hash map first (ticket 14), and a linked list offers the linked View first (ticket 15)', () => {
+    expect(sceneAtEnd('structures_attr_list').canvas.cards.map((c) => c.views.map((v) => v.view))).toEqual([['record', 'raw']])
     expect(cardByKey(sceneAtEnd('structures_nested'), '<module>::groups').views.map((v) => v.view)).toEqual(['hashMap', 'raw'])
-    expect(cardByKey(sceneAtEnd('structures_merge'), '<module>::tail').views.map((v) => v.view)).toEqual(['linked', 'raw'])
+    expect(cardByKey(sceneAtEnd('structures_merge'), '<module>::tail').views.map((v) => v.view)).toEqual(['linked', 'record', 'raw'])
   })
 
   it('a Candidate that fails at any Step of the lifetime is not offered, even at Steps where it holds', () => {

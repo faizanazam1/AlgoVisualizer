@@ -9,6 +9,7 @@ import { clampContent, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowMarks } from './labels'
 import { chainNamesOf, layoutLinked, nodeValueAttrs, type LinkedEdge, type LinkedNode } from './linkedList'
+import { layoutTree, PARENT, type Instance, type NodeSlots, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
 export interface CardPref {
@@ -94,6 +95,50 @@ export interface LinkedBody {
   readonly edges: readonly LinkedEdge[]
 }
 
+export interface TreeNodeScene {
+  readonly id: number
+  readonly x: number
+  readonly y: number
+  // The node's values as text; a node with none shows its class (as a linked list node does).
+  readonly text: string
+  // The hover text: the text, and the parent's text when there is a parent (`parent` is never drawn, ticket 16).
+  readonly title: string
+  // The Selected Frame's variables that point at this node, or at a handle holding it (D27), in local order.
+  readonly labels: readonly string[]
+}
+
+export interface TreeEdgeScene {
+  readonly from: number
+  readonly to: number
+  readonly d: string
+  // The edge label of a trie (the dict key), or null.
+  readonly label: string | null
+  readonly lx: number
+  readonly ly: number
+}
+
+export interface TreeBody {
+  readonly kind: 'tree'
+  readonly shape: TreeKind
+  readonly width: number
+  readonly height: number
+  // What holds the tree, e.g. "Trie" or "BST (size=3)"; null when no handle holds it.
+  readonly caption: string | null
+  readonly nodes: readonly TreeNodeScene[]
+  readonly edges: readonly TreeEdgeScene[]
+}
+
+export interface RecordTable {
+  readonly id: number
+  readonly cls: string
+  readonly rows: readonly { readonly name: string; readonly value: Inline }[]
+}
+
+export interface RecordBody {
+  readonly kind: 'record'
+  readonly tables: readonly RecordTable[]
+}
+
 export interface CardScene {
   readonly key: string
   readonly index: number
@@ -106,7 +151,7 @@ export interface CardScene {
   readonly pinned: boolean
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | RawBody | SeqBody | HashMapBody | LinkedBody
+  readonly body: ArrayBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody
 }
 
 export interface CanvasScene {
@@ -206,6 +251,84 @@ function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapOb
   }
 }
 
+// The text of a tree node: its values that are not children and not `parent`, as a linked list node shows its values
+// (ticket 15). A trie node names each value (`is_word=True`), since a bare boolean says nothing about the node.
+function treeNodeText(obj: Instance, slots: NodeSlots, heap: ReadonlyMap<number, HeapObj>): string {
+  const values = Object.entries(obj.attrs).filter(([name, value]) => {
+    const target = value.k === 'ref' ? heap.get(value.id) : undefined
+    return !slots.slots.includes(name) && name !== PARENT && target?.t !== 'instance'
+  })
+  if (values.length === 0) return obj.cls
+  if (slots.kind === 'trie' || values.length > 1) return values.map(([name, value]) => `${name}=${inlineText(value, heap, 1)}`).join(' ')
+  return inlineText(values[0][1], heap, 1)
+}
+
+// What a handle shows above its tree: its class, and its plain attributes, as in `BST (size=3)`.
+function captionOf(obj: Instance): string {
+  const plain = Object.entries(obj.attrs).filter(([, value]) => value.k === 'prim' || value.k === 'big' || value.k === 'float')
+  return plain.length === 0 ? obj.cls : `${obj.cls} (${plain.map(([name, value]) => `${name}=${formatValue(value)}`).join(', ')})`
+}
+
+// The binary, n-ary or trie drawing of the members at this Step (tickets 16; DESIGN.md section 7).
+function treeBodyAt(
+  view: TreeKind,
+  members: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  facts: TreeFacts,
+  selected: Frame | undefined,
+): TreeBody {
+  const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
+  const layout = layoutTree(members, ctx, view)
+  if (layout === null) return { kind: 'tree', shape: view, width: 0, height: 0, caption: null, nodes: [], edges: [] }
+  const byId = new Map(layout.nodes.map((node) => [node.id, node]))
+  // The Selected Frame's variables: a variable on a node labels it; one on a handle labels the nodes the handle holds (D27).
+  const labels = new Map<number, string[]>()
+  const handleNodes = new Map(layout.handles.map((handle) => [handle.id, handle.nodes.filter((id) => byId.has(id))]))
+  for (const [name, value] of Object.entries(selected?.locals ?? {})) {
+    if (value.k !== 'ref') continue
+    const targets = byId.has(value.id) ? [value.id] : (handleNodes.get(value.id) ?? [])
+    for (const id of targets) labels.set(id, [...(labels.get(id) ?? []), name])
+  }
+  const textOf = (node: TreeNodePos) => treeNodeText(node.obj, node.slots, heap)
+  const nodes: TreeNodeScene[] = layout.nodes.map((node) => {
+    const text = textOf(node)
+    const parent = node.obj.attrs[PARENT] as Value | undefined
+    const parentNode = parent?.k === 'ref' ? byId.get(parent.id) : undefined
+    return {
+      id: node.id,
+      x: node.x,
+      y: node.y,
+      text,
+      title: parentNode === undefined ? text : `${text} (parent ${textOf(parentNode)})`,
+      labels: labels.get(node.id) ?? [],
+    }
+  })
+  const captions = layout.handles.flatMap((handle) => {
+    const obj = heap.get(handle.id)
+    return obj?.t === 'instance' ? [captionOf(obj)] : []
+  })
+  return {
+    kind: 'tree',
+    shape: view,
+    width: layout.size.width,
+    height: layout.size.height,
+    caption: captions.length > 0 ? captions.join('; ') : null,
+    nodes,
+    edges: layout.edges.map((edge) => ({ from: edge.from, to: edge.to, d: edge.d, label: edge.label, lx: edge.lx, ly: edge.ly })),
+  }
+}
+
+// The record View (ticket 16): one table per instance, its attributes as rows; containers are drawn inline (D28).
+function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, HeapObj>): RecordBody {
+  const tables = members.flatMap((id): RecordTable[] => {
+    const obj = heap.get(id)
+    if (obj?.t !== 'instance') return []
+    const rows = Object.entries(obj.attrs).map(([name, value]) => ({ name, value: inlineAt(value, heap, 1) }))
+    return [{ id, cls: obj.cls, rows }]
+  })
+  return { kind: 'record', tables }
+}
+
 function bodyAt(
   view: ViewId,
   members: readonly number[],
@@ -213,8 +336,11 @@ function bodyAt(
   heap: ReadonlyMap<number, HeapObj>,
   marks: ReadonlyMap<number, RowMarks>,
   selected: Frame | undefined,
-): ArrayBody | RawBody | SeqBody | HashMapBody | LinkedBody {
+  trees: TreeFacts,
+): CardScene['body'] {
   if (view === 'linked') return linkedBody(members, heap, selected)
+  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, selected)
+  if (view === 'record') return recordBodyAt(members, heap)
   if (view === 'stack' || view === 'queue' || view === 'set') {
     const rows = roots.flatMap((id): SeqRow[] => {
       const obj = heap.get(id)!
@@ -315,7 +441,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
 
   const cards: CardScene[] = pending.map((card) => ({
     ...card,
-    body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected),
+    body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected, analysis.trees),
   }))
   return { cards: orderCards(cards), hidden, labelled: [...marks.labelled] }
 }

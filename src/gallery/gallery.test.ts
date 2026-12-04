@@ -185,7 +185,9 @@ describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
   it('root is a Card of the tree', () => {
     expect(cardsAt('gallery_max_depth', 23).map((c) => c.title)).toEqual(['root'])
   })
-  it.todo('the tree is drawn as a binary tree (ticket 16)')
+  it('the tree is drawn as a binary tree (ticket 16)', () => {
+    expect(cardsAt('gallery_max_depth', 57)).toEqual([{ title: 'root', view: 'binary', greyed: false }])
+  })
   it.todo('the call stack and recursion tree are drawn (ticket 18)')
 })
 
@@ -197,14 +199,19 @@ describe('gallery 10: Level-order BFS (queue of Chips)', () => {
     expect(cardsAt('gallery_level_order_bfs', 73).find((c) => c.title === 'queue')?.view).toBe('queue')
   })
   it.todo('the nodes in the queue are drawn as Chips (ticket 17)')
-  it.todo('the tree is drawn as a binary tree (ticket 16)')
+  it('the tree is drawn as a binary tree (ticket 16)', () => {
+    expect(cardsAt('gallery_level_order_bfs', 73).find((c) => c.title === 'root')).toEqual({ title: 'root', view: 'binary', greyed: false })
+  })
 })
 
 describe('gallery 11: Implement trie', () => {
   it('trie is a Card of the trie nodes', () => {
     expect(cardsAt('gallery_implement_trie', 8).map((c) => c.title)).toEqual(['trie'])
   })
-  it.todo('the trie is drawn as a trie (ticket 16)')
+  it('the trie is drawn as a trie at the last Step (ticket 16)', () => {
+    const last = loadFixture('gallery_implement_trie').steps.length - 1
+    expect(cardsAt('gallery_implement_trie', last)).toEqual([{ title: 'trie', view: 'trie', greyed: false }])
+  })
 })
 
 describe('gallery 12: Kth largest element (heap)', () => {

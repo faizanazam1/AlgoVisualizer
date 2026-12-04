@@ -1,0 +1,78 @@
+// The binary, n-ary and trie Views: one box per node, with edges drawn in SVG between them (DESIGN.md sections 7 and 10;
+// ticket 16). Nodes are keyed by Heap object id and slide to their new place in 250 ms. A trie's edges carry their key as a
+// label. A node's `parent` is not drawn; it shows on hover (the node's title). The Labels of the Selected Frame sit above
+// the node they point at, as for linked lists (ticket 15).
+import type { TreeBody } from '../structures/cards'
+import { TREE_NODE_HEIGHT, TREE_NODE_WIDTH } from '../structures/tree'
+import { TRANSITION_MS } from '../structures/layout'
+
+const TRANSITION = `transform ${TRANSITION_MS}ms`
+
+export function TreeView({ body }: { body: TreeBody }) {
+  return (
+    <div
+      data-testid="tree"
+      data-shape={body.shape}
+      className="relative"
+      style={{ width: body.width, height: body.height }}
+    >
+      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible">
+        {body.edges.map((edge) => (
+          <path
+            key={`${edge.from}-${edge.to}`}
+            data-testid="tree-edge"
+            data-label={edge.label ?? undefined}
+            d={edge.d}
+            fill="none"
+            stroke="#404040"
+            strokeWidth={1.5}
+          />
+        ))}
+      </svg>
+      {body.edges.map((edge) =>
+        edge.label === null ? null : (
+          <span
+            key={`label-${edge.from}-${edge.to}`}
+            data-testid="tree-edge-label"
+            className="absolute rounded bg-white px-1 font-mono text-xs text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
+            style={{ left: edge.lx, top: edge.ly, transform: 'translate(-50%, -50%)' }}
+          >
+            {edge.label}
+          </span>
+        ),
+      )}
+      {body.nodes.map((node) => (
+        <div
+          key={node.id}
+          data-testid="tree-node"
+          data-id={node.id}
+          data-labels={node.labels.join(',') || undefined}
+          className="absolute left-0 top-0"
+          style={{ width: TREE_NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
+        >
+          {node.labels.length > 0 && (
+            <span
+              data-testid="node-label"
+              className="absolute left-0 w-full truncate text-center text-xs font-semibold text-indigo-700 dark:text-indigo-300"
+              style={{ bottom: TREE_NODE_HEIGHT + 2 }}
+            >
+              {node.labels.join(', ')}
+            </span>
+          )}
+          <div
+            className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT }}
+            title={node.title}
+          >
+            <span className="truncate">{node.text}</span>
+          </div>
+        </div>
+      ))}
+      {body.caption !== null && (
+        <span data-testid="tree-caption" className="absolute left-0 top-0 whitespace-nowrap text-xs leading-4 text-neutral-600 dark:text-neutral-400">
+          {body.caption}
+        </span>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,1523 @@
+{
+ "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\nclass BST:\n    def __init__(self):\n        self.root = None\n        self.size = 0\n\n    def add(self, val):\n        self.size += 1\n        if self.root is None:\n            self.root = Node(val)\n            return\n        node = self.root\n        while True:\n            if val < node.val:\n                if node.left is None:\n                    node.left = Node(val)\n                    return\n                node = node.left\n            else:\n                if node.right is None:\n                    node.right = Node(val)\n                    return\n                node = node.right\n\n\ntree = BST()\ntree.add(4)\ntree.add(2)\ntree.add(6)\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "BST.add",
+    "line": 18,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "BST.add",
+    "line": 24,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "BST.add",
+    "line": 29,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "<module>",
+    "line": 32,
+    "names": [],
+    "target": "tree"
+   }
+  ],
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "subscripts": [],
+  "usage": []
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 32,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 32,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "BST.__init__",
+     "id": 2,
+     "line": 10,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "self"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {},
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "BST.__init__",
+     "id": 2,
+     "line": 11,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "self"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "k": "prim",
+       "v": null
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "k": "prim",
+       "v": null
+      },
+      "size": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 11,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 33,
+     "locals": {
+      "tree": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 33,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "BST.add",
+     "id": 3,
+     "line": 14,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "BST.add",
+     "id": 3,
+     "line": 15,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "k": "prim",
+       "v": null
+      },
+      "size": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 15,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "BST.add",
+     "id": 3,
+     "line": 16,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Node.__init__",
+     "id": 4,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {},
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Node.__init__",
+     "id": 4,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Node.__init__",
+     "id": 4,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "BST.add",
+     "id": 3,
+     "line": 17,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "id": 2,
+       "k": "ref"
+      },
+      "size": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 17,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 17,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 34,
+     "locals": {
+      "tree": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 34,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 14,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 15,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "id": 2,
+       "k": "ref"
+      },
+      "size": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 15,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 18,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 19,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 19,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 20,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 20,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 21,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 21,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 22,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 22,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "Node.__init__",
+     "id": 6,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {},
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "Node.__init__",
+     "id": 6,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "Node.__init__",
+     "id": 6,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "BST.add",
+     "id": 5,
+     "line": 23,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "left": {
+       "id": 3,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 23,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 23,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 35,
+     "locals": {
+      "tree": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 35,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 14,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 15,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "root": {
+       "id": 2,
+       "k": "ref"
+      },
+      "size": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "cls": "BST",
+     "t": "instance"
+    }
+   },
+   "line": 15,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 18,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 19,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 19,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 20,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 20,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 26,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 26,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 27,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 27,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "8": {
+     "func": "Node.__init__",
+     "id": 8,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {},
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "8": {
+     "func": "Node.__init__",
+     "id": 8,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "8": {
+     "func": "Node.__init__",
+     "id": 8,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "BST.add",
+     "id": 7,
+     "line": 28,
+     "locals": {
+      "node": {
+       "id": 2,
+       "k": "ref"
+      },
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "left": {
+       "id": 3,
+       "k": "ref"
+      },
+      "right": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Node",
+     "t": "instance"
+    }
+   },
+   "line": 28,
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 28,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    7
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 35,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

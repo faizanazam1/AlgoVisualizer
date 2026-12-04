@@ -1,0 +1,812 @@
+{
+ "code": "class Pair:\n    def __init__(self, val):\n        self.val = val\n        self.first = None\n        self.second = None\n\n\nroot = Pair(1)\nroot.first = Pair(2)\nroot.second = Pair(3)\nroot.first.first = Pair(4)\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 8,
+    "names": [],
+    "target": "root"
+   }
+  ],
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "subscripts": [],
+  "usage": []
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "Pair.__init__",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {},
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "Pair.__init__",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "Pair.__init__",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 9,
+     "locals": {
+      "root": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "Pair.__init__",
+     "id": 3,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {},
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "Pair.__init__",
+     "id": 3,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "Pair.__init__",
+     "id": 3,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 2,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 10,
+     "locals": {
+      "root": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "first": {
+       "id": 2,
+       "k": "ref"
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 10,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Pair.__init__",
+     "id": 4,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {},
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Pair.__init__",
+     "id": 4,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "Pair.__init__",
+     "id": 4,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    4
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "3": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 11,
+     "locals": {
+      "root": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "first": {
+       "id": 2,
+       "k": "ref"
+      },
+      "second": {
+       "id": 3,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 11,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "Pair.__init__",
+     "id": 5,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {},
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "Pair.__init__",
+     "id": 5,
+     "line": 4,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "Pair.__init__",
+     "id": 5,
+     "line": 5,
+     "locals": {
+      "self": {
+       "id": 4,
+       "k": "ref"
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "params": [
+      "self",
+      "val"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "4": {
+     "attrs": {
+      "first": {
+       "k": "prim",
+       "v": null
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    5
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "attrs": {
+      "first": {
+       "id": 4,
+       "k": "ref"
+      },
+      "second": {
+       "k": "prim",
+       "v": null
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "cls": "Pair",
+     "t": "instance"
+    }
+   },
+   "line": 11,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

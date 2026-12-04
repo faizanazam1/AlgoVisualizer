@@ -1,6 +1,6 @@
 # 16: Trees, tries and the record View
 
-Status: ready-for-agent
+Status: done
 Blocked by: 15
 Stage: 3
 
@@ -10,17 +10,17 @@ Binary trees, n-ary trees and tries, plus the record View for any other object.
 
 ## Acceptance criteria
 
-- [ ] `left`/`right` → binary tree laid out with x = in-order position, y = depth, recomputed per Step, nodes animating by Heap object ID.
-- [ ] `children` list → n-ary tree laid out by leaf order.
-- [ ] `children` dict → trie, with the keys as edge labels.
-- [ ] `parent` ignored for layout, shown on hover only.
-- [ ] Structural fallback: an instance with two attributes of its own class is a binary tree (attributes in definition order).
-- [ ] A "tree" containing a cycle falls back to the record View.
-- [ ] Record View: a table of attributes for any other instance (dataclasses, `__slots__` classes, `LRUCache`-style classes); attributes holding containers drawn inline.
-- [ ] Node values that are collections drawn inline as compact text.
-- [ ] Pointer Labels on tree nodes from the Selected Frame.
-- [ ] Gallery program added with Scene tests: implement trie.
-- [ ] Vitest through the app store covers each bullet above.
+- [x] `left`/`right` → binary tree laid out with x = in-order position, y = depth, recomputed per Step, nodes animating by Heap object ID.
+- [x] `children` list → n-ary tree laid out by leaf order.
+- [x] `children` dict → trie, with the keys as edge labels.
+- [x] `parent` ignored for layout, shown on hover only.
+- [x] Structural fallback: an instance with two attributes of its own class is a binary tree (attributes in definition order).
+- [x] A "tree" containing a cycle falls back to the record View.
+- [x] Record View: a table of attributes for any other instance (dataclasses, `__slots__` classes, `LRUCache`-style classes); attributes holding containers drawn inline.
+- [x] Node values that are collections drawn inline as compact text.
+- [x] Pointer Labels on tree nodes from the Selected Frame.
+- [x] Gallery program added with Scene tests: implement trie.
+- [x] Vitest through the app store covers each bullet above.
 
 ## References
 

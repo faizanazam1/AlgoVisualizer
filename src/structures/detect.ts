@@ -11,8 +11,10 @@
 // fact it needs (which classes are list nodes) is worked out once per Trace and handed in as `Shape.ctx`.
 import type { HeapObj } from '../trace/types'
 import { holdsAsLinkedList, type LinkedContext } from './linkedList'
+import { holdsAsRecord } from './record'
+import { treeShape, type TreeFacts } from './tree'
 
-export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'linked' | 'raw'
+export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'linked' | 'binary' | 'nary' | 'trie' | 'record' | 'raw'
 
 export type Tier = 'magic' | 'static' | 'runtime' | 'name' | 'default' | 'fallback'
 
@@ -25,6 +27,10 @@ export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   hashMap: 'Hash map',
   set: 'Set',
   linked: 'Linked list',
+  binary: 'Binary tree',
+  nary: 'N-ary tree',
+  trie: 'Trie',
+  record: 'Record',
   raw: 'Raw value',
 }
 
@@ -40,15 +46,23 @@ export interface Evidence {
   readonly ops: ReadonlySet<string>
   readonly names: ReadonlySet<string>
   readonly deque: boolean
+  // Whether the Structure holds a tree node at some Step (ticket 16): a tree needs a node to be drawn as one.
+  readonly nodes: boolean
 }
 
-// The members present at one Step, and the roots among them (the entry points of the Structure, DESIGN.md section 5).
-// `ctx` is the Heap at this Step and the Trace-wide node classes (LinkedContext), for the shape rules that need them.
+// The members present at one Step, their Heap ids (the same order), and the roots among them (the entry points of the
+// Structure, DESIGN.md section 5). `ctx` is the Heap at this Step and the Trace-wide classes (ShapeContext), for the
+// shape rules that need them.
 export interface Shape {
+  readonly ids: readonly number[]
   readonly members: readonly HeapObj[]
   readonly roots: readonly HeapObj[]
-  readonly ctx: LinkedContext
+  readonly ctx: ShapeContext
 }
+
+// The Heap at one Step, and the Trace-wide facts the shape rules use: the linked-list node classes (ticket 15) and the
+// tree classes and handles (ticket 16).
+export type ShapeContext = LinkedContext & TreeFacts
 
 export interface Detector {
   readonly view: ViewId
@@ -117,6 +131,17 @@ export const DETECTORS: readonly Detector[] = [
     fits: ({ members, ctx }) => holdsAsLinkedList(members, ctx),
     tierOf: () => 'runtime',
   },
+  // Trees are judged by their shape too (ticket 16): binary by left and right, n-ary by a children list, a trie by a
+  // children dict. A tree with a cycle, or a shared child, is none of them and falls back to the record View.
+  { view: 'binary', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'binary') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
+  { view: 'nary', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'nary') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
+  { view: 'trie', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'trie') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
+  {
+    // Any other instance (D36): a table of its attributes.
+    view: 'record',
+    fits: ({ roots }) => holdsAsRecord(roots),
+    tierOf: () => 'default',
+  },
   { view: 'raw', fits: () => true, tierOf: () => 'fallback' },
 ]
 
@@ -130,6 +155,10 @@ export function viewNamed(text: string): ViewId | null {
   if (words === 'set') return 'set'
   if (words === 'raw' || words === 'raw value') return 'raw'
   if (words === 'linked list') return 'linked'
+  if (words === 'binary tree') return 'binary'
+  if (words === 'n-ary tree') return 'nary'
+  if (words === 'trie') return 'trie'
+  if (words === 'record') return 'record'
   return null
 }
 

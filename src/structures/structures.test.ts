@@ -31,12 +31,12 @@ describe('grouping over the whole Trace (ADR-0001)', () => {
 })
 
 describe('Candidates (D34)', () => {
-  const none = { ops: new Set<string>(), names: new Set<string>(), deque: false }
+  const none = { ops: new Set<string>(), names: new Set<string>(), deque: false, nodes: false }
   // The shape results, one per detector in DETECTORS order, for the Views named.
   const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view))
 
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'raw'])
+    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'record', 'raw'])
     expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
