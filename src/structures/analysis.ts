@@ -31,6 +31,10 @@ export interface StructureInfo {
   readonly keyVar: string
   // Ranked Candidates that held at every Step of the lifetime; the first one is the default View.
   readonly candidates: readonly Candidate[]
+  // The "+ Add view" choices (ticket 43, D74): the Views that are not Candidates and hold at some Step, in DETECTORS order.
+  readonly added: readonly ViewId[]
+  // The added Views that do not hold at every Step (ticket 43). Their Cards draw the raw value at the Steps they do not hold, with a warning.
+  readonly partial: readonly ViewId[]
   // The largest content size of each View over the lifetime (before the Card maximum is applied).
   readonly size: Readonly<Record<ViewId, Size>>
   // The key of the grid Structure this set, queue or stack is drawn on as the visited overlay (ticket 22), when its pairs
@@ -130,6 +134,10 @@ export function arrayCellCount(obj: HeapObj): number {
   return obj.items.length + (obj.truncated !== undefined ? 1 : 0)
 }
 
+// The Views, once each, in DETECTORS order (array has two detectors), and the View of each detector by its place here (ticket 43).
+const VIEWS: readonly ViewId[] = [...new Set(DETECTORS.map((detector) => detector.view))]
+const VIEW_OF: readonly number[] = DETECTORS.map((detector) => VIEWS.indexOf(detector.view))
+
 interface Working {
   appearsAt: number
   rootLabel?: LabelRef
@@ -144,6 +152,10 @@ interface Working {
   // Whether a member has been a tree node at some Step (ticket 16).
   nodes: boolean
   alive: boolean[]
+  // Per View (ticket 43; D74, indexed as VIEWS): whether it held at every Step so far, and at some Step. A View holds at a
+  // Step when one of its detectors does, so this is not the per-detector `alive`.
+  viewEvery: boolean[]
+  viewSome: boolean[]
   size: Record<ViewId, Size>
   // Grid evidence over the lifetime (tickets 21 and 22): the most rows of a grid root, and whether a root was a tuple grid.
   rowsMax: number
@@ -225,6 +237,8 @@ function analyse(trace: Trace): Analysis {
     kinds: new Set<string>(),
     nodes: false,
     alive: DETECTORS.map(() => true),
+    viewEvery: VIEWS.map(() => true),
+    viewSome: VIEWS.map(() => false),
     size: NO_SIZES,
     rowsMax: 0,
     tuples: false,
@@ -278,8 +292,21 @@ function analyse(trace: Trace): Analysis {
       const objs = present.map((id) => heap.get(id)!)
       const rootObjs = roots.map((id) => heap.get(id)!)
       const shape = { ids: present, members: objs, roots: rootObjs, ctx }
+      // A detector is checked while its Candidate still holds at every Step, and while its View might still hold at some Step
+      // (ticket 43): a View that has held at some Step and failed at another is no longer checked, so it costs nothing more.
+      const fitsNow: (boolean | undefined)[] = VIEWS.map(() => undefined)
       DETECTORS.forEach((detector, d) => {
-        w.alive[d] = w.alive[d] && detector.fits(shape)
+        const v = VIEW_OF[d]
+        if (!w.alive[d] && !(w.viewEvery[v] || !w.viewSome[v])) return
+        const fits = detector.fits(shape)
+        w.alive[d] = w.alive[d] && fits
+        fitsNow[v] = (fitsNow[v] ?? false) || fits
+      })
+      VIEWS.forEach((_, v) => {
+        const fits = fitsNow[v]
+        if (fits === undefined) return
+        w.viewEvery[v] = w.viewEvery[v] && fits
+        w.viewSome[v] = w.viewSome[v] || fits
       })
       for (const obj of objs) w.kinds.add(obj.t)
       if (!w.nodes) w.nodes = objs.some((obj) => nodeSlotsOf(obj, ctx) !== null)
@@ -401,6 +428,9 @@ function analyse(trace: Trace): Analysis {
     if (rule.kind === 'node') for (const shape of life.shapes) for (const obj of shape.members) if (obj.t === 'instance') graphClasses.add(obj.cls)
   }
   for (const s of ordered) work[s].alive[GRAPH_AT] = graphOf.has(s)
+  // "+ Add view" (ticket 43; D74): the Views that are not Candidates and hold at some Step, and the ones that do not hold at
+  // every Step. A graph is offered only when its rule holds at every Step (a plan exists, ticket 52), so it is never partial.
+  const addable = new Map<number, { added: ViewId[]; partial: ViewId[] }>()
   const forcedOf = new Map<number, ViewId[]>()
   for (const s of ordered) {
     const w = work[s]
@@ -413,6 +443,23 @@ function analyse(trace: Trace): Analysis {
   const candidatesOf = new Map<number, Candidate[]>()
   for (const s of ordered) {
     candidatesOf.set(s, rankCandidates(work[s].alive, evidenceOf(work[s], usage, twoD, graphOf.get(s)?.rule.tier ?? null), forcedOf.get(s)!))
+  }
+  for (const s of ordered) {
+    const w = work[s]
+    const candidateViews = new Set(candidatesOf.get(s)!.map((candidate) => candidate.view))
+    const added: ViewId[] = []
+    const partial: ViewId[] = []
+    VIEWS.forEach((view, v) => {
+      if (candidateViews.has(view)) return
+      if (view === 'graph') {
+        if (graphOf.has(s)) added.push(view)
+        return
+      }
+      if (!w.viewSome[v]) return
+      added.push(view)
+      if (!w.viewEvery[v]) partial.push(view)
+    })
+    addable.set(s, { added, partial })
   }
   // The overlay target (ticket 22): the first grid Structure that holds every pair of this one, when this one is a set,
   // queue or stack of pairs and it has pairs at all. A forced `overlay` asks for it outright; otherwise a forced View
@@ -448,6 +495,8 @@ function analyse(trace: Trace): Analysis {
       key,
       keyVar,
       candidates: candidatesOf.get(s)!,
+      added: addable.get(s)!.added,
+      partial: addable.get(s)!.partial,
       size: { ...w.size, graph: graphOf.get(s)?.plan.layout.size ?? NO_SIZE },
       warnings: [...new Set(warnings)],
       ...(overlayOn !== undefined ? { overlayOn } : {}),

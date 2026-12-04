@@ -95,9 +95,10 @@ describe('View and pin/hide choices across re-runs', () => {
   })
 
   it('applies a View chosen in one program in a later one where it is a Candidate', () => {
-    // A queue is not a Candidate in the Before program (no pop(0) or insert(0)), but it is in the Queued program.
+    // A queue is not a Candidate in the Before program (no pop(0) or insert(0)), but it is in the Queued program. In the Before
+    // program it is an added View (ticket 43), so the choice is drawn there, as a queue.
     const chosen = reducer(atEnd(openTrace(BEFORE)), { type: 'cardViewChosen', key: KEY, view: 'queue' })
-    expect(cardFor(chosen)?.view).toBe('stack')
+    expect(cardFor(chosen)?.view).toBe('queue')
     const queued = atEnd(rerun(chosen, QUEUED))
     expect(cardFor(queued)?.views.map((v) => v.view)).toContain('queue')
     expect(cardFor(queued)?.view).toBe('queue')

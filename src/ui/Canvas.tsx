@@ -70,7 +70,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
             <select
               data-testid="view-select"
               value={card.view}
-              disabled={card.views.length < 2}
+              disabled={card.views.length + card.added.length < 2}
               onChange={(event) =>
                 dispatch({ type: 'cardViewChosen', key: card.key, view: event.target.value as CardScene['view'] })
               }
@@ -81,6 +81,16 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
                   {v.label}
                 </option>
               ))}
+              {/* Views that are not Candidates (ticket 43; D74): drawn where they hold, with a warning where they do not. */}
+              {card.added.length > 0 && (
+                <optgroup label="+ Add view">
+                  {card.added.map((v) => (
+                    <option key={v.view} value={v.view}>
+                      {v.label}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </label>
           <button

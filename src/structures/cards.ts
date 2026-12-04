@@ -3,9 +3,9 @@
 import { formatValue } from '../app/format'
 import type { Frame, HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
-import { VIEW_LABEL, type ViewId } from './detect'
+import { DETECTORS, VIEW_LABEL, type ShapeContext, type ViewId } from './detect'
 import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
-import { clampContent, orderCards, type Size } from './layout'
+import { clampContent, maxSize, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
 import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
@@ -218,6 +218,8 @@ export interface CardScene {
   readonly view: ViewId
   // The valid Candidates, best first: the "View as" choices.
   readonly views: readonly { readonly view: ViewId; readonly label: string }[]
+  // The "+ Add view" choices (ticket 43, D74): the Views that are not Candidates and hold at some Step. Empty for indexed strings.
+  readonly added: readonly { readonly view: ViewId; readonly label: string }[]
   readonly greyed: boolean
   // Forced Views (`# viz:`, ticket 23) that cannot take effect on this Card, shown as small warnings.
   readonly warnings: readonly string[]
@@ -505,6 +507,19 @@ function gridBodyAt(
   }
 }
 
+// Whether an added View (ticket 43) holds at one Step: one of its detectors fits the Structure's present members, the check
+// the analysis makes at every Step (analysis.ts). A Step where it does not hold draws the raw value (D74).
+function addedHoldsAt(
+  view: ViewId,
+  present: readonly number[],
+  roots: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  ctx: ShapeContext,
+): boolean {
+  const shape = { ids: present, members: present.map((id) => heap.get(id)!), roots: roots.map((id) => heap.get(id)!), ctx }
+  return DETECTORS.some((detector) => detector.view === view && detector.fits(shape))
+}
+
 function bodyAt(
   view: ViewId,
   members: readonly number[],
@@ -589,6 +604,7 @@ export function canvasAt(
   const analysis = analysisOf(store)
   const heap = store.heapAt(k)
   const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses, graphClasses: analysis.graphClasses })
+  const shapeCtx: ShapeContext = { heap, nodeClasses: analysis.linkClasses, ...analysis.trees }
   const stack = store.stackAt(k)
   const selected = selectedFrameOf(stack, selectedId)
   // The Frame whose Labels are drawn: the Selected Frame, or the one previewed in its place.
@@ -597,6 +613,9 @@ export function canvasAt(
 
   // First pass: which Cards are drawn and how (their bodies need the Index Labels of the array rows below).
   const pending: Omit<CardScene, 'body'>[] = []
+  // The View each Card is drawn in at this Step, when it differs from its chosen View: an added View that does not hold here is
+  // drawn raw (ticket 43). Not set for a Card drawn as its chosen View.
+  const drawnAs = new Map<string, ViewId>()
   const roots = new Map<string, readonly number[]>()
   const members = new Map<string, readonly number[]>()
   const hidden: { key: string; title: string }[] = []
@@ -616,7 +635,14 @@ export function canvasAt(
       hidden.push({ key: info.key, title })
       continue
     }
-    const view = pref.view !== undefined && info.candidates.some((c) => c.view === pref.view) ? pref.view : info.candidates[0].view
+    const view =
+      pref.view !== undefined && (info.candidates.some((c) => c.view === pref.view) || info.added.includes(pref.view))
+        ? pref.view
+        : info.candidates[0].view
+    // An added View that does not hold at every Step (ticket 43, D74) warns on its Card, and is drawn raw at the Steps it does
+    // not hold. Its size is the largest of its View and the raw value, so it is the same at every Step.
+    const partial = info.partial.includes(view)
+    if (partial && !addedHoldsAt(view, present, rootIds, heap, shapeCtx)) drawnAs.set(info.key, 'raw')
     pending.push({
       key: info.key,
       index: info.index,
@@ -625,11 +651,12 @@ export function canvasAt(
       view,
       highlight: hovered !== null && present.includes(hovered) ? hovered : null,
       views: info.candidates.map((c) => ({ view: c.view, label: VIEW_LABEL[c.view] })),
+      added: info.added.map((added) => ({ view: added, label: VIEW_LABEL[added] })),
       greyed: !present.some((id) => reached.has(id)),
-      warnings: info.warnings,
+      warnings: partial ? [...info.warnings, `"${VIEW_LABEL[view]}" does not fit this Structure at every Step: those Steps show the raw value.`] : info.warnings,
       pinned: pref.pinned === true,
       changes: changesAround(structureChanges(store).get(info.key) ?? [], k),
-      size: clampContent(info.size[view]),
+      size: clampContent(partial ? maxSize(info.size[view], info.size.raw) : info.size[view]),
     })
     roots.set(info.key, rootIds)
     members.set(info.key, present)
@@ -655,6 +682,7 @@ export function canvasAt(
       view: 'array',
       highlight: null,
       views: [{ view: 'array', label: VIEW_LABEL.array }],
+      added: [],
       greyed: !state.present,
       warnings: [],
       pinned: pref.pinned === true,
@@ -704,7 +732,8 @@ export function canvasAt(
   const slides = new Map<number, Slide>()
   const stringKeys = new Map<string, string>()
   for (const card of pending) {
-    if (card.view !== 'array' && card.view !== 'heap') continue
+    const drawn = drawnAs.get(card.key) ?? card.view
+    if (drawn !== 'array' && drawn !== 'heap') continue
     const string = strings.get(card.key)
     if (string) {
       rows.set(card.key, stringItems(string.run))
@@ -725,7 +754,7 @@ export function canvasAt(
   // The grids drawn at this Step, by root id (ticket 21), and their Labels, highlights and writes.
   const grids = new Map<number, GridMatrix>()
   for (const card of pending) {
-    if (card.view !== 'grid') continue
+    if ((drawnAs.get(card.key) ?? card.view) !== 'grid') continue
     const ids = roots.get(card.key)!
     const matrix = gridMatrixAt(ids, heap)
     if (matrix !== null) grids.set(ids[0], matrix)
@@ -738,12 +767,13 @@ export function canvasAt(
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
     if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows) }
-    if (card.view === 'grid') {
+    const drawn = drawnAs.get(card.key) ?? card.view
+    if (drawn === 'grid') {
       const rootId = roots.get(card.key)![0]
       const body = gridBodyAt(grids.get(rootId), gridMarks.marks.get(rootId), overlayCells.get(card.key) ?? [], heap, chip)
       return { ...card, body }
     }
-    if (card.view === 'graph') {
+    if (drawn === 'graph') {
       const plan = infoOf.get(card.key)?.graph
       if (plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
       const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, bindings)
@@ -752,7 +782,7 @@ export function canvasAt(
     }
     return {
       ...card,
-      body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip),
+      body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13). So does a graph
