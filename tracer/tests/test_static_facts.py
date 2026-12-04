@@ -10,7 +10,6 @@ from algoviz_tracer.static_facts import static_hints
 
 EMPTY = {
     "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
-    "anyFunctionCalled": False,
 }
 
 
@@ -344,16 +343,17 @@ def test_solution_entry_excludes_private_and_called_helpers_and_keeps_public_unc
             "func": "Solution.twoSum",
             "cls": "Solution",
             "params": [{"name": "nums", "hint": "list[int]"}, {"name": "target", "hint": "int"}],
+            "kinds": ["positional", "positional"],
             "line": line_of(code, "    def twoSum(self, nums: list[int], target: int) -> list[int]:"),
         },
         {
             "func": "Solution.maxDepth",
             "cls": "Solution",
             "params": [{"name": "root", "hint": "TreeNode | None"}],
+            "kinds": ["positional"],
             "line": line_of(code, "    def maxDepth(self, root: TreeNode | None) -> int:"),
         },
     ]
-    assert result["anyFunctionCalled"] is True
 
 
 def test_several_uncalled_top_level_functions_and_called_one_excluded():
@@ -372,19 +372,20 @@ def test_several_uncalled_top_level_functions_and_called_one_excluded():
     )
     result = hints(code)
     assert result["entry"] == [
-        {"func": "first", "params": [{"name": "nums"}], "line": 1},
+        {"func": "first", "params": [{"name": "nums"}], "kinds": ["positional"], "line": 1},
         {
             "func": "third",
             "params": [{"name": "s", "hint": "str"}, {"name": "k", "hint": "int"}],
+            "kinds": ["positional", "positional"],
             "line": line_of(code, "def third(s: str, k: int = 2) -> str:"),
         },
         {
             "func": "fourth",
             "params": [{"name": "head"}, {"name": "rest"}, {"name": "flag"}, {"name": "extra"}],
+            "kinds": ["positional", "varargs", "kwonly", "varkw"],
             "line": line_of(code, "def fourth(head, *rest, flag, **extra):"),
         },
     ]
-    assert result["anyFunctionCalled"] is True
 
 
 def test_top_level_call_excludes_function_from_entry():
@@ -406,14 +407,49 @@ def test_top_level_test_data_without_a_call_is_not_called():
         "    return [nums[0], target]\n"
     )
     result = hints(code)
-    assert result["anyFunctionCalled"] is False
     assert [entry["func"] for entry in result["entry"]] == ["twoSum"]
 
 
 def test_no_functions_at_all_is_not_called_and_has_no_entries():
     result = hints("x = 1\ny = [x]\n")
-    assert result["anyFunctionCalled"] is False
     assert result["entry"] == []
+
+
+def test_entry_records_the_kind_of_each_parameter_in_signature_order():
+    # Positional-only and positional-or-keyword are "positional"; kinds runs parallel to params (ticket 33).
+    code = (
+        "def f(a, b=1, *args, c, d=2, **kw):\n"
+        "    return a\n"
+        "\n"
+        "def g(p, /, q, *, r):\n"
+        "    return p\n"
+    )
+    result = hints(code)
+    assert result["entry"] == [
+        {
+            "func": "f",
+            "params": [{"name": "a"}, {"name": "b"}, {"name": "args"}, {"name": "c"}, {"name": "d"}, {"name": "kw"}],
+            "kinds": ["positional", "positional", "varargs", "kwonly", "kwonly", "varkw"],
+            "line": 1,
+        },
+        {
+            "func": "g",
+            "params": [{"name": "p"}, {"name": "q"}, {"name": "r"}],
+            "kinds": ["positional", "positional", "kwonly"],
+            "line": 4,
+        },
+    ]
+
+
+def test_solution_method_kinds_leave_out_self():
+    code = (
+        "class Solution:\n"
+        "    def f(self, nums, *args, **kw):\n"
+        "        return nums\n"
+    )
+    entry = hints(code)["entry"][0]
+    assert entry["params"] == [{"name": "nums"}, {"name": "args"}, {"name": "kw"}]
+    assert entry["kinds"] == ["positional", "varargs", "varkw"]
 
 
 def test_recursive_function_only_calling_itself_is_still_an_entry():
@@ -425,12 +461,6 @@ def test_recursive_function_only_calling_itself_is_still_an_entry():
     )
     result = hints(code)
     assert [entry["func"] for entry in result["entry"]] == ["depth"]
-    assert result["anyFunctionCalled"] is True
-
-
-def test_lambda_assigned_name_counts_as_defined_for_any_called():
-    code = "square = lambda x: x * x\nvalue = square(3)\n"
-    assert hints(code)["anyFunctionCalled"] is True
 
 
 # Annotations, decorators and defaults (regression)
@@ -461,6 +491,7 @@ def test_annotations_add_no_index_or_usage_facts_but_hints_keep_their_text():
                 {"name": "root", "hint": "Optional[TreeNode]"},
                 {"name": "grid", "hint": "List[List[int]]"},
             ],
+            "kinds": ["positional", "positional", "positional"],
             "line": line_of(code, "    def solve(self, nums: List[int], root: Optional[TreeNode], grid: List[List[int]]) -> int:"),
         },
     ]

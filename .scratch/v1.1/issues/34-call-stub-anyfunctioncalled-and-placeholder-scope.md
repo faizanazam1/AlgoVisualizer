@@ -1,6 +1,6 @@
 # 34: Call stub: drop or redefine `anyFunctionCalled`, and set the scope of the placeholder block
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

@@ -26,9 +26,8 @@ describe('the Call stub offer', () => {
     })
   })
 
-  it('is offered for a Solution method even though the static hint counts the helper call', () => {
+  it('is offered for a Solution method whose helper is never reached (no user function ran)', () => {
     const state = openTrace(loadFixture('uncalled_solution'))
-    expect(state.trace?.trace.hints.anyFunctionCalled).toBe(true)
     expect(state.trace?.userFunctionCalled).toBe(false)
     expect(selectScene(state).callStub?.options).toEqual([{ index: 0, label: 'Solution.twoSum' }])
   })

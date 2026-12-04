@@ -1117,8 +1117,7 @@
    }
   ],
   "magic": [],
-  "entry": [],
-  "anyFunctionCalled": false
+  "entry": []
  },
  "error": {
   "type": "StepLimit",

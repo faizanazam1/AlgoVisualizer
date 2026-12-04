@@ -9,22 +9,24 @@ import {
   entryCandidates,
   offeredEntries,
   placeholderMessage,
-  stubNeedsArguments,
   type CallStubHints,
   type CallStubRun,
   type EntryCandidate,
 } from './callStub'
 
 // Hand-written hints in the shape the tracer produces (DESIGN.md §4).
-const fn = (func: string, params: EntryCandidate['params'] = [], line = 1): EntryCandidate => ({
+// Every parameter is positional unless a test gives kinds (the tracer records one kind per parameter).
+const fn = (func: string, params: EntryCandidate['params'] = [], line = 1, kinds?: EntryCandidate['kinds']): EntryCandidate => ({
   func,
   params,
+  kinds: kinds ?? params.map(() => 'positional'),
   line,
 })
 const method = (name: string, params: EntryCandidate['params'] = [], line = 1): EntryCandidate => ({
   func: `Solution.${name}`,
   cls: 'Solution',
   params,
+  kinds: params.map(() => 'positional'),
   line,
 })
 const hints = (entry: EntryCandidate[]): CallStubHints => ({ entry })
@@ -146,12 +148,45 @@ describe('stub text', () => {
       unknown: ['matrix', 'q'],
     })
   })
+
+  it('passes no argument for *args and **kwargs', () => {
+    const entry = fn(
+      'f',
+      [{ name: 'nums' }, { name: 'args' }, { name: 'kw' }],
+      1,
+      ['positional', 'varargs', 'varkw'],
+    )
+    expect(callLine(entry)).toEqual({ text: 'print(f([2, 7, 11, 15]))', unknown: [] })
+  })
+
+  it('gives a stub that runs for a function with only *args or only **kwargs', () => {
+    expect(callLine(fn('f', [{ name: 'args' }], 1, ['varargs'])).text).toBe('print(f())')
+    expect(callLine(fn('g', [{ name: 'kw' }], 1, ['varkw'])).unknown).toEqual([])
+  })
+
+  it('passes a keyword-only parameter by keyword, after the positional ones', () => {
+    const entry = fn(
+      'f',
+      [{ name: 'a' }, { name: 'b', hint: 'int' }, { name: 'c' }, { name: 'd' }],
+      1,
+      ['positional', 'positional', 'kwonly', 'kwonly'],
+    )
+    expect(callLine(entry)).toEqual({ text: 'print(f(___, 9, c=___, d=___))', unknown: ['a', 'c', 'd'] })
+  })
 })
 
 describe('Run guard', () => {
   it('reports the fill-in message while a placeholder remains anywhere in the code', () => {
     expect(placeholderMessage('print(f(___))')).toBe('Fill in the highlighted arguments')
     expect(placeholderMessage('print(f(1))')).toBeNull()
+  })
+
+  it('stays blocked for a placeholder on a line other than the stub, after the stub is filled in', () => {
+    const result = appendCallStub('def f(matrix):\n    pass', fn('f', [{ name: 'matrix' }]))
+    const filled = result.code.replace(PLACEHOLDER, '[[1]]')
+    expect(placeholderMessage(filled)).toBeNull()
+    expect(placeholderMessage(`___ = 1\n${filled}`)).toBe('Fill in the highlighted arguments')
+    expect(placeholderMessage(filled.replace('pass', '___'))).toBe('Fill in the highlighted arguments')
   })
 })
 
@@ -176,20 +211,9 @@ describe('inserting the stub', () => {
     expect(result).toEqual({ code: 'print(f())', line: 1, unknown: [] })
   })
 
-  it('keeps Run blocked while the stub line still has a placeholder', () => {
+  it('leaves the stub with a placeholder for each unknown argument', () => {
     const result = appendCallStub('def f(matrix):\n    pass', fn('f', [{ name: 'matrix' }]))
     expect(result.unknown).toEqual(['matrix'])
-    expect(stubNeedsArguments(result.code, result.line)).toBe(true)
-  })
-
-  it('unblocks Run once the placeholder is replaced in the editable stub', () => {
-    const result = appendCallStub('def f(matrix):\n    pass', fn('f', [{ name: 'matrix' }]))
-    const filled = result.code.replace(PLACEHOLDER, '[[1]]')
-    expect(stubNeedsArguments(filled, result.line)).toBe(false)
-  })
-
-  it('ignores a placeholder on a line other than the stub', () => {
-    const code = '___ = 1\nprint(f(1))'
-    expect(stubNeedsArguments(code, 2)).toBe(false)
+    expect(placeholderMessage(result.code)).not.toBeNull()
   })
 })

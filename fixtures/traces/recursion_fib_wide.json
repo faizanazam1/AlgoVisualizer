@@ -108484,8 +108484,7 @@
   "usage": [],
   "assignments": [],
   "magic": [],
-  "entry": [],
-  "anyFunctionCalled": true
+  "entry": []
  },
  "error": {
   "type": "StepLimit",

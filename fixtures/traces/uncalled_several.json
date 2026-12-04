@@ -82,6 +82,9 @@
       "hint": "str"
      }
     ],
+    "kinds": [
+     "positional"
+    ],
     "line": 1
    },
    {
@@ -91,6 +94,9 @@
       "name": "s",
       "hint": "str"
      }
+    ],
+    "kinds": [
+     "positional"
     ],
     "line": 5
    },
@@ -102,9 +108,11 @@
       "hint": "str"
      }
     ],
+    "kinds": [
+     "positional"
+    ],
     "line": 9
    }
-  ],
-  "anyFunctionCalled": false
+  ]
  }
 }

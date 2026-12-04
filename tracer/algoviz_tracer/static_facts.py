@@ -46,7 +46,6 @@ def static_hints(code: str) -> dict:
 def _empty_shape() -> dict:
     return {
         "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
-        "anyFunctionCalled": False,
     }
 
 
@@ -62,7 +61,6 @@ def _analyse(code: str) -> dict:
         "assignments": facts.assignments,
         "magic": _magic_comments(code),
         "entry": _entry_candidates(tree, code, facts),
-        "anyFunctionCalled": _any_function_called(tree, facts),
     }
 
 
@@ -441,35 +439,32 @@ def _called_elsewhere(calls: list[tuple[str, str]], name: str, qualified: str) -
 
 
 def _entry(fn: ast.FunctionDef | ast.AsyncFunctionDef, code: str, func: str, cls: str | None) -> dict:
+    # Parameters in signature order, each with its kind: "positional" (positional-only included), "varargs",
+    # "kwonly" or "varkw". `kinds` runs parallel to `params`, so the names list stays as it was.
     args = fn.args
     positional = [*args.posonlyargs, *args.args]
-    ordered = [*positional, *([args.vararg] if args.vararg else []), *args.kwonlyargs]
-    ordered += [args.kwarg] if args.kwarg else []
+    pairs = [(arg, "positional") for arg in positional]
+    if args.vararg:
+        pairs.append((args.vararg, "varargs"))
+    pairs += [(arg, "kwonly") for arg in args.kwonlyargs]
+    if args.kwarg:
+        pairs.append((args.kwarg, "varkw"))
     if cls is not None and positional and positional[0].arg in ("self", "cls"):
-        ordered = ordered[1:]
+        pairs = pairs[1:]
     params = []
-    for arg in ordered:
+    kinds = []
+    for arg, kind in pairs:
         param: dict = {"name": arg.arg}
         if arg.annotation is not None:
             hint = ast.get_source_segment(code, arg.annotation)
             if hint:
                 param["hint"] = hint
         params.append(param)
+        kinds.append(kind)
     entry: dict = {"func": func}
     if cls is not None:
         entry["cls"] = cls
     entry["params"] = params
+    entry["kinds"] = kinds
     entry["line"] = fn.lineno
     return entry
-
-
-def _any_function_called(tree: ast.Module, facts: _Facts) -> bool:
-    defined: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, FUNC_DEFS):
-            defined.add(node.name)
-        elif isinstance(node, ast.Assign) and isinstance(node.value, ast.Lambda):
-            defined.update(t.id for t in node.targets if isinstance(t, ast.Name))
-    return any(name in defined for name, _ in facts.name_calls) or any(
-        name in defined for name, _ in facts.attr_calls
-    )

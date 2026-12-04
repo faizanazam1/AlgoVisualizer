@@ -78,7 +78,6 @@ describe('starter fixtures', () => {
     const stacks = framesPerStep(trace).map((frames) => frames.map((frame) => frame.func))
     expect(stacks).toContainEqual(['<module>', 'add_doubled', 'double'])
     // add_doubled and double are both called, so neither is an entry candidate (ticket 03).
-    expect(trace.hints.anyFunctionCalled).toBe(true)
     expect(trace.hints.entry).toEqual([])
   })
 

@@ -96,14 +96,18 @@ export interface StaticHints {
   // (ticket 14; DESIGN.md section 6, D57). `a, b = x, y` pairs each target with its own value.
   assignments: { func: string; target: string; line: number; names: string[] }[]
   magic: { var: string; view: string; line: number }[]
+  // kinds runs parallel to params: how each parameter is declared (ticket 33). The Call stub passes no argument
+  // for "varargs" and "varkw", and passes "kwonly" by keyword.
   entry: {
     func: string
     cls?: string
     params: { name: string; hint?: string }[]
+    kinds: ParamKind[]
     line: number
   }[]
-  anyFunctionCalled: boolean
 }
+
+export type ParamKind = 'positional' | 'varargs' | 'kwonly' | 'varkw'
 
 export interface Trace {
   code: string
