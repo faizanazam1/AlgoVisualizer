@@ -109,6 +109,46 @@ def test_assignments_belong_to_their_function_and_module_level_code_has_its_own_
     ]
 
 
+def test_for_range_target_is_linked_to_the_lower_bound_only():
+    code = (
+        "def f(arr, i, n, step):\n"
+        "    for j in range(i, n):\n"
+        "        arr[j]\n"
+        "    for k in range(i, n, step):\n"
+        "        arr[k]\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "f", "target": "j", "line": 2, "names": ["i"]},
+        {"func": "f", "target": "k", "line": 4, "names": ["i"]},
+    ]
+
+
+def test_for_range_with_one_argument_records_nothing_so_the_length_is_not_linked():
+    code = (
+        "def f(arr, n):\n"
+        "    for j in range(n):\n"
+        "        arr[j]\n"
+        "    for k in range(0, n):\n"
+        "        arr[k]\n"
+    )
+    assert assignments_of(code) == []
+
+
+def test_for_over_other_iterables_and_non_name_targets_record_nothing():
+    code = (
+        "def f(arr, i, n, xs):\n"
+        "    for x in xs:\n"
+        "        arr[x]\n"
+        "    for k, v in enumerate(range(i, n)):\n"
+        "        arr[k]\n"
+        "    for a in range(*xs):\n"
+        "        arr[a]\n"
+        "    for arr[i] in range(i, n):\n"
+        "        pass\n"
+    )
+    assert assignments_of(code) == []
+
+
 # Index bindings
 
 def test_index_binding_plain_and_arithmetic():
