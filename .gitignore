@@ -10,3 +10,4 @@ playwright-report/
 tracer/.venv/
 tracer/*.egg-info/
 *.egg-info/
+.claude/worktrees/
