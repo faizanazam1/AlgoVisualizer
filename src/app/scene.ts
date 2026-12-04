@@ -7,6 +7,7 @@ import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
 import { analysisOf } from '../structures/analysis'
 import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
 import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
+import { legendMarksOf, type LegendMark } from '../structures/legend'
 import { exampleForCode, exampleGroups, exampleLabel } from '../gallery/gallery'
 import { codeLimitMessage } from './codeLimit'
 import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
@@ -110,6 +111,8 @@ export interface Scene {
   recursion: RecursionTreeScene
   // The Frame whose Labels are previewed faded (the pointer is on it in the call stack); null when none (D61).
   preview: number | null
+  // The marks that occur anywhere in the Trace, in legend order (ticket 62). Empty before a run: then there is no legend.
+  legend: readonly LegendMark[]
 }
 
 function frameRow(frame: Frame, innermost: boolean, heap: ReadonlyMap<number, HeapObj>, selected: number, previewed: number | null): CallRow {
@@ -291,6 +294,7 @@ export function selectScene(state: AppState): Scene {
     share,
     recursion,
     preview,
+    legend: trace && count > 0 ? legendMarksOf(trace) : [],
   }
 }
 

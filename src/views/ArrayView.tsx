@@ -15,12 +15,12 @@ import type { IndexLabel } from '../structures/labels'
 import { ChipView } from './ChipView'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms, opacity ${TRANSITION_MS}ms`
-const READ_OUTLINE = '2px solid #2563eb'
-const WRITE_OUTLINE = '2px dashed #dc2626'
+export const READ_OUTLINE = '2px solid #2563eb'
+export const WRITE_OUTLINE = '2px dashed #dc2626'
 // A band is an inset edge: a border shorthand here would reset the ghost cell's dashed border (React clears it).
-const BAND_EDGE = 'inset 0 4px 0 #d97706'
+export const BAND_EDGE = 'inset 0 4px 0 #d97706'
 // A sorted cell has a thick bottom edge as well as its shading (ticket 20).
-const SORTED_EDGE = 'inset 0 -4px 0 #059669'
+export const SORTED_EDGE = 'inset 0 -4px 0 #059669'
 // A cell the pointer is on, in a heap, is ringed; its tree node is ringed too (ticket 19).
 const HOVER_RING = '0 0 0 3px #2563eb'
 
