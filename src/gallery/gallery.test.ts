@@ -26,6 +26,23 @@ function cardsAt(name: string, k: number): { title: string; view: string; greyed
   }))
 }
 
+// The Scene the app store shows at Step k of a gallery fixture: the run is finished, then the Step is selected (ticket 12).
+function sceneOf(name: string, k: number): Scene {
+  return selectScene(reducer(openTrace(loadFixture(name)), { type: 'jumpToStep', index: k }))
+}
+
+// The one row of the array Card titled `title` at Step k, as the app store draws it (Index Labels, bands and highlights).
+function arrayRowOf(name: string, k: number, title: string) {
+  const card = sceneOf(name, k).canvas.cards.find((c) => c.title === title)
+  if (card?.body.kind !== 'array') throw new Error(`${name} at ${k}: no array Card ${title}`)
+  return card.body.rows[0]
+}
+
+// The Index Labels of a row, sorted by name so that the order of bindings does not matter.
+function labelsByName(row: { labels: readonly { name: string }[] }) {
+  return [...row.labels].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 // The body of the one grid Card drawn at Step k of a gallery fixture (tickets 21 and 22).
 function gridAt(name: string, k: number): GridBody {
   const card = canvasAt(new TraceStore(loadFixture(name)), k, {}).cards.find((c) => c.view === 'grid')
@@ -69,14 +86,55 @@ describe('gallery 1: Two Sum II (two pointers)', () => {
     expect(cardsAt('gallery_two_sum_ii', 2)).toEqual([{ title: 'numbers', view: 'array', greyed: false }])
     expect(cardsAt('gallery_two_sum_ii', 19)).toEqual([{ title: 'numbers', view: 'array', greyed: true }])
   })
-  it.todo('left and right are index Labels on the cells (ticket 12)')
+  it('left and right are index Labels on the cells (ticket 12)', () => {
+    // First visit of line 6: left is 0 and right is 3, so the Labels sit on the first and last cells.
+    const first = firstStepWhere('gallery_two_sum_ii', (frame) => frame.func === 'two_sum' && frame.line === 6 && frame.locals.right?.k === 'prim' && frame.locals.right.v === 3)
+    expect(labelsByName(arrayRowOf('gallery_two_sum_ii', first, 'numbers'))).toEqual([
+      { name: 'left', value: 0, cell: 0, text: 'left' },
+      { name: 'right', value: 3, cell: 3, text: 'right' },
+    ])
+    expect(arrayRowOf('gallery_two_sum_ii', first, 'numbers').reads).toEqual([0, 3])
+    // Last visit of line 6: right has moved to 1, and 2 + 7 is the target 9, so the pair is cells 0 and 1.
+    const last = firstStepWhere('gallery_two_sum_ii', (frame) => frame.func === 'two_sum' && frame.line === 6 && frame.locals.right?.k === 'prim' && frame.locals.right.v === 1)
+    expect(labelsByName(arrayRowOf('gallery_two_sum_ii', last, 'numbers'))).toEqual([
+      { name: 'left', value: 0, cell: 0, text: 'left' },
+      { name: 'right', value: 1, cell: 1, text: 'right' },
+    ])
+    expect(arrayRowOf('gallery_two_sum_ii', last, 'numbers').reads).toEqual([0, 1])
+  })
 })
 
 describe('gallery 2: Binary search (ghost cell)', () => {
   it('nums is an array Card', () => {
     expect(cardsAt('gallery_binary_search', 2)).toEqual([{ title: 'nums', view: 'array', greyed: false }])
   })
-  it.todo('lo, hi and mid are index Labels, and hi = len shows a ghost cell (ticket 12)')
+  it('lo, hi and mid are index Labels, and hi = len shows a ghost cell (ticket 12)', () => {
+    // Before any probe, hi = len(nums) = 4 is one past the last cell: its Label sits on the ghost cell, and lo on cell 0.
+    const start = firstStepWhere('gallery_binary_search', (frame) => frame.func === 'search' && frame.line === 5)
+    expect(arrayRowOf('gallery_binary_search', start, 'nums').count).toBe(4)
+    expect(labelsByName(arrayRowOf('gallery_binary_search', start, 'nums'))).toEqual([
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+      { name: 'lo', value: 0, cell: 0, text: 'lo' },
+    ])
+    // Four cells plus the ghost cell reserved in the Card (D37): 5 x 56 px.
+    expect(sceneOf('gallery_binary_search', start).canvas.cards.find((c) => c.title === 'nums')!.size.width).toBe(280)
+    // The first probe: mid = 2 is a Label on the cell it reads, with lo and hi still at 0 and 4 (D57).
+    const probe = firstStepWhere('gallery_binary_search', (frame) => frame.func === 'search' && frame.line === 7)
+    const probeRow = arrayRowOf('gallery_binary_search', probe, 'nums')
+    expect(labelsByName(probeRow)).toEqual([
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+      { name: 'lo', value: 0, cell: 0, text: 'lo' },
+      { name: 'mid', value: 2, cell: 2, text: 'mid' },
+    ])
+    expect(probeRow.reads).toEqual([2])
+    // The last probe: lo = 3 and mid = 3 share cell 3, and hi is still the ghost cell.
+    const late = firstStepWhere('gallery_binary_search', (frame) => frame.func === 'search' && frame.line === 7 && frame.locals.lo?.k === 'prim' && frame.locals.lo.v === 3)
+    expect(labelsByName(arrayRowOf('gallery_binary_search', late, 'nums'))).toEqual([
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+      { name: 'lo', value: 3, cell: 3, text: 'lo' },
+      { name: 'mid', value: 3, cell: 3, text: 'mid' },
+    ])
+  })
 })
 
 describe('gallery 3: Longest substring without repeating characters (indexed string and hash map)', () => {
@@ -311,7 +369,17 @@ describe('gallery 13: Insertion sort (sliding cells)', () => {
     expect(last.rows[0].cells.join(',')).toBe('1,2,4,5')
     expect(last.rows[0].sorted).toEqual([0, 1, 2, 3])
   })
-  it.todo('i and j are index Labels (ticket 12)')
+  it('i and j are index Labels (ticket 12)', () => {
+    // Second pass (i = 2), with j = 1 after one swap: j labels cell 1, and i, which j is assigned from (D57), labels cell 2.
+    // The while test (line 6) reads items[j - 1] and items[j], cells 0 and 1.
+    const k = firstStepWhere('gallery_insertion_sort', (frame) => frame.func === 'insertion_sort' && frame.line === 6 && frame.locals.i?.k === 'prim' && frame.locals.i.v === 2 && frame.locals.j?.k === 'prim' && frame.locals.j.v === 1)
+    const row = arrayRowOf('gallery_insertion_sort', k, 'items')
+    expect(labelsByName(row)).toEqual([
+      { name: 'i', value: 2, cell: 2, text: 'i' },
+      { name: 'j', value: 1, cell: 1, text: 'j' },
+    ])
+    expect(row.reads).toEqual([0, 1])
+  })
 })
 
 describe('gallery 14: Climbing stairs (one-dimensional DP)', () => {
