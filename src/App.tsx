@@ -1,17 +1,55 @@
-import { useCallback, useSyncExternalStore } from 'react'
-import { type PythonRunner, statusLabel } from './runner/controller'
+// The page (DESIGN.md section 10, D26): editor on the left; on the right the Value strip, the canvas with the call
+// stack beside it; the output below the editor. Stacks in one column on narrow screens (full mobile layout is later).
+import { useEffect } from 'react'
+import { DEFAULT_CODE } from './app/store'
+import { Editor } from './ui/Editor'
+import { Controls, RunButton } from './ui/Controls'
+import { Banners, CallStack, Output, ValueStrip } from './ui/Panels'
+import { isTextEntry, keyboardAction } from './ui/keyboard'
+import { useApp } from './ui/useApp'
+import type { PythonRunner } from './runner/controller'
 
-// Minimal page wiring for ticket 07; the real UI is ticket 08.
 export default function App({ runner }: { runner: PythonRunner }) {
-  const subscribe = useCallback((onChange: () => void) => runner.subscribe(onChange), [runner])
-  const status = useSyncExternalStore(subscribe, () => runner.getStatus())
+  const { scene, dispatch, run } = useApp(runner)
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isTextEntry(event.target)) return
+      const action = keyboardAction(event)
+      if (!action) return
+      event.preventDefault()
+      dispatch(action)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [dispatch])
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2 p-6">
-      <h1 className="text-3xl font-semibold">AlgoVisualizer</h1>
-      <p className="text-neutral-600">Under construction.</p>
-      <p data-testid="python-status" className="text-sm text-neutral-500">
-        {statusLabel(status)}
-      </p>
+    <main className="mx-auto flex min-h-screen max-w-7xl flex-col gap-4 p-4 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-semibold">AlgoVisualizer</h1>
+        <p data-testid="python-status" className="text-sm text-neutral-500">
+          {scene.status}
+        </p>
+      </header>
+      <Banners banners={scene.banners} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <RunButton run={scene.run} onRun={run} />
+          </div>
+          <Editor initialCode={DEFAULT_CODE} marks={scene.editor.marks} onChange={(code) => dispatch({ type: 'codeEdited', code })} />
+          <Output text={scene.stdout} />
+        </section>
+        <section className="flex min-w-0 flex-col gap-3">
+          <Controls scene={scene} dispatch={dispatch} />
+          <ValueStrip values={scene.values} />
+          <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
+            <div data-testid="canvas" className="min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 dark:border-neutral-700" />
+            <CallStack rows={scene.callStack} />
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

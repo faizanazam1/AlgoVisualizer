@@ -80,6 +80,26 @@ def is_shown_code(code):
     return bool(code.co_flags & inspect.CO_OPTIMIZED)
 
 
+def parameter_names(code):
+    """Parameter names in signature order: positional, *args, keyword-only, **kwargs (ticket 08).
+
+    co_varnames starts with the positional parameters (positional-only ones included), then the
+    keyword-only ones, then *args and **kwargs when present, then the other locals. Module code has none.
+    """
+    if code.co_name == "<module>":
+        return []
+    names = code.co_varnames
+    positional = code.co_argcount
+    keyword_only_end = positional + code.co_kwonlyargcount
+    index = keyword_only_end
+    varargs = []
+    if code.co_flags & inspect.CO_VARARGS:
+        varargs = [names[index]]
+        index += 1
+    varkw = [names[index]] if code.co_flags & inspect.CO_VARKEYWORDS else []
+    return list(names[:positional]) + varargs + list(names[positional:keyword_only_end]) + varkw
+
+
 def display_name(qualname):
     """Frame func, using the same naming as StaticHints.func: qualname without ".<locals>"."""
     return ".".join(part for part in qualname.split(".") if part != "<locals>")
@@ -140,6 +160,7 @@ class _FrameRecord:
         "pushed",
         "entry",
         "refs",
+        "params",
     )
 
 
@@ -246,6 +267,7 @@ class Recorder:
         record.fid = self._next_fid
         self._next_fid += 1
         record.func = display_name(code.co_qualname)
+        record.params = parameter_names(code)
         record.last_line = frame.f_lineno
         record.is_module = code.co_name == "<module>"
         record.always_fresh = record.is_module or bool(code.co_cellvars or code.co_freevars)
@@ -358,6 +380,7 @@ class Recorder:
                 record.entry = {
                     "id": record.fid,
                     "func": record.func,
+                    "params": record.params,
                     "line": record.frame.f_lineno,
                     "locals": {name: self.heap.value(value) for name, value in visible_items(record.frame.f_locals)},
                 }
@@ -371,6 +394,7 @@ class Recorder:
         return {
             "id": fid,
             "func": func,
+            "params": [],
             "line": line,
             "locals": {name: self.heap.value(value) for name, value in visible_items(mapping)},
         }

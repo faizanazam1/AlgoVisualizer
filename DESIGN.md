@@ -41,7 +41,7 @@ Immutable values are always inline, never Heap objects: primitives, tuples, froz
 
 ### Implemented types (ticket 05)
 
-The types are in `src/trace/types.ts` and checked at runtime by `src/trace/validate.ts` (`validateTrace`, which lists every problem with its path). They match what the tracer emits, so read them when in doubt. Two JSON facts the draft below does not show: maps keyed by ids (`frameDelta`, `heapDelta`) arrive with string keys (`"1"`), and `stack` and `ref` ids are numbers. `status` also allows `timeout`, which the worker sets (ticket 07), not the tracer.
+The types are in `src/trace/types.ts` and checked at runtime by `src/trace/validate.ts` (`validateTrace`, which lists every problem with its path). They match what the tracer emits, so read them when in doubt. Two JSON facts the draft below does not show: maps keyed by ids (`frameDelta`, `heapDelta`) arrive with string keys (`"1"`), and `stack` and `ref` ids are numbers. `status` also allows `timeout`, which the worker sets (ticket 07), not the tracer. `Frame.params` (ticket 08) lists the parameter names in signature order (positional, `*args`, keyword-only, `**kwargs`), and is `[]` for `<module>`. It is static for a code object and sent with each Frame, so it appears only where a Frame is sent.
 
 ### Draft types (revised; not final)
 
@@ -64,7 +64,7 @@ type HeapObj =
 
 // func uses the same naming as StaticHints.func: qualified name with ".<locals>" removed ("<module>", "twoSum", "Solution.twoSum", "outer.inner").
 // id is assigned at call time and never reused; a generator keeps its id across resumes.
-interface Frame { id: number; func: string; line: number; locals: Record<string, Value>; }
+interface Frame { id: number; func: string; params: string[]; line: number; locals: Record<string, Value>; }
 
 interface Step {
   event: "line" | "return" | "exception";
@@ -380,3 +380,4 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).
 - Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID.
 - Graph Views, "+ Add view" and the LLM feature: after v1.
+- **Ticket 08 open items.** (a) A float with an integral value shows without `.0`: `x = 2.0` shows `x = 2`, because the Trace carries the JSON number and not the float type. Fixing it needs a tagged float in the tracer's format. (b) Not built yet: run-to-line from the gutter, Frame selection in the call stack and hover preview of a Frame (the Value strip shows the innermost Frame), play/pause (Space is a no-op), the canvas (ticket 11), and object references in the Value strip, which it counts instead of drawing. (c) Editor line marks are CSS classes painted on the rendered lines, because `@codemirror/view` and `@codemirror/state` are not direct dependencies (only `codemirror` and `@codemirror/lang-python` were approved). Real line decorations need those two packages approved. (d) The production build warns that a chunk is over 500 kB (CodeMirror and the app); there is no code splitting yet.

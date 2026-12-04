@@ -25,9 +25,11 @@ export type HeapObj =
   | { t: 'instance'; cls: string; attrs: Record<string, Value> }
 
 // func: the qualified name without "<locals>" ("<module>", "twoSum", "Solution.twoSum", "outer.inner").
+// params: parameter names in signature order (positional, *args, keyword-only, **kwargs); [] for <module> (ticket 08).
 export interface Frame {
   id: number
   func: string
+  params: string[]
   line: number
   locals: Record<string, Value>
 }

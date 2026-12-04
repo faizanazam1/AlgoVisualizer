@@ -1,0 +1,60 @@
+// Run button, step buttons and scrubber (DESIGN.md section 10; ticket 08). Draws the Scene and dispatches actions.
+import type { Scene } from '../app/scene'
+import type { Action } from '../app/store'
+
+export function RunButton({ run, onRun }: { run: Scene['run']; onRun: () => void }) {
+  return (
+    <button
+      type="button"
+      data-testid="run"
+      disabled={!run.enabled}
+      onClick={onRun}
+      className="rounded bg-emerald-600 px-4 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-neutral-400 dark:disabled:bg-neutral-600"
+    >
+      {run.label}
+    </button>
+  )
+}
+
+export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action: Action) => void }) {
+  const { controls, step } = scene
+  const button = (testId: string, label: string, title: string, enabled: boolean, action: Action) => (
+    <button
+      type="button"
+      data-testid={testId}
+      title={title}
+      aria-label={title}
+      disabled={!enabled}
+      onClick={() => dispatch(action)}
+      className="rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-600 dark:hover:bg-neutral-800"
+    >
+      {label}
+    </button>
+  )
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {button('step-out-back', '◀ Out', 'Step out, back (Shift+←)', controls.outBack, { type: 'stepOut', direction: 'back' })}
+        {button('step-over-back', '◀ Over', 'Step over, back (Shift+←)', controls.overBack, { type: 'stepOver', direction: 'back' })}
+        {button('step-back', '◀ Step', 'Step back (←)', controls.back, { type: 'stepBy', direction: 'back' })}
+        <span data-testid="step-label" className="min-w-28 text-center text-sm tabular-nums text-neutral-600 dark:text-neutral-400">
+          {step.label}
+        </span>
+        {button('step-forward', 'Step ▶', 'Step forward (→)', controls.forward, { type: 'stepBy', direction: 'forward' })}
+        {button('step-over-forward', 'Over ▶', 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
+        {button('step-out-forward', 'Out ▶', 'Step out (Shift+→)', controls.outForward, { type: 'stepOut', direction: 'forward' })}
+      </div>
+      <input
+        type="range"
+        data-testid="scrubber"
+        aria-label="Step scrubber"
+        min={0}
+        max={Math.max(0, step.count - 1)}
+        value={step.index}
+        disabled={step.count === 0}
+        onChange={(event) => dispatch({ type: 'jumpToStep', index: Number(event.target.value) })}
+        className="w-full"
+      />
+    </div>
+  )
+}

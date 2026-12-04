@@ -1,0 +1,199 @@
+// The Scene: a plain, serialisable description of what the page draws for the current state (spec module 7;
+// ticket 08). React components only draw it and dispatch actions. No functions, Maps or classes in here.
+import { RUN_TIMEOUT_MS } from '../runner/config'
+import { statusLabel } from '../runner/controller'
+import type { Frame, Value } from '../trace/types'
+import { codeLimitMessage } from './codeLimit'
+import { formatValue } from './format'
+import type { AppState } from './store'
+import { stepOut, stepOver } from './navigation'
+
+export type EditorMarkKind = 'current' | 'caught' | 'uncaught' | 'syntax'
+
+export interface EditorMark {
+  line: number
+  kind: EditorMarkKind
+  message?: string
+}
+
+export type BannerKind =
+  | 'code_too_large'
+  | 'timeout'
+  | 'crash'
+  | 'uncaught'
+  | 'syntax'
+  | 'step_limit'
+  | 'size_limit'
+  | 'stale'
+
+export interface Banner {
+  kind: BannerKind
+  tone: 'info' | 'warning' | 'error'
+  text: string
+}
+
+export interface ValueItem {
+  name: string
+  text: string
+}
+
+export interface CallRow {
+  frameId: number
+  text: string
+  line: number
+  innermost: boolean
+}
+
+export interface Scene {
+  editor: { marks: EditorMark[] }
+  status: string
+  run: { enabled: boolean; label: string }
+  banners: Banner[]
+  stale: boolean
+  step: { index: number; count: number; label: string }
+  controls: {
+    back: boolean
+    forward: boolean
+    overBack: boolean
+    overForward: boolean
+    outBack: boolean
+    outForward: boolean
+  }
+  values: { frame: string | null; items: ValueItem[]; hiddenObjects: number }
+  callStack: CallRow[]
+  stdout: string
+}
+
+// How an argument (or a local) shows in the call stack: inline values as Python-like text, refs as their type.
+function argumentText(value: Value, heap: ReadonlyMap<number, { t: string; cls?: string }>): string {
+  if (value.k !== 'ref') return formatValue(value)
+  const obj = heap.get(value.id)
+  if (!obj) return '<not recorded>'
+  if (obj.t === 'instance') return `<${obj.cls}>`
+  if (obj.t === 'dict') return `<${obj.cls ?? 'dict'}>`
+  return `<${obj.t}>`
+}
+
+function frameRow(frame: Frame, innermost: boolean, heap: ReadonlyMap<number, { t: string; cls?: string }>): CallRow {
+  const args = frame.params
+    .filter((name) => name in frame.locals)
+    .map((name) => `${name}=${argumentText(frame.locals[name], heap)}`)
+    .join(', ')
+  const text = frame.func === '<module>' ? '<module>' : `${frame.func}(${args})`
+  return { frameId: frame.id, text, line: frame.line, innermost }
+}
+
+function stepLabel(index: number, count: number): string {
+  return count === 0 ? 'No Steps' : `Step ${index + 1} of ${count}`
+}
+
+export function selectScene(state: AppState): Scene {
+  const trace = state.trace
+  const count = trace?.length ?? 0
+  const index = count === 0 ? 0 : state.step
+  const stale = trace !== null && trace.trace.code !== state.code
+  const limit = codeLimitMessage(state.code)
+  const error = trace?.trace.error
+  const steps = trace?.trace.steps ?? []
+  const restarting = state.runner.phase === 'restarting'
+
+  // Editor marks come from the Trace, so they are absent once the code has changed (D42).
+  const marks: EditorMark[] = []
+  if (trace && count > 0 && !stale) {
+    const step = trace.step(index)
+    const kind: EditorMarkKind = step.exception
+      ? step.exception.caught
+        ? 'caught'
+        : 'uncaught'
+      : 'current'
+    marks.push({ line: step.line, kind })
+  }
+  if (trace && !stale && error?.type === 'SyntaxError') {
+    marks.push({ line: error.line, kind: 'syntax', message: error.msg })
+  }
+
+  const banners: Banner[] = []
+  if (limit !== null) banners.push({ kind: 'code_too_large', tone: 'error', text: limit })
+  if (state.failure.kind === 'timeout') {
+    banners.push({
+      kind: 'timeout',
+      tone: 'warning',
+      text: restarting
+        ? `Timed out after ${RUN_TIMEOUT_MS / 1000} s. Restarting Python…`
+        : `Timed out after ${RUN_TIMEOUT_MS / 1000} s. Python has restarted.`,
+    })
+  }
+  if (state.failure.kind === 'crash') {
+    banners.push({
+      kind: 'crash',
+      tone: 'error',
+      text: `The run stopped unexpectedly: ${state.failure.message}${restarting ? ' Restarting Python…' : ''}`,
+    })
+  }
+  if (trace && error) {
+    if (error.type === 'SyntaxError') {
+      banners.push({ kind: 'syntax', tone: 'error', text: `SyntaxError: ${error.msg} (line ${error.line})` })
+    } else if (trace.trace.status === 'error') {
+      banners.push({
+        kind: 'uncaught',
+        tone: 'error',
+        text: `${error.type}: ${error.msg} (line ${error.line})`,
+      })
+    } else if (trace.trace.status === 'step_limit') {
+      banners.push({
+        kind: 'step_limit',
+        tone: 'warning',
+        text: `Stopped after ${steps.length.toLocaleString('en-US')} Steps`,
+      })
+    } else if (trace.trace.status === 'size_limit') {
+      banners.push({ kind: 'size_limit', tone: 'warning', text: error.msg })
+    }
+  }
+  if (stale) banners.push({ kind: 'stale', tone: 'info', text: 'Code changed. Run again to see the new Trace.' })
+
+  const controls = {
+    back: count > 0 && index > 0,
+    forward: count > 0 && index < count - 1,
+    overBack: count > 0 && stepOver(steps, index, 'back') !== index,
+    overForward: count > 0 && stepOver(steps, index, 'forward') !== index,
+    outBack: count > 0 && stepOut(steps, index, 'back') !== index,
+    outForward: count > 0 && stepOut(steps, index, 'forward') !== index,
+  }
+
+  let values: Scene['values'] = { frame: null, items: [], hiddenObjects: 0 }
+  let callStack: CallRow[] = []
+  let stdout = ''
+  if (trace && count > 0) {
+    const heap = trace.heapAt(index)
+    const frames = trace.stackAt(index)
+    const innermost = frames[frames.length - 1]
+    const items: ValueItem[] = []
+    let hiddenObjects = 0
+    for (const [name, value] of Object.entries(innermost.locals)) {
+      if (value.k === 'ref') hiddenObjects += 1
+      else items.push({ name, text: formatValue(value) })
+    }
+    values = { frame: innermost.func, items, hiddenObjects }
+    callStack = frames
+      .map((frame, i) => frameRow(frame, i === frames.length - 1, heap))
+      .reverse()
+    stdout = trace.stdoutAt(index)
+  }
+
+  const busyLabel = state.runner.phase === 'running' ? 'Running…' : 'Waiting for Python…'
+  return {
+    editor: { marks },
+    status: statusLabel(state.runner),
+    run: {
+      enabled: limit === null && !state.busy,
+      label: state.busy ? busyLabel : 'Run',
+    },
+    banners,
+    stale,
+    step: { index, count, label: stepLabel(index, count) },
+    controls,
+    values,
+    callStack,
+    stdout,
+  }
+}

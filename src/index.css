@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+/* Editor line marks (ticket 08): painted by src/ui/Editor.tsx on the rendered .cm-line elements. */
+.algoviz-editor .cm-editor {
+  height: 22rem;
+  font-size: 14px;
+}
+.algoviz-editor .cm-scroller {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.cm-line.algoviz-current {
+  background-color: rgb(59 130 246 / 0.18);
+}
+.cm-line.algoviz-caught {
+  background-color: rgb(245 158 11 / 0.25);
+}
+.cm-line.algoviz-uncaught,
+.cm-line.algoviz-syntax {
+  text-decoration: underline wavy rgb(220 38 38);
+  text-decoration-skip-ink: none;
+}
+.cm-line.algoviz-syntax {
+  background-color: rgb(220 38 38 / 0.12);
+}

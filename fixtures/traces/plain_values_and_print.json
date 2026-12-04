@@ -31,7 +31,8 @@
      "func": "<module>",
      "id": 1,
      "line": 1,
-     "locals": {}
+     "locals": {},
+     "params": []
     }
    },
    "heapDelta": {},
@@ -52,7 +53,8 @@
        "k": "prim",
        "v": 3
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -77,7 +79,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -106,7 +109,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -148,7 +152,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -194,7 +199,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -244,7 +250,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -298,7 +305,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {
@@ -374,7 +382,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {
@@ -448,7 +457,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {},
@@ -507,7 +517,8 @@
        "k": "prim",
        "v": 2.5
       }
-     }
+     },
+     "params": []
     }
    },
    "heapDelta": {

@@ -166,9 +166,12 @@ function validateHeapObj(x: unknown, path: string, out: string[]): void {
 
 function validateFrame(x: unknown, path: string, out: string[]): void {
   if (!expectObj(x, path, 'a Frame', out)) return
-  checkKeys(x, path, ['id', 'func', 'line', 'locals'], [], out)
+  checkKeys(x, path, ['id', 'func', 'params', 'line', 'locals'], [], out)
   expectInt(x.id, `${path}.id`, 1, out)
   expectString(x.func, `${path}.func`, out)
+  if ('params' in x && expectArray(x.params, `${path}.params`, out)) {
+    x.params.forEach((name, i) => expectString(name, `${path}.params[${i}]`, out))
+  }
   expectInt(x.line, `${path}.line`, 1, out)
   if ('locals' in x) {
     if (!expectObj(x.locals, `${path}.locals`, 'a locals map', out)) return

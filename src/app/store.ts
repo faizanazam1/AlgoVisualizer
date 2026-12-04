@@ -1,0 +1,101 @@
+// The app store (DESIGN.md section 12; spec module 7; ticket 08): a pure reducer over the app state.
+// React holds the state with useReducer; components never change it directly. The Scene is selected from
+// this state by selectScene (scene.ts). Side effects (starting a run) happen in the hook, not here.
+import type { RunOutcome, RunnerStatus } from '../runner/controller'
+import type { Step } from '../trace/types'
+import { TraceStore } from '../trace/traceStore'
+import { codeLimitMessage } from './codeLimit'
+import { type Direction, stepBy, stepOut, stepOver } from './navigation'
+
+export const DEFAULT_CODE = `def add(a, b):
+    total = a + b
+    return total
+
+
+x = 2
+y = add(x, 3)
+print("y is", y)
+`
+
+// Why the last run produced no Trace (the Trace itself is in state.trace when there is one).
+export type Failure = { kind: 'none' } | { kind: 'timeout' } | { kind: 'crash'; message: string }
+
+export interface AppState {
+  code: string
+  runner: RunnerStatus
+  // A run has been handed to the runner and has not finished yet (the Run button is disabled meanwhile).
+  busy: boolean
+  trace: TraceStore | null
+  // Index of the current Step in the Trace; 0 when there are no Steps.
+  step: number
+  failure: Failure
+}
+
+export type Action =
+  | { type: 'codeEdited'; code: string }
+  | { type: 'runnerStatus'; status: RunnerStatus }
+  | { type: 'runRequested' }
+  | { type: 'runFinished'; outcome: RunOutcome }
+  | { type: 'stepBy'; direction: Direction }
+  | { type: 'stepOver'; direction: Direction }
+  | { type: 'stepOut'; direction: Direction }
+  | { type: 'jumpToStep'; index: number }
+
+export function initialState(code: string = DEFAULT_CODE): AppState {
+  return {
+    code,
+    runner: { phase: 'loading-pyodide', steps: 0 },
+    busy: false,
+    trace: null,
+    step: 0,
+    failure: { kind: 'none' },
+  }
+}
+
+// Moves the current Step with a navigation function; a no-op without Steps.
+function move(state: AppState, to: (steps: readonly Step[], k: number) => number): AppState {
+  if (!state.trace || state.trace.length === 0) return state
+  const next = to(state.trace.trace.steps, state.step)
+  return next === state.step ? state : { ...state, step: next }
+}
+
+export function reducer(state: AppState, action: Action): AppState {
+  switch (action.type) {
+    case 'codeEdited':
+      return action.code === state.code ? state : { ...state, code: action.code }
+
+    case 'runnerStatus':
+      return { ...state, runner: action.status }
+
+    case 'runRequested':
+      // The Run button is disabled in these cases; the reducer refuses them too.
+      if (state.busy || codeLimitMessage(state.code) !== null) return state
+      return { ...state, busy: true }
+
+    case 'runFinished': {
+      const base = { ...state, busy: false, step: 0 }
+      const { outcome } = action
+      if (outcome.kind === 'trace') {
+        return { ...base, trace: new TraceStore(outcome.trace), failure: { kind: 'none' } }
+      }
+      // A timeout or crash loses the run in progress (ADR-0004), so no Trace is kept.
+      if (outcome.kind === 'timeout') return { ...base, trace: null, failure: { kind: 'timeout' } }
+      return { ...base, trace: null, failure: { kind: 'crash', message: outcome.message } }
+    }
+
+    case 'stepBy':
+      return move(state, (steps, k) => stepBy(steps, k, action.direction))
+
+    case 'stepOver':
+      return move(state, (steps, k) => stepOver(steps, k, action.direction))
+
+    case 'stepOut':
+      return move(state, (steps, k) => stepOut(steps, k, action.direction))
+
+    case 'jumpToStep': {
+      if (!state.trace || state.trace.length === 0) return state
+      const index = Math.min(state.trace.length - 1, Math.max(0, Math.trunc(action.index)))
+      return index === state.step ? state : { ...state, step: index }
+    }
+  }
+}

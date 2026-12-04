@@ -52,7 +52,7 @@ def test_stack_is_a_list_of_frame_ids_innermost_last_and_delta_holds_full_frames
         assert set(step["frameDelta"]) <= set(step["stack"])
         for fid, frame in step["frameDelta"].items():
             assert frame["id"] == fid
-            assert set(frame) == {"id", "func", "line", "locals"}
+            assert set(frame) == {"id", "func", "params", "line", "locals"}
 
 
 def test_module_frame_is_the_first_id_of_every_stack():
