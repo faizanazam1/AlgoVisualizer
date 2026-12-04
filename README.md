@@ -41,4 +41,4 @@ Without them the deploy job is skipped with a notice.
 
 ## Status
 
-v1 and the v1.1 fixes are built, and CI deploys `main` to the live site above. Graph Views are in progress: their detection rule exists, and their drawing is next.
+v1 and the v1.1 fixes are built, including graph Views (adjacency dicts, adjacency lists and node graphs), and CI deploys `main` to the live site above.
