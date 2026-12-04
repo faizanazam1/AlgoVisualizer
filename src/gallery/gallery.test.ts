@@ -292,6 +292,21 @@ describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
   })
 })
 
+describe('gallery 16: Fibonacci with lru_cache (recursion tree, cache hits are not calls)', () => {
+  it('the recursion tree has one call per distinct argument, 0 to 10, and the cache hits are not among them (D62)', () => {
+    const trace = loadFixture('gallery_lru_fibonacci')
+    const last = sceneOf('gallery_lru_fibonacci', trace.steps.length - 1)
+    expect(last.recursion.calls).toBe(11)
+    const args = last.recursion.nodes.map((node) => node.text.match(/^fib\(n=(\d+)\)$/)?.[1])
+    expect(args.every((arg) => arg !== undefined)).toBe(true)
+    expect(args.map(Number).sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  })
+  it('the program prints 55, the 10th Fibonacci number, by the last Step', () => {
+    const trace = loadFixture('gallery_lru_fibonacci')
+    expect(sceneOf('gallery_lru_fibonacci', trace.steps.length - 1).stdout).toBe('55\n')
+  })
+})
+
 describe('gallery 10: Level-order BFS (queue of Chips)', () => {
   it('root and levels are Cards while the queue fills', () => {
     expect(cardsAt('gallery_level_order_bfs', 26).map((c) => c.title)).toEqual(['root', 'levels'])

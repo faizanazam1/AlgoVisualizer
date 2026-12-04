@@ -223,3 +223,23 @@ describe('ticket 32: written cells in tuple and dict grids (ticket 12 rule)', ()
     expect(gridOf(cardByKey(gridSceneAt(state, last, 'paths::memo').canvas, 'paths::memo')).writes).toEqual([])
   })
 })
+
+describe('ticket 50: which grid a visited overlay is drawn on (D60)', () => {
+  it('with two same-size grids, the visited overlay is drawn on grid, the first one, and not on dist', () => {
+    const state = openTrace(loadFixture('grids_overlay_two_grids'))
+    // Line 24 runs after visited.add((nr, nc)) on line 23, so the visited set holds the start cell and (0, 1) there.
+    const k = stepWhere(state, (frame) => frame.func === 'bfs' && frame.line === 24)
+    const scene = sceneAt(state, k)
+    // The visited set is drawn on grid; the queue of pairs is drawn on grid too, and nothing is drawn on dist.
+    const visited = scene.canvas.overlays.find((o) => o.key.endsWith('::visited'))
+    expect(visited?.onto).toBe('<module>::grid')
+    expect(scene.canvas.overlays.every((o) => o.onto === '<module>::grid')).toBe(true)
+    expect(gridOf(cardByKey(scene.canvas, '<module>::grid')).overlays).toContainEqual(
+      expect.objectContaining({ row: 0, col: 0, kind: 'visited' }),
+    )
+    expect(gridOf(cardByKey(scene.canvas, '<module>::grid')).overlays).toContainEqual(
+      expect.objectContaining({ row: 0, col: 1, kind: 'visited' }),
+    )
+    expect(gridOf(cardByKey(scene.canvas, '<module>::dist')).overlays).toEqual([])
+  })
+})
