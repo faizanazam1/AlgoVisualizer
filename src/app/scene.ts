@@ -5,6 +5,7 @@ import { statusLabel } from '../runner/controller'
 import type { Frame, Value } from '../trace/types'
 import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
 import { codeLimitMessage } from './codeLimit'
+import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
 import { formatValue } from './format'
 import type { AppState } from './store'
 import { stepOut, stepOver } from './navigation'
@@ -26,6 +27,7 @@ export type BannerKind =
   | 'step_limit'
   | 'size_limit'
   | 'stale'
+  | 'placeholder'
 
 export interface Banner {
   kind: BannerKind
@@ -45,8 +47,16 @@ export interface CallRow {
   innermost: boolean
 }
 
+// The Call stub notice (ticket 10): shown when a run called no function and some were defined.
+export interface CallStubScene {
+  message: string
+  button: string
+  options: { index: number; label: string }[]
+  chosen: number
+}
+
 export interface Scene {
-  editor: { marks: EditorMark[] }
+  editor: { marks: EditorMark[]; replacement: { code: string; seq: number } | null }
   status: string
   run: { enabled: boolean; label: string }
   banners: Banner[]
@@ -65,6 +75,7 @@ export interface Scene {
   stdout: string
   // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
   canvas: CanvasScene
+  callStub: CallStubScene | null
 }
 
 // How an argument (or a local) shows in the call stack: inline values as Python-like text, refs as their type.
@@ -96,6 +107,7 @@ export function selectScene(state: AppState): Scene {
   const index = count === 0 ? 0 : state.step
   const stale = trace !== null && trace.trace.code !== state.code
   const limit = codeLimitMessage(state.code)
+  const placeholder = placeholderMessage(state.code)
   const error = trace?.trace.error
   const steps = trace?.trace.steps ?? []
   const restarting = state.runner.phase === 'restarting'
@@ -117,6 +129,7 @@ export function selectScene(state: AppState): Scene {
 
   const banners: Banner[] = []
   if (limit !== null) banners.push({ kind: 'code_too_large', tone: 'error', text: limit })
+  if (placeholder !== null) banners.push({ kind: 'placeholder', tone: 'warning', text: FILL_IN_MESSAGE })
   if (state.failure.kind === 'timeout') {
     banners.push({
       kind: 'timeout',
@@ -185,12 +198,13 @@ export function selectScene(state: AppState): Scene {
     canvas = canvasAt(trace, index, state.cardPrefs)
   }
 
+  const offered = offeredEntries(trace, state.code)
   const busyLabel = state.runner.phase === 'running' ? 'Running…' : 'Waiting for Python…'
   return {
-    editor: { marks },
+    editor: { marks, replacement: state.codeReplacement },
     status: statusLabel(state.runner),
     run: {
-      enabled: limit === null && !state.busy,
+      enabled: limit === null && placeholder === null && !state.busy,
       label: state.busy ? busyLabel : 'Run',
     },
     banners,
@@ -201,5 +215,15 @@ export function selectScene(state: AppState): Scene {
     callStack,
     stdout,
     canvas,
+    callStub: offered.length === 0 ? null : callStubScene(offered, state.callStubChoice),
+  }
+}
+
+function callStubScene(offered: ReturnType<typeof offeredEntries>, choice: number): CallStubScene {
+  return {
+    message: NOT_CALLED_MESSAGE,
+    button: 'Insert call',
+    options: offered.map((entry, index) => ({ index, label: entry.func })),
+    chosen: Math.min(choice, offered.length - 1),
   }
 }

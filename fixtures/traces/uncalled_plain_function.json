@@ -1,0 +1,150 @@
+{
+ "code": "from __future__ import annotations\n\n\ndef two_sum(nums: List[int], target: int) -> List[int]:\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [
+   {
+    "func": "two_sum",
+    "line": 4,
+    "params": [
+     {
+      "hint": "List[int]",
+      "name": "nums"
+     },
+     {
+      "hint": "int",
+      "name": "target"
+     }
+    ]
+   }
+  ],
+  "indexBindings": [
+   {
+    "array": "seen",
+    "func": "two_sum",
+    "index": "target",
+    "kind": "index",
+    "line": 8
+   },
+   {
+    "array": "seen",
+    "func": "two_sum",
+    "index": "n",
+    "kind": "index",
+    "line": 8
+   },
+   {
+    "array": "seen",
+    "func": "two_sum",
+    "index": "n",
+    "kind": "index",
+    "line": 9
+   }
+  ],
+  "magic": [],
+  "usage": [
+   {
+    "func": "two_sum",
+    "ops": [
+     "subscript"
+    ],
+    "var": "seen"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 4,
+     "locals": {
+      "annotations": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "compiler_flag": {
+       "k": "prim",
+       "v": 16777216
+      },
+      "mandatory": {
+       "k": "prim",
+       "v": null
+      },
+      "optional": {
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": 7
+        },
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": "beta"
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ],
+       "k": "tuple"
+      }
+     },
+     "cls": "_Feature",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

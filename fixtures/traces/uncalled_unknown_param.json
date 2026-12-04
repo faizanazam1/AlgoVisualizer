@@ -1,0 +1,61 @@
+{
+ "code": "def count_islands(matrix):\n    return len(matrix)\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [
+   {
+    "func": "count_islands",
+    "line": 1,
+    "params": [
+     {
+      "name": "matrix"
+     }
+    ]
+   }
+  ],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "count_islands",
+    "ops": [
+     "len"
+    ],
+    "var": "matrix"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 1,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

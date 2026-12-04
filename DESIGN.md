@@ -196,7 +196,23 @@ Layout: trees are hand-written (binary: x = in-order position, y = depth; n-ary/
 - **Any Python is allowed (D11).** Built-in `ListNode`, `TreeNode`, `build_tree([1, None, 2])`, `build_list([...])`; a user class of the same name replaces the built-in. `ast.parse` runs first, so syntax errors show in the editor with a line number. Allowed imports: common stdlib (`collections`, `heapq`, `math`, `functools`, `itertools`, `bisect`, plus `__future__`, `typing` and `dataclasses`); no package installs. Imports of `js`, `pyodide` and `micropip` are blocked (D49).
 - **Call stub (D11, D23).** If no code ever calls a defined function (D32), the app offers a Call stub, inserted as real editable code:
   - **Entry function** from a static call graph: for `class Solution`, the public method no other method calls; outside a class, any defined function no other defined function calls. Several → dropdown, first defined as default.
-  - **Arguments:** type hints map to samples (`List[int]` → `[2, 7, 11, 15]`, `int` → `9`, `str` → `"abcabcbb"`, `List[List[int]]` → a 3×3 grid, `Optional[ListNode]` → `build_list([1, 2, 3, 4])`, `Optional[TreeNode]` → `build_tree([3, 9, 20, None, None, 15, 7])`, about 10 patterns); without hints, parameter names (`nums`, `target`, `head`, `root`, `grid`, `s`, `k`); otherwise a highlighted placeholder that blocks Run.
+  - **Arguments:** the first matching type hint wins, then the parameter name, otherwise the placeholder `___`, which is highlighted and blocks Run ("Fill in the highlighted arguments"). Hint text is normalised first: `typing.` prefixes and whitespace removed. Hint table (ticket 10, D23):
+
+    | Type hint (any spelling in the row) | Sample |
+    |---|---|
+    | `List[int]`, `list[int]` | `[2, 7, 11, 15]` |
+    | `int` | `9` |
+    | `str` | `"abcabcbb"` |
+    | `float` | `2.5` |
+    | `bool` | `True` |
+    | `List[str]`, `list[str]` | `["eat", "tea", "tan"]` |
+    | `List[List[int]]`, `list[list[int]]` | `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` |
+    | `List[List[str]]`, `list[list[str]]` | `[["1", "1", "0"], ["1", "1", "0"], ["0", "0", "1"]]` |
+    | `Optional[ListNode]`, `ListNode \| None`, `ListNode` | `build_list([1, 2, 3, 4])` |
+    | `Optional[TreeNode]`, `TreeNode \| None`, `TreeNode` | `build_tree([3, 9, 20, None, None, 15, 7])` |
+
+    Name fallbacks, used only when no hint matches: `nums` → `[2, 7, 11, 15]`, `target` → `9`, `head` → `build_list([1, 2, 3, 4])`, `root` → `build_tree([3, 9, 20, None, None, 15, 7])`, `grid` → `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]`, `s` → `"abcabcbb"`, `k` → `2`.
+  - **Stub text:** `print(f(args))` for a function, `print(Solution().method(args))` for a Solution method, after a blank line at the end of the code. Pure TypeScript in `src/app/callStub.ts`. The notice ("None of your functions were called.", with **Insert call** and, for several candidates, a dropdown defaulting to the first defined) is offered only for a run whose code is unchanged and in which no user-defined function ran (D56). Placeholders are `___` anywhere in the code: each is highlighted, and Run stays disabled while any remains ("Fill in the highlighted arguments").
 - **Top-level code (D32)** isn't special: `<module>` is the bottom Frame and its globals are shown like locals, minus the filtered names.
 - **C-implemented calls are one Step (D12).** `sorted()`, `list.sort()`, `bisect.*`, `heapq.*` show only before/after; sorting animation only works for hand-written sorts. The UI and examples say so.
 - **`input()` (D33)** is a hard error: "input() isn't supported here: put your values in the code."
@@ -365,6 +381,7 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - D53: Host on Cloudflare Workers Static Assets (free plan) instead of GitHub Pages; GitHub Actions deploys with `wrangler deploy` only after all tests pass. The watchdog-only approach from D14 stays, now by choice rather than necessity (ADR-0004).
 - D54: Frames are delta-encoded like Heap objects: each Step lists its stack's Frame ids and carries only new or changed Frames; `TraceStore` rebuilds full stacks (ticket 29).
 - D55: A one-line endless loop (`while True: pass`) is stopped by the 5 s watchdog (status `timeout`), not the Step cap: same-line merging folds it into one Step, so a partial Trace would show nothing more. No extra limit is added (ticket 07).
+- D56: The Call stub is offered when no user-defined function ran during the run (a runtime fact from the Trace's Frames, `TraceStore.userFunctionCalled`), not from the static `anyFunctionCalled` hint, which counts calls inside bodies that never run (ticket 10).
 
 ## 18. Open items
 
@@ -373,7 +390,8 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - Pyodide load progress is reported by stage (`loading-pyodide`, `loading-tracer`, `ready`), not by bytes: the `loadPyodide` API has no byte progress.
 - Ticket 04 open items: exception messages and `error.msg` are not capped (only the Trace size bounds them); set members whose capped Values are equal share one entry (they differ only past 200 characters); a trace-callback failure inside deeply nested tuple serialisation could still raise `RecursionError` untraced; the recursion check counts shown Frames, so recursion through hidden lambdas or generator expressions is bounded only by the interpreter limit.
 - Confirm empirically which line events Python 3.14 emits inside inlined comprehensions, and that same-line merging behaves as intended. Checked on CPython 3.14.10: `[x*x for x in range(5)]`, a dict comprehension, and `for i in range(5): y = i` on one line each emit six line events for that line (one per iteration plus the loop check) and no comprehension frame, so they merge into one Step as intended. A call between iterations (`for i in range(2): f()`) keeps its Steps separate.
-- `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
+- `StaticHints` shape: resolved in ticket 03 (§4). The type-hint → sample table is final (§8, ticket 10).
+- **Ticket 10 open items.** (a) `StaticHints.anyFunctionCalled` (ticket 03) is still recorded but no longer decides the Call stub: a `Solution` method calling a helper sets it even when nothing runs. Decide whether to redefine or drop the field. (b) Placeholder blocking covers every `___` in the code, not only the stub's line, because the stub's line is not tracked once the user edits the code. (c) `*args` and `**kwargs` are treated as ordinary parameters: the Call stub passes one sample (or a placeholder) for each, which is not how they are called.
 - **Trace size with deep recursion: resolved in ticket 29 (D54).** Frames are delta-encoded like the heap, so `f(900)` is about 4 MB of JSON (it was 64 MB with full stacks), under the 20 MB cap. The recursion limit and Trace size still need checking against real Pyodide in the browser (the first item above).
 - The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
 - Mobile breakpoint for the Card layout (the Card maximum is decided, see ticket 11 below).

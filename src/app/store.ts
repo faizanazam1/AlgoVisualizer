@@ -8,6 +8,7 @@ import type { CardPrefs } from '../structures/cards'
 import type { ViewId } from '../structures/detect'
 import { codeLimitMessage } from './codeLimit'
 import { withHiddenToggled, withPinToggled, withView } from './cardPrefs'
+import { appendCallStub, offeredEntries, placeholderMessage } from './callStub'
 import { type Direction, stepBy, stepOut, stepOver } from './navigation'
 
 export const DEFAULT_CODE = `def add(a, b):
@@ -34,6 +35,10 @@ export interface AppState {
   failure: Failure
   // Per identity key (D38): the View, pin and hide choices of each Card. Kept across runs (D42).
   cardPrefs: CardPrefs
+  // Which offered Entry function the Call stub uses (the dropdown; the first defined by default).
+  callStubChoice: number
+  // The last code the Call stub put into the editor. The editor replaces its document when this changes (ticket 10).
+  codeReplacement: { code: string; seq: number } | null
 }
 
 export type Action =
@@ -48,6 +53,8 @@ export type Action =
   | { type: 'cardViewChosen'; key: string; view: ViewId }
   | { type: 'cardPinToggled'; key: string }
   | { type: 'cardHiddenToggled'; key: string }
+  | { type: 'chooseEntry'; index: number }
+  | { type: 'insertCallStub' }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -58,6 +65,8 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     step: 0,
     failure: { kind: 'none' },
     cardPrefs: {},
+    callStubChoice: 0,
+    codeReplacement: null,
   }
 }
 
@@ -78,11 +87,11 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'runRequested':
       // The Run button is disabled in these cases; the reducer refuses them too.
-      if (state.busy || codeLimitMessage(state.code) !== null) return state
+      if (state.busy || codeLimitMessage(state.code) !== null || placeholderMessage(state.code) !== null) return state
       return { ...state, busy: true }
 
     case 'runFinished': {
-      const base = { ...state, busy: false, step: 0 }
+      const base = { ...state, busy: false, step: 0, callStubChoice: 0 }
       const { outcome } = action
       if (outcome.kind === 'trace') {
         return { ...base, trace: new TraceStore(outcome.trace), failure: { kind: 'none' } }
@@ -115,5 +124,20 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'cardHiddenToggled':
       return { ...state, cardPrefs: withHiddenToggled(state.cardPrefs, action.key) }
+    case 'chooseEntry': {
+      const count = offeredEntries(state.trace, state.code).length
+      if (count === 0) return state
+      const index = Math.min(count - 1, Math.max(0, Math.trunc(action.index)))
+      return index === state.callStubChoice ? state : { ...state, callStubChoice: index }
+    }
+
+    case 'insertCallStub': {
+      const entries = offeredEntries(state.trace, state.code)
+      if (entries.length === 0) return state
+      const entry = entries[Math.min(state.callStubChoice, entries.length - 1)]
+      const { code } = appendCallStub(state.code, entry)
+      const seq = (state.codeReplacement?.seq ?? 0) + 1
+      return { ...state, code, codeReplacement: { code, seq } }
+    }
   }
 }

@@ -20,6 +20,8 @@ function applyDeltas(heap: Map<number, HeapObj>, frames: Map<number, Frame>, ste
 export class TraceStore {
   readonly trace: Trace
   readonly length: number
+  // True when some Step has a Frame for user code other than <module>: a user-defined function ran (ticket 10).
+  readonly userFunctionCalled: boolean
   // snapshots[j] is the full state after Step j * SNAPSHOT_EVERY.
   private readonly snapshots: State[] = []
   // stdoutEnds[k] is the length of the stdout text shown after Step k (stdout up to and including Step k).
@@ -33,13 +35,16 @@ export class TraceStore {
     const heap = new Map<number, HeapObj>()
     const frames = new Map<number, Frame>()
     let text = ''
+    let called = false
     trace.steps.forEach((step, k) => {
       applyDeltas(heap, frames, step)
+      if (!called) called = Object.values(step.frameDelta).some((frame) => frame.func !== '<module>')
       text += step.stdoutDelta ?? ''
       this.stdoutEnds.push(text.length)
       if (k % SNAPSHOT_EVERY === 0) this.snapshots.push({ heap: new Map(heap), frames: new Map(frames) })
     })
     this.stdoutText = text
+    this.userFunctionCalled = called
   }
 
   step(k: number): Step {
