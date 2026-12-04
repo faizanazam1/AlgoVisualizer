@@ -1,4 +1,4 @@
-# gallery: 4 | Valid Parentheses | Stack
+# gallery: 4 | Valid Parentheses | Stack | Stacks & queues
 def is_valid(s):
     pairs = {")": "(", "]": "[", "}": "{"}
     stack = []

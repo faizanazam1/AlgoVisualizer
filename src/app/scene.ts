@@ -7,7 +7,7 @@ import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
 import { analysisOf } from '../structures/analysis'
 import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
 import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
-import { EXAMPLES, exampleLabel } from '../gallery/gallery'
+import { exampleForCode, exampleGroups, exampleLabel } from '../gallery/gallery'
 import { codeLimitMessage } from './codeLimit'
 import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
 import { formatValue } from './format'
@@ -95,9 +95,15 @@ export interface Scene {
   // Playback (ticket 24): Play/Pause, the speed, and how the current Step was reached. Run to line is offered on a
   // Trace that matches the code (the gutter is not a line of a stale Trace, D42).
   play: { playing: boolean; canPlay: boolean; canRunToLine: boolean; speed: Speed; motion: Motion }
-  // The gallery menu (ticket 27): the examples, whether one can be loaded now, and whether the editor holds edits
-  // that loading an example would replace.
-  gallery: { enabled: boolean; dirty: boolean; options: { id: string; label: string }[] }
+  // The gallery menu (ticket 27): the examples under their group headings (ticket 59), whether one can be loaded now,
+  // and whether the editor holds edits that loading an example would replace. `shown` is the example the editor's code
+  // is exactly, by id, or null when the box shows YOUR_CODE (ticket 59).
+  gallery: {
+    enabled: boolean
+    dirty: boolean
+    shown: string | null
+    groups: { group: string; options: { id: string; label: string }[] }[]
+  }
   // The share link for the code, Card choices and current Step (ticket 26). Over LONG_LINK_CHARS it is warned about.
   share: ShareLink
   // The recursion tree up to this Step (ticket 18; D61, D62). Empty before a run.
@@ -279,13 +285,20 @@ export function selectScene(state: AppState): Scene {
     gallery: {
       enabled: !state.busy,
       dirty: state.code !== state.loadedCode,
-      options: EXAMPLES.map((example) => ({ id: example.id, label: exampleLabel(example) })),
+      shown: exampleForCode(state.code)?.id ?? null,
+      groups: GALLERY_GROUPS,
     },
     share,
     recursion,
     preview,
   }
 }
+
+// The menu entries never change, so they are worked out once.
+const GALLERY_GROUPS = exampleGroups().map(({ group, examples }) => ({
+  group,
+  options: examples.map((example) => ({ id: example.id, label: exampleLabel(example) })),
+}))
 
 function callStubScene(offered: ReturnType<typeof offeredEntries>, choice: number): CallStubScene {
   return {

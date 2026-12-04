@@ -1,4 +1,4 @@
-# gallery: 11 | Implement Trie | Trie
+# gallery: 11 | Implement Trie | Trie | Trees
 class TrieNode:
     def __init__(self):
         self.children = {}

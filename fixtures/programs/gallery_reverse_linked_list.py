@@ -1,4 +1,4 @@
-# gallery: 6 | Reverse Linked List | Linked list
+# gallery: 6 | Reverse Linked List | Linked list | Linked lists
 class ListNode:
     def __init__(self, val, next=None):
         self.val = val

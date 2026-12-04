@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 7 | Merge Two Sorted Lists | Linked list\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef merge(a, b):\n    dummy = ListNode(0)\n    tail = dummy\n    while a is not None and b is not None:\n        if a.val <= b.val:\n            tail.next = a\n            a = a.next\n        else:\n            tail.next = b\n            b = b.next\n        tail = tail.next\n    tail.next = a if a is not None else b\n    return dummy.next\n\n\nfirst = ListNode(1, ListNode(3, ListNode(5)))\nsecond = ListNode(2, ListNode(4))\nmerged = merge(first, second)\nprint(merged.val)\n",
+ "code": "# gallery: 7 | Merge Two Sorted Lists | Linked list | Linked lists\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef merge(a, b):\n    dummy = ListNode(0)\n    tail = dummy\n    while a is not None and b is not None:\n        if a.val <= b.val:\n            tail.next = a\n            a = a.next\n        else:\n            tail.next = b\n            b = b.next\n        tail = tail.next\n    tail.next = a if a is not None else b\n    return dummy.next\n\n\nfirst = ListNode(1, ListNode(3, ListNode(5)))\nsecond = ListNode(2, ListNode(4))\nmerged = merge(first, second)\nprint(merged.val)\n",
  "steps": [
   {
    "event": "line",

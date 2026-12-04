@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 2 | Binary Search | Binary search with a ghost cell\ndef search(nums, target):\n    lo = 0\n    hi = len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\nprint(search([1, 3, 5, 7], 8))\n",
+ "code": "# gallery: 2 | Binary Search | Binary search with a ghost cell | Arrays & strings\ndef search(nums, target):\n    lo = 0\n    hi = len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\nprint(search([1, 3, 5, 7], 8))\n",
  "steps": [
   {
    "event": "line",

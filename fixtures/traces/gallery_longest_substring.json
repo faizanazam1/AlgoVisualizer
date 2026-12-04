@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 3 | Longest Substring Without Repeating Characters | Indexed string and hash map\ndef length_of_longest(s):\n    last_seen = {}\n    start = 0\n    best = 0\n    for end in range(len(s)):\n        ch = s[end]\n        if ch in last_seen and last_seen[ch] >= start:\n            start = last_seen[ch] + 1\n        last_seen[ch] = end\n        best = max(best, end - start + 1)\n    return best\n\n\nprint(length_of_longest(\"abcab\"))\n",
+ "code": "# gallery: 3 | Longest Substring Without Repeating Characters | Indexed string and hash map | Arrays & strings\ndef length_of_longest(s):\n    last_seen = {}\n    start = 0\n    best = 0\n    for end in range(len(s)):\n        ch = s[end]\n        if ch in last_seen and last_seen[ch] >= start:\n            start = last_seen[ch] + 1\n        last_seen[ch] = end\n        best = max(best, end - start + 1)\n    return best\n\n\nprint(length_of_longest(\"abcab\"))\n",
  "steps": [
   {
    "event": "line",

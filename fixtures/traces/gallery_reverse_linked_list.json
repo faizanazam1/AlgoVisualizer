@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 6 | Reverse Linked List | Linked list\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse_list(head):\n    prev = None\n    while head is not None:\n        following = head.next\n        head.next = prev\n        prev = head\n        head = following\n    return prev\n\n\nhead = ListNode(1, ListNode(2, ListNode(3)))\nreversed_head = reverse_list(head)\nprint(reversed_head.val)\n",
+ "code": "# gallery: 6 | Reverse Linked List | Linked list | Linked lists\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse_list(head):\n    prev = None\n    while head is not None:\n        following = head.next\n        head.next = prev\n        prev = head\n        head = following\n    return prev\n\n\nhead = ListNode(1, ListNode(2, ListNode(3)))\nreversed_head = reverse_list(head)\nprint(reversed_head.val)\n",
  "steps": [
   {
    "event": "line",

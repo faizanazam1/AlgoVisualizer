@@ -1,4 +1,4 @@
-# gallery: 15 | Number of Islands | Grid visited overlay
+# gallery: 15 | Number of Islands | Grid visited overlay | DP & grids
 def dfs(grid, r, c, visited):
     if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]):
         return

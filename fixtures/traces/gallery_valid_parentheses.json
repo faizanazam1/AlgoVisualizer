@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 4 | Valid Parentheses | Stack\ndef is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif not stack or stack.pop() != pairs[ch]:\n            return False\n    return not stack\n\n\nprint(is_valid(\"([]{})\"))\n",
+ "code": "# gallery: 4 | Valid Parentheses | Stack | Stacks & queues\ndef is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif not stack or stack.pop() != pairs[ch]:\n            return False\n    return not stack\n\n\nprint(is_valid(\"([]{})\"))\n",
  "steps": [
   {
    "event": "line",

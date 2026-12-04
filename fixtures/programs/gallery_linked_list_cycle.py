@@ -1,4 +1,4 @@
-# gallery: 8 | Linked List Cycle | Fast and slow pointers
+# gallery: 8 | Linked List Cycle | Fast and slow pointers | Linked lists
 class ListNode:
     def __init__(self, val, next=None):
         self.val = val

@@ -1,4 +1,4 @@
-# gallery: 2 | Binary Search | Binary search with a ghost cell
+# gallery: 2 | Binary Search | Binary search with a ghost cell | Arrays & strings
 def search(nums, target):
     lo = 0
     hi = len(nums)

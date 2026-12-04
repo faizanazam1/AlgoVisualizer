@@ -1,4 +1,4 @@
-# gallery: 16 | Fibonacci with lru_cache | Memoized recursion
+# gallery: 16 | Fibonacci with lru_cache | Memoized recursion | Recursion
 from functools import lru_cache
 
 

@@ -1,4 +1,4 @@
-# gallery: 1 | Two Sum II | Two pointers
+# gallery: 1 | Two Sum II | Two pointers | Arrays & strings
 def two_sum(numbers, target):
     left = 0
     right = len(numbers) - 1

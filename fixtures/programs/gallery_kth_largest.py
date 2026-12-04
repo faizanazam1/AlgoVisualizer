@@ -1,4 +1,4 @@
-# gallery: 12 | Kth Largest Element in an Array | Heap
+# gallery: 12 | Kth Largest Element in an Array | Heap | Heaps & sorting
 import heapq
 
 

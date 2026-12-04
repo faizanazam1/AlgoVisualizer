@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 8 | Linked List Cycle | Fast and slow pointers\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef has_cycle(head):\n    slow = head\n    fast = head\n    while fast is not None and fast.next is not None:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n\n\na = ListNode(1)\nb = ListNode(2)\nc = ListNode(3)\na.next = b\nb.next = c\nc.next = b\nprint(has_cycle(a))\n",
+ "code": "# gallery: 8 | Linked List Cycle | Fast and slow pointers | Linked lists\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef has_cycle(head):\n    slow = head\n    fast = head\n    while fast is not None and fast.next is not None:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n\n\na = ListNode(1)\nb = ListNode(2)\nc = ListNode(3)\na.next = b\nb.next = c\nc.next = b\nprint(has_cycle(a))\n",
  "steps": [
   {
    "event": "line",

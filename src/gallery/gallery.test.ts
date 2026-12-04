@@ -12,7 +12,7 @@ import type { Frame } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
 import { canvasAt, type ArrayBody, type CardScene, type LinkedBody } from '../structures/cards'
 import type { GridBody } from '../structures/grid'
-import { EXAMPLES, parseExample } from './gallery'
+import { EXAMPLES, GROUPS, exampleGroups, parseExample } from './gallery'
 
 const PROGRAMS = fileURLToPath(new URL('../../fixtures/programs/', import.meta.url))
 
@@ -60,7 +60,7 @@ describe('the gallery menu reads the fixtures folder', () => {
     expect(EXAMPLES.map((example) => example.id).sort()).toEqual(files)
   })
 
-  it('every gallery program has a header line with its number, title and topic', () => {
+  it('every gallery program has a header line with its number, title, topic and group', () => {
     for (const file of files) {
       const code = readFileSync(`${PROGRAMS}${file}.py`, 'utf8')
       expect(parseExample(file, code), file).not.toBeNull()
@@ -70,6 +70,24 @@ describe('the gallery menu reads the fixtures folder', () => {
   it('the menu follows DESIGN.md section 14 order, starting with Two Sum II', () => {
     expect(EXAMPLES[0].id).toBe('gallery_two_sum_ii')
     expect(EXAMPLES.map((example) => example.order)).toEqual([...EXAMPLES.map((example) => example.order)].sort((a, b) => a - b))
+  })
+
+  it('every gallery program has a known group, and every group has a program (ticket 59)', () => {
+    for (const example of EXAMPLES) expect(GROUPS, example.id).toContain(example.group)
+    expect(exampleGroups().map((entry) => entry.group)).toEqual([...GROUPS])
+  })
+
+  it('the groups list every example once, keeping section 14 order inside each group', () => {
+    const grouped = exampleGroups().flatMap((entry) => entry.examples.map((example) => example.id))
+    expect([...grouped].sort()).toEqual(EXAMPLES.map((example) => example.id).sort())
+    for (const entry of exampleGroups()) {
+      const orders = entry.examples.map((example) => example.order)
+      expect(orders, entry.group).toEqual([...orders].sort((a, b) => a - b))
+    }
+  })
+
+  it('a header without a group is not a menu entry', () => {
+    expect(parseExample('gallery_x', '# gallery: 1 | Two Sum II | Two pointers\n')).toBeNull()
   })
 
   it('a non-gallery first line is not a menu entry', () => {

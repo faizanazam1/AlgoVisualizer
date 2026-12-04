@@ -1,4 +1,4 @@
-# gallery: 13 | Insertion Sort | Sorting by hand
+# gallery: 13 | Insertion Sort | Sorting by hand | Heaps & sorting
 # Swaps slide their cells. sorted() and list.sort() run in one Step, so they are not animated.
 def insertion_sort(items):
     for i in range(1, len(items)):

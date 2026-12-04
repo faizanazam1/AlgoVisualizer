@@ -1,4 +1,4 @@
-# gallery: 9 | Maximum Depth of Binary Tree | Recursion
+# gallery: 9 | Maximum Depth of Binary Tree | Recursion | Trees
 class TreeNode:
     def __init__(self, val, left=None, right=None):
         self.val = val

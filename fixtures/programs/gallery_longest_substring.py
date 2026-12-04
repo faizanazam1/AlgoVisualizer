@@ -1,4 +1,4 @@
-# gallery: 3 | Longest Substring Without Repeating Characters | Indexed string and hash map
+# gallery: 3 | Longest Substring Without Repeating Characters | Indexed string and hash map | Arrays & strings
 def length_of_longest(s):
     last_seen = {}
     start = 0

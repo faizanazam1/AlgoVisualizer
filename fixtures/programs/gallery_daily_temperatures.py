@@ -1,4 +1,4 @@
-# gallery: 5 | Daily Temperatures | Monotonic stack
+# gallery: 5 | Daily Temperatures | Monotonic stack | Stacks & queues
 def daily_temperatures(temps):
     answer = [0] * len(temps)
     stack = []

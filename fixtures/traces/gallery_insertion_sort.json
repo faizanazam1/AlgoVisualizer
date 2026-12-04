@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 13 | Insertion Sort | Sorting by hand\n# Swaps slide their cells. sorted() and list.sort() run in one Step, so they are not animated.\ndef insertion_sort(items):\n    for i in range(1, len(items)):\n        j = i\n        while j > 0 and items[j - 1] > items[j]:\n            items[j - 1], items[j] = items[j], items[j - 1]\n            j -= 1\n    return items\n\n\nprint(insertion_sort([5, 2, 4, 1]))\n",
+ "code": "# gallery: 13 | Insertion Sort | Sorting by hand | Heaps & sorting\n# Swaps slide their cells. sorted() and list.sort() run in one Step, so they are not animated.\ndef insertion_sort(items):\n    for i in range(1, len(items)):\n        j = i\n        while j > 0 and items[j - 1] > items[j]:\n            items[j - 1], items[j] = items[j], items[j - 1]\n            j -= 1\n    return items\n\n\nprint(insertion_sort([5, 2, 4, 1]))\n",
  "steps": [
   {
    "event": "line",

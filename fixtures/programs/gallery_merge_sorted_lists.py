@@ -1,4 +1,4 @@
-# gallery: 7 | Merge Two Sorted Lists | Linked list
+# gallery: 7 | Merge Two Sorted Lists | Linked list | Linked lists
 class ListNode:
     def __init__(self, val, next=None):
         self.val = val

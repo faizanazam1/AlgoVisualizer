@@ -1,5 +1,5 @@
 {
- "code": "# gallery: 1 | Two Sum II | Two pointers\ndef two_sum(numbers, target):\n    left = 0\n    right = len(numbers) - 1\n    while left < right:\n        total = numbers[left] + numbers[right]\n        if total == target:\n            return [left + 1, right + 1]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []\n\n\nprint(two_sum([2, 7, 11, 15], 9))\n",
+ "code": "# gallery: 1 | Two Sum II | Two pointers | Arrays & strings\ndef two_sum(numbers, target):\n    left = 0\n    right = len(numbers) - 1\n    while left < right:\n        total = numbers[left] + numbers[right]\n        if total == target:\n            return [left + 1, right + 1]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []\n\n\nprint(two_sum([2, 7, 11, 15], 9))\n",
  "steps": [
   {
    "event": "line",

@@ -1,4 +1,4 @@
-# gallery: 14 | Climbing Stairs | One-dimensional DP
+# gallery: 14 | Climbing Stairs | One-dimensional DP | DP & grids
 def climb_stairs(n):
     ways = [0] * (n + 1)
     ways[0] = 1

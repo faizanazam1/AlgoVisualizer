@@ -1,4 +1,4 @@
-# gallery: 14 | Longest Common Subsequence | Two-dimensional DP
+# gallery: 14 | Longest Common Subsequence | Two-dimensional DP | DP & grids
 def lcs(a, b):
     dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
     for i in range(1, len(a) + 1):
