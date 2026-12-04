@@ -1,6 +1,6 @@
 # 37: `# viz:` comments apply to a variable in every function
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

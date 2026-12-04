@@ -155,7 +155,8 @@
    {
     "var": "items",
     "view": "array",
-    "line": 4
+    "line": 4,
+    "func": null
    }
   ],
   "entry": []

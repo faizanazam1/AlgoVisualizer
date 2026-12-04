@@ -563,7 +563,8 @@
    {
     "var": "queue",
     "view": "array",
-    "line": 2
+    "line": 2,
+    "func": "drain"
    }
   ],
   "entry": []

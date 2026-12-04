@@ -1,0 +1,464 @@
+{
+ "code": "def first_pass(n):\n    items = [n, n + 1]  # viz: items as queue\n    items.append(n + 2)\n    items.pop()\n    return items\n\n\ndef second_pass(n):\n    items = [n, n + 1]\n    items.append(n + 2)\n    items.pop()\n    return items\n\n\nprint(first_pass(1), second_pass(5))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 15,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_pass",
+     "params": [
+      "n"
+     ],
+     "line": 2,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_pass",
+     "params": [
+      "n"
+     ],
+     "line": 3,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 1
+      },
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_pass",
+     "params": [
+      "n"
+     ],
+     "line": 4,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 1
+      },
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_pass",
+     "params": [
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 1
+      },
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 1
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "second_pass",
+     "params": [
+      "n"
+     ],
+     "line": 9,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "second_pass",
+     "params": [
+      "n"
+     ],
+     "line": 10,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 5
+      },
+      "items": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      },
+      {
+       "k": "prim",
+       "v": 7
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "second_pass",
+     "params": [
+      "n"
+     ],
+     "line": 11,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 5
+      },
+      "items": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "second_pass",
+     "params": [
+      "n"
+     ],
+     "line": 12,
+     "locals": {
+      "n": {
+       "k": "prim",
+       "v": 5
+      },
+      "items": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 12,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 2
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 15,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "[1, 2] [5, 6]\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "first_pass",
+    "var": "items",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   },
+   {
+    "func": "second_pass",
+    "var": "items",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "first_pass",
+    "target": "items",
+    "line": 2,
+    "names": [
+     "n"
+    ]
+   },
+   {
+    "func": "second_pass",
+    "target": "items",
+    "line": 9,
+    "names": [
+     "n"
+    ]
+   }
+  ],
+  "magic": [
+   {
+    "var": "items",
+    "view": "queue",
+    "line": 2,
+    "func": "first_pass"
+   }
+  ],
+  "entry": []
+ }
+}

@@ -95,7 +95,8 @@ export interface StaticHints {
   // Assignments to plain names, one per (function, target, line): the names the value uses, in first-seen order
   // (ticket 14; DESIGN.md section 6, D57). `a, b = x, y` pairs each target with its own value.
   assignments: { func: string; target: string; line: number; names: string[] }[]
-  magic: { var: string; view: string; line: number }[]
+  // `func` is the function that encloses the comment (ticket 37), named as a Frame's func; null at module level.
+  magic: { var: string; view: string; line: number; func: string | null }[]
   // kinds runs parallel to params: how each parameter is declared (ticket 33). The Call stub passes no argument
   // for "varargs" and "varkw", and passes "kwonly" by keyword.
   entry: {
