@@ -4,6 +4,7 @@ import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
 import type { Frame, HeapObj } from '../trace/types'
 import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
+import { analysisOf } from '../structures/analysis'
 import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
 import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
 import { EXAMPLES, exampleLabel } from '../gallery/gallery'
@@ -82,7 +83,9 @@ export interface Scene {
     outBack: boolean
     outForward: boolean
   }
-  values: { frame: string | null; items: ValueItem[]; hiddenObjects: number }
+  // The Selected Frame's variables that refer to a Heap object (ticket 48): the names drawn on the canvas, and the names
+  // whose Structure's Card the user hid. Both in local order.
+  values: { frame: string | null; items: ValueItem[]; objects: { onCanvas: string[]; hidden: string[] } }
   callStack: CallRow[]
   stdout: string
   // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
@@ -201,7 +204,7 @@ export function selectScene(state: AppState): Scene {
     outForward: count > 0 && stepOut(steps, index, 'forward') !== index,
   }
 
-  let values: Scene['values'] = { frame: null, items: [], hiddenObjects: 0 }
+  let values: Scene['values'] = { frame: null, items: [], objects: { onCanvas: [], hidden: [] } }
   let callStack: CallRow[] = []
   let stdout = ''
   let canvas: CanvasScene = NO_CANVAS
@@ -220,12 +223,18 @@ export function selectScene(state: AppState): Scene {
     // change while a Frame is previewed, so its Labels are those of the Selected Frame.
     const labelled = preview === null ? canvas.labelled : canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id).labelled
     const items: ValueItem[] = []
-    let hiddenObjects = 0
+    const objects: { onCanvas: string[]; hidden: string[] } = { onCanvas: [], hidden: [] }
+    const analysis = analysisOf(trace)
     for (const [name, value] of Object.entries(selected.locals)) {
-      if (value.k === 'ref') hiddenObjects += 1
-      else if (!labelled.includes(name)) items.push({ name, text: formatValue(value) })
+      if (value.k === 'ref') {
+        // The Structure holding the object decides whether its Card is hidden (cardPrefs, D38).
+        const structure = analysis.structureOf.get(value.id)
+        const key = analysis.structures.find((info) => info.index === structure)?.key
+        const cardHidden = key !== undefined && state.cardPrefs[key]?.hidden === true
+        ;(cardHidden ? objects.hidden : objects.onCanvas).push(name)
+      } else if (!labelled.includes(name)) items.push({ name, text: formatValue(value) })
     }
-    values = { frame: selected.func, items, hiddenObjects }
+    values = { frame: selected.func, items, objects }
     callStack = frames
       .map((frame, i) => frameRow(frame, i === frames.length - 1, heap, selected.id, preview))
       .reverse()

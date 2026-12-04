@@ -50,7 +50,7 @@ describe('Scene: step position and controls', () => {
     const s = scene(openTrace(loadFixture('syntax_error')))
     expect(s.step).toEqual({ index: 0, count: 0, label: 'No Steps' })
     expect(Object.values(s.controls).every((on) => on === false)).toBe(true)
-    expect(s.values).toEqual({ frame: null, items: [], hiddenObjects: 0 })
+    expect(s.values).toEqual({ frame: null, items: [], objects: { onCanvas: [], hidden: [] } })
     expect(s.callStack).toEqual([])
   })
 })
@@ -168,7 +168,28 @@ describe('Scene: Value strip', () => {
     })
     // items (a list) and lookup (a dict) are objects, so they are not in the strip.
     expect(byName.items).toBeUndefined()
-    expect(s.values.hiddenObjects).toBe(2)
+    expect(s.values.objects).toEqual({ onCanvas: ['items', 'lookup'], hidden: [] })
+  })
+
+  it('lists the variables that refer to objects, and those whose Card the user hid', () => {
+    const state = openTrace(loadFixture('gallery_reverse_linked_list'))
+    const at18 = at(state, 18)
+    const before = scene(at18)
+    expect(before.values.frame).toBe('reverse_list')
+    expect(before.values.objects).toEqual({ onCanvas: ['head', 'prev', 'following'], hidden: [] })
+    // The three names point into one list, so one Card: hiding it moves all three to the hidden list, in local order.
+    const key = before.canvas.cards.find((card) => card.title === 'head = prev = following')!.key
+    const hidden = scene(reducer(at18, { type: 'cardHiddenToggled', key }))
+    expect(hidden.values.objects).toEqual({ onCanvas: [], hidden: ['head', 'prev', 'following'] })
+  })
+
+  it('follows the Selected Frame when it is not the innermost', () => {
+    const state = at(openTrace(loadFixture('gallery_reverse_linked_list')), 18)
+    const outer = scene(state).callStack[scene(state).callStack.length - 1]
+    expect(outer.innermost).toBe(false)
+    const s = scene(reducer(state, { type: 'frameSelected', id: outer.frameId }))
+    expect(s.values.frame).toBe('<module>')
+    expect(s.values.objects).toEqual({ onCanvas: ['head'], hidden: [] })
   })
 
   it('shows the innermost Frame in a call, not the module', () => {
