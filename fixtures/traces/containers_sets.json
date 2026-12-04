@@ -860,6 +860,18 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "track",
+    "line": 3,
+    "endLine": 7,
+    "target": "e",
+    "iter": {
+     "kind": "name",
+     "name": "events"
+    }
+   }
+  ],
   "entry": []
  }
 }

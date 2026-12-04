@@ -1339,6 +1339,18 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "group_by_length",
+    "line": 11,
+    "endLine": 12,
+    "target": "w",
+    "iter": {
+     "kind": "name",
+     "name": "words"
+    }
+   }
+  ],
   "entry": []
  }
 }

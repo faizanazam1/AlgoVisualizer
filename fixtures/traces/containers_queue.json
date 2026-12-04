@@ -2021,6 +2021,38 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "fill_front",
+    "line": 21,
+    "endLine": 22,
+    "target": "x",
+    "iter": {
+     "kind": "name",
+     "name": "items"
+    }
+   },
+   {
+    "func": "named_q",
+    "line": 28,
+    "endLine": 29,
+    "target": "v",
+    "iter": {
+     "kind": "name",
+     "name": "values"
+    }
+   },
+   {
+    "func": "undo_log",
+    "line": 40,
+    "endLine": 41,
+    "target": "a",
+    "iter": {
+     "kind": "name",
+     "name": "actions"
+    }
+   }
+  ],
   "entry": []
  }
 }

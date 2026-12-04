@@ -2785,6 +2785,28 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "Trie.insert",
+    "line": 14,
+    "endLine": 17,
+    "target": "ch",
+    "iter": {
+     "kind": "name",
+     "name": "word"
+    }
+   },
+   {
+    "func": "Trie.search",
+    "line": 22,
+    "endLine": 25,
+    "target": "ch",
+    "iter": {
+     "kind": "name",
+     "name": "word"
+    }
+   }
+  ],
   "entry": []
  }
 }

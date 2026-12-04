@@ -1013,6 +1013,18 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "is_valid",
+    "line": 5,
+    "endLine": 9,
+    "target": "ch",
+    "iter": {
+     "kind": "name",
+     "name": "s"
+    }
+   }
+  ],
   "entry": []
  }
 }

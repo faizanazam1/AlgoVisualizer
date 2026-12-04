@@ -390,6 +390,18 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "total",
+    "line": 3,
+    "endLine": 4,
+    "target": "v",
+    "iter": {
+     "kind": "name",
+     "name": "values"
+    }
+   }
+  ],
   "entry": []
  }
 }

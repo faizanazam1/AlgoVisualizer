@@ -4767,6 +4767,19 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "find_order",
+    "line": 17,
+    "endLine": 20,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "course"
+    }
+   }
+  ],
   "entry": []
  }
 }

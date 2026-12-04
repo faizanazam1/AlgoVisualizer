@@ -1242,6 +1242,18 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "find_kth_largest",
+    "line": 7,
+    "endLine": 10,
+    "target": "num",
+    "iter": {
+     "kind": "name",
+     "name": "nums"
+    }
+   }
+  ],
   "entry": []
  }
 }

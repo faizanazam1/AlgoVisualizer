@@ -9,7 +9,7 @@ from algoviz_tracer import run
 from algoviz_tracer.static_facts import static_hints
 
 EMPTY = {
-    "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
+    "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [], "forLoops": [],
 }
 
 
@@ -147,6 +147,101 @@ def test_for_over_other_iterables_and_non_name_targets_record_nothing():
         "        pass\n"
     )
     assert assignments_of(code) == []
+
+
+# For loops over a plain name: the explored edge's facts (ticket 66)
+
+def loops_of(code: str) -> list[dict]:
+    return hints(code)["forLoops"]
+
+
+def test_for_loop_records_subscript_attr_and_name_iterables_with_the_body_extent():
+    code = (
+        "def bfs(graph, node):\n"
+        "    for nxt in graph[node]:\n"
+        "        pass\n"
+        "    for nb in node.neighbors:\n"
+        "        pass\n"
+        "    for item in graph:\n"
+        "        pass\n"
+    )
+    assert loops_of(code) == [
+        {"func": "bfs", "line": 2, "endLine": 3, "target": "nxt", "iter": {"kind": "subscript", "base": "graph", "index": "node"}},
+        {"func": "bfs", "line": 4, "endLine": 5, "target": "nb", "iter": {"kind": "attr", "base": "node", "attr": "neighbors"}},
+        {"func": "bfs", "line": 6, "endLine": 7, "target": "item", "iter": {"kind": "name", "name": "graph"}},
+    ]
+
+
+def test_for_loop_over_other_iterables_records_nothing():
+    code = (
+        "def f(graph, node, i):\n"
+        "    for x in range(3):\n"
+        "        pass\n"
+        "    for x in graph[node][0]:\n"
+        "        pass\n"
+        "    for x in self_graph.graph[node]:\n"
+        "        pass\n"
+        "    for x in graph[node + 1]:\n"
+        "        pass\n"
+        "    for x in graph[i]():\n"
+        "        pass\n"
+        "    for x in graph.items():\n"
+        "        pass\n"
+        "    for x in 'abc':\n"
+        "        pass\n"
+    )
+    assert loops_of(code) == []
+
+
+def test_for_loop_with_a_non_name_target_is_skipped():
+    code = (
+        "def f(graph, node, arr, i):\n"
+        "    for k, v in graph[node]:\n"
+        "        pass\n"
+        "    for arr[i] in graph[node]:\n"
+        "        pass\n"
+        "    for (a, b) in graph[node]:\n"
+        "        pass\n"
+    )
+    assert loops_of(code) == []
+
+
+def test_nested_loops_are_each_recorded_outer_first_with_their_own_extents():
+    code = (
+        "def f(graph, node):\n"
+        "    for nxt in graph[node]:\n"
+        "        for deeper in graph[nxt]:\n"
+        "            pass\n"
+        "        pass\n"
+    )
+    assert loops_of(code) == [
+        {"func": "f", "line": 2, "endLine": 5, "target": "nxt", "iter": {"kind": "subscript", "base": "graph", "index": "node"}},
+        {"func": "f", "line": 3, "endLine": 4, "target": "deeper", "iter": {"kind": "subscript", "base": "graph", "index": "nxt"}},
+    ]
+
+
+def test_loop_at_module_level_is_in_the_module_scope():
+    code = (
+        "node = 1\n"
+        "graph = {1: [2]}\n"
+        "for nxt in graph[node]:\n"
+        "    print(nxt)\n"
+    )
+    assert loops_of(code) == [
+        {"func": "<module>", "line": 3, "endLine": 4, "target": "nxt", "iter": {"kind": "subscript", "base": "graph", "index": "node"}},
+    ]
+
+
+def test_loop_in_a_solution_method_is_named_by_its_qualified_name():
+    code = (
+        "class Solution:\n"
+        "    def bfs(self, graph, node):\n"
+        "        for nxt in graph[node]:\n"
+        "            pass\n"
+    )
+    assert loops_of(code) == [
+        {"func": "Solution.bfs", "line": 3, "endLine": 4, "target": "nxt", "iter": {"kind": "subscript", "base": "graph", "index": "node"}},
+    ]
 
 
 # Index bindings

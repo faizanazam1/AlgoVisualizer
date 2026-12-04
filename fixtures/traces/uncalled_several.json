@@ -73,6 +73,7 @@
   "usage": [],
   "assignments": [],
   "magic": [],
+  "forLoops": [],
   "entry": [
    {
     "func": "first_word",

@@ -47,6 +47,7 @@
   ],
   "assignments": [],
   "magic": [],
+  "forLoops": [],
   "entry": [
    {
     "func": "count_islands",

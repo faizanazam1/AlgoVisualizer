@@ -28,6 +28,7 @@ const QUEUED_RING_OUTSET = 5
 export function GraphView({ body, highlight }: { body: GraphBody; highlight: number | null }) {
   const markerId = `arrow-${useId().replace(/:/g, '')}`
   const writeMarkerId = `${markerId}-write`
+  const exploredMarkerId = `${markerId}-explored`
   return (
     <div data-testid="graph" className="relative" style={{ width: body.width, height: body.height }}>
       <svg
@@ -43,6 +44,9 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
           <marker id={writeMarkerId} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" fill={WRITE_COLOR} />
           </marker>
+          <marker id={exploredMarkerId} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" style={{ fill: 'var(--color-accent)' }} />
+          </marker>
         </defs>
         {body.edges.map((edge) => (
           <path
@@ -51,11 +55,14 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
             data-edge={edge.id}
             data-mutual={edge.mutual ? 'true' : undefined}
             data-changed={edge.written ? 'write' : undefined}
+            data-explored={edge.explored ? 'true' : undefined}
             d={edge.d}
             fill="none"
-            stroke={edge.written ? WRITE_COLOR : 'currentColor'}
-            strokeWidth={edge.written ? WRITE_WIDTH : NORMAL_WIDTH}
-            markerEnd={edge.mutual ? undefined : `url(#${edge.written ? writeMarkerId : markerId})`}
+            // The explored edge (ticket 66) takes the accent over the write colour (ticket 65): it is where the loop is now.
+            stroke={edge.explored ? undefined : edge.written ? WRITE_COLOR : 'currentColor'}
+            style={edge.explored ? { stroke: 'var(--color-accent)' } : undefined}
+            strokeWidth={edge.explored ? 2.5 : edge.written ? WRITE_WIDTH : NORMAL_WIDTH}
+            markerEnd={edge.mutual ? undefined : `url(#${edge.explored ? exploredMarkerId : edge.written ? writeMarkerId : markerId})`}
           />
         ))}
       </svg>

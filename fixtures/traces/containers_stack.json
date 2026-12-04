@@ -1709,6 +1709,38 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "check_brackets",
+    "line": 3,
+    "endLine": 9,
+    "target": "ch",
+    "iter": {
+     "kind": "name",
+     "name": "text"
+    }
+   },
+   {
+    "func": "name_only",
+    "line": 15,
+    "endLine": 16,
+    "target": "v",
+    "iter": {
+     "kind": "name",
+     "name": "values"
+    }
+   },
+   {
+    "func": "results_only",
+    "line": 30,
+    "endLine": 31,
+    "target": "v",
+    "iter": {
+     "kind": "name",
+     "name": "values"
+    }
+   }
+  ],
   "entry": []
  }
 }
