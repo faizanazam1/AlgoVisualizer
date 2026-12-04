@@ -1,0 +1,779 @@
+{
+ "code": "# gallery: 1 | Two Sum II | Two pointers\ndef two_sum(numbers, target):\n    left = 0\n    right = len(numbers) - 1\n    while left < right:\n        total = numbers[left] + numbers[right]\n        if total == target:\n            return [left + 1, right + 1]\n        if total < target:\n            left += 1\n        else:\n            right -= 1\n    return []\n\n\nprint(two_sum([2, 7, 11, 15], 9))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [
+   {
+    "array": "numbers",
+    "func": "two_sum",
+    "index": "left",
+    "kind": "index",
+    "line": 6
+   },
+   {
+    "array": "numbers",
+    "func": "two_sum",
+    "index": "right",
+    "kind": "index",
+    "line": 6
+   }
+  ],
+  "magic": [],
+  "usage": [
+   {
+    "func": "two_sum",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "numbers"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 16,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 11
+      },
+      {
+       "k": "prim",
+       "v": 15
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 3
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 3
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 3
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 17
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 3
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 17
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 12,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 3
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 17
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 2
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 17
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 2
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 17
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 2
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 13
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 2
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 13
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 12,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 2
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 13
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 1
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 13
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 1
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 13
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 1
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "two_sum",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "left": {
+       "k": "prim",
+       "v": 0
+      },
+      "numbers": {
+       "id": 1,
+       "k": "ref"
+      },
+      "right": {
+       "k": "prim",
+       "v": 1
+      },
+      "target": {
+       "k": "prim",
+       "v": 9
+      },
+      "total": {
+       "k": "prim",
+       "v": 9
+      }
+     },
+     "params": [
+      "numbers",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "returnValue": {
+    "id": 2,
+    "k": "ref"
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 16,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "[1, 2]\n"
+  }
+ ]
+}

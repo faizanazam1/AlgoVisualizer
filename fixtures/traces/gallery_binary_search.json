@@ -1,0 +1,769 @@
+{
+ "code": "# gallery: 2 | Binary Search | Binary search with a ghost cell\ndef search(nums, target):\n    lo = 0\n    hi = len(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return -1\n\n\nprint(search([1, 3, 5, 7, 9], 7))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [
+   {
+    "array": "nums",
+    "func": "search",
+    "index": "mid",
+    "kind": "index",
+    "line": 7
+   },
+   {
+    "array": "nums",
+    "func": "search",
+    "index": "mid",
+    "kind": "index",
+    "line": 9
+   }
+  ],
+  "magic": [],
+  "usage": [
+   {
+    "func": "search",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "nums"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 16,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 9
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 10,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 12,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 3
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "mid": {
+       "k": "prim",
+       "v": 3
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 7
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 8,
+   "returnValue": {
+    "k": "prim",
+    "v": 3
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 16,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "3\n"
+  }
+ ]
+}

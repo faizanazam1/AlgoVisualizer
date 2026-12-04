@@ -4,6 +4,7 @@ import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
 import type { Frame, Value } from '../trace/types'
 import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
+import { EXAMPLES, exampleLabel } from '../gallery/gallery'
 import { codeLimitMessage } from './codeLimit'
 import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
 import { formatValue } from './format'
@@ -76,6 +77,9 @@ export interface Scene {
   // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
   canvas: CanvasScene
   callStub: CallStubScene | null
+  // The gallery menu (ticket 27): the examples, whether one can be loaded now, and whether the editor holds edits
+  // that loading an example would replace.
+  gallery: { enabled: boolean; dirty: boolean; options: { id: string; label: string }[] }
 }
 
 // How an argument (or a local) shows in the call stack: inline values as Python-like text, refs as their type.
@@ -216,6 +220,11 @@ export function selectScene(state: AppState): Scene {
     stdout,
     canvas,
     callStub: offered.length === 0 ? null : callStubScene(offered, state.callStubChoice),
+    gallery: {
+      enabled: !state.busy,
+      dirty: state.code !== state.loadedCode,
+      options: EXAMPLES.map((example) => ({ id: example.id, label: exampleLabel(example) })),
+    },
   }
 }
 

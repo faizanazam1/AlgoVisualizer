@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { DEFAULT_CODE } from './app/store'
 import { Editor } from './ui/Editor'
 import { Controls, RunButton } from './ui/Controls'
+import { GalleryMenu } from './ui/Gallery'
 import { Canvas } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
 import { isTextEntry, keyboardAction } from './ui/keyboard'
@@ -11,7 +12,7 @@ import { useApp } from './ui/useApp'
 import type { PythonRunner } from './runner/controller'
 
 export default function App({ runner }: { runner: PythonRunner }) {
-  const { scene, dispatch, run } = useApp(runner)
+  const { scene, dispatch, run, loadExample } = useApp(runner)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -38,6 +39,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
         <section className="flex min-w-0 flex-col gap-3">
           <div className="flex items-center gap-3">
             <RunButton run={scene.run} onRun={run} />
+            <GalleryMenu gallery={scene.gallery} onPick={loadExample} />
           </div>
           {scene.callStub && <CallStubNotice stub={scene.callStub} dispatch={dispatch} />}
           <Editor

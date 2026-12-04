@@ -1,0 +1,1865 @@
+{
+ "code": "# gallery: 5 | Daily Temperatures | Monotonic stack\ndef daily_temperatures(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for day, temp in enumerate(temps):\n        while stack and temps[stack[-1]] < temp:\n            prev = stack.pop()\n            answer[prev] = day - prev\n        stack.append(day)\n    return answer\n\n\nprint(daily_temperatures([73, 74, 75, 71, 69, 72]))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [
+   {
+    "array": "answer",
+    "func": "daily_temperatures",
+    "index": "prev",
+    "kind": "index",
+    "line": 8
+   }
+  ],
+  "magic": [],
+  "usage": [
+   {
+    "func": "daily_temperatures",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "temps"
+   },
+   {
+    "func": "daily_temperatures",
+    "ops": [
+     "read[-1]",
+     "pop",
+     "append"
+    ],
+    "var": "stack"
+   },
+   {
+    "func": "daily_temperatures",
+    "ops": [
+     "subscript"
+    ],
+    "var": "answer"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 13,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 13,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 73
+      },
+      {
+       "k": "prim",
+       "v": 74
+      },
+      {
+       "k": "prim",
+       "v": 75
+      },
+      {
+       "k": "prim",
+       "v": 71
+      },
+      {
+       "k": "prim",
+       "v": 69
+      },
+      {
+       "k": "prim",
+       "v": 72
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 73
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 73
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 73
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 1
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 74
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 0
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 75
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 3
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 71
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 3
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 71
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 3
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 71
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 4
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 69
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 4
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 69
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 4
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 69
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 1
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 4
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 4
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 7,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 4
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 3
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 6,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 3
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 9,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 3
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 3
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "daily_temperatures",
+     "id": 2,
+     "line": 10,
+     "locals": {
+      "answer": {
+       "id": 2,
+       "k": "ref"
+      },
+      "day": {
+       "k": "prim",
+       "v": 5
+      },
+      "prev": {
+       "k": "prim",
+       "v": 3
+      },
+      "stack": {
+       "id": 3,
+       "k": "ref"
+      },
+      "temp": {
+       "k": "prim",
+       "v": 72
+      },
+      "temps": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "temps"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 10,
+   "returnValue": {
+    "id": 2,
+    "k": "ref"
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 13,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "[1, 1, 0, 2, 1, 0]\n"
+  }
+ ]
+}
