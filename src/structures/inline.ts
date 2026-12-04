@@ -123,8 +123,22 @@ export function graphNodeText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>, 
   return nodeText({ t: 'instance', cls: obj.cls, attrs: plain }, heap, undefined, chip)
 }
 
+// The Chip text of an instance that is no node (ticket 71): its class and its plain values, as Python prints a dataclass but
+// without the names, `Task(1, 'plan')`, so a list or heap of records shows what orders it. Values that refer to other objects
+// are left out; at most three are shown, then `…`. With no plain value it stays `<Task>`.
+const RECORD_CHIP_VALUES = 3
+
+export function recordChipText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>): string {
+  if (obj.t !== 'instance') return objectText(obj, heap, 0)
+  const values = Object.values(obj.attrs).filter((value) => value.k !== 'ref')
+  if (values.length === 0) return `<${obj.cls}>`
+  const shown = values.slice(0, RECORD_CHIP_VALUES).map((value) => inlineText(value, heap, 1))
+  if (values.length > RECORD_CHIP_VALUES) shown.push('…')
+  return `${obj.cls}(${shown.join(', ')})`
+}
+
 // The Chip text of every node, for one Step (ticket 17). A tree node shows as a tree node, a list node as a list node,
-// a graph node as a graph vertex (ticket 52), and any other instance as its class. The Trace-wide facts (tree classes, list
+// a graph node as a graph vertex (ticket 52), and any other instance as its class and plain values (ticket 71). The Trace-wide facts (tree classes, list
 // node classes, graph node classes) are passed in, so the text of a node does not depend on the Step it is drawn at,
 // beyond its values.
 export function chipTextAt(
@@ -147,7 +161,7 @@ export function chipTextAt(
     } else if (facts.graphClasses?.has(obj.cls)) {
       text = graphNodeText(obj, heap, facts)
     } else {
-      text = `<${obj.cls}>`
+      text = recordChipText(obj, heap)
     }
     memo.set(id, text)
     return text

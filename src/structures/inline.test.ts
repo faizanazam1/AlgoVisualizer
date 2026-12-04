@@ -39,8 +39,8 @@ describe('chip text: a node shows its value, as in its own View', () => {
     expect(chip(5, heap.get(5) as never)).toBe('8')
   })
 
-  it('an instance that is neither shows its class', () => {
-    expect(chip(6, heap.get(6) as never)).toBe('<Thing>')
+  it('an instance that is neither shows its class and plain values (ticket 71)', () => {
+    expect(chip(6, heap.get(6) as never)).toBe('Thing(1)')
   })
 
   it('a node with no value shows its class', () => {

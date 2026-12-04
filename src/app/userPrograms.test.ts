@@ -39,3 +39,44 @@ describe('user program with typing imports and a returned wrapper (ticket 70)', 
     expect(views.get('bfs_shortest_path::frontier')).toBe('queue')
   })
 })
+
+// A general program written without the app in mind (ticket 71). In `schedule`, the three Task records are held by `tasks`
+// and `heap` before any variable points at one: their Cards are titled where `tasks` holds them, and their Chips show the
+// values that order the heap.
+describe('user program with a heap of dataclass records (ticket 71)', () => {
+  const trace = loadFixture('user_general_program')
+  const store = new TraceStore(trace)
+  const heapified = trace.steps.findIndex((_step, k) => {
+    const frame = store.stackAt(k).at(-1)
+    return frame?.func === 'schedule' && frame.line === 70
+  })
+
+  it('titles the Task Cards tasks[0], tasks[1] and tasks[2] while no variable points at them', () => {
+    const titles = canvasAt(store, heapified, {}).cards.filter((card) => card.view === 'record').map((card) => card.title)
+    expect(titles).toEqual(['tasks[0]', 'tasks[1]', 'tasks[2]'])
+  })
+
+  it('titles a Task Card task once the loop pops it', () => {
+    const popped = trace.steps.findIndex((_step, k) => {
+      const frame = store.stackAt(k).at(-1)
+      return frame?.func === 'schedule' && frame.line === 73
+    })
+    expect(canvasAt(store, popped, {}).cards.map((card) => card.title)).toContain('task')
+  })
+
+  it("draws each Task in the heap as its class and values, Task(1, 'plan'), not <Task>", () => {
+    const heapCard = canvasAt(store, heapified, {}).cards.find((card) => card.title === 'heap')!
+    const text = JSON.stringify(heapCard.body)
+    expect(text).toContain("Task(1, 'plan')")
+    expect(text).toContain("Task(2, 'test')")
+    expect(text).toContain("Task(3, 'write')")
+    expect(text).not.toContain('<Task>')
+  })
+
+  it('draws no Card for the typing names, the dataclass helpers or the Task class', () => {
+    for (let k = 0; k < trace.steps.length; k += 5) {
+      const titles = canvasAt(store, k, {}).cards.map((card) => card.title)
+      for (const name of ['Dict', 'List', 'Optional', 'Tuple', 'dataclass', 'field', 'Task']) expect(titles, `Step ${k}`).not.toContain(name)
+    }
+  })
+})

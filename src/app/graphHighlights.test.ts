@@ -23,8 +23,9 @@ function firstStep(store: TraceStore, pred: (k: number) => boolean): number {
 }
 
 // The body of the graph Card titled `title` at Step k, or undefined when no such graph Card is drawn.
+// The graph Card titled `title`, or with that key (a Card's title can change with the Selected Frame, ticket 71).
 function graphAt(store: TraceStore, k: number, title: string): GraphBody | undefined {
-  const card = canvasAt(store, k, {}).cards.find((c) => c.title === title)
+  const card = canvasAt(store, k, {}).cards.find((c) => c.title === title || c.key === title)
   return card?.body.kind === 'graph' ? card.body : undefined
 }
 
@@ -125,7 +126,7 @@ describe('graph writes on gallery_clone_graph', () => {
   const store = new TraceStore(loadFixture('gallery_clone_graph'))
   // `clone` is the copy made by clone_graph. Its neighbour lists are appended on line 21, and the Step after shows the edge.
   const cloneWrites = (k: number) => {
-    const body = graphAt(store, k, 'clone')
+    const body = graphAt(store, k, '<module>::clone')
     return body === undefined ? [] : writtenEdges(body)
   }
   const firstCloneWrite = firstStep(store, (k) => cloneWrites(k).length > 0)

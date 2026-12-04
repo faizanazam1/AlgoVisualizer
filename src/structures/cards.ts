@@ -719,6 +719,30 @@ function slideOf(store: TraceStore, k: number, id: number, items: readonly Value
   return { previous, from: prior === null ? items.map(() => -1) : slideSources(prior, items), sorted }
 }
 
+// Where a container of the Frame holds one of `roots`, as Python would write it: `tasks[0]`, `queue[1]`, `by_name['x']`, `clones[1]`
+// (ticket 71). The first local (in order, skipping `self` and `cls`) whose list, deque or dict holds a
+// root directly; null when none does.
+function heldAt(frame: Frame | undefined, roots: ReadonlySet<number>, heap: ReadonlyMap<number, HeapObj>, chip: ChipText): string | null {
+  if (frame === undefined) return null
+  for (const [name, value] of Object.entries(frame.locals)) {
+    if (KEY_SKIPPED.has(name) || value.k !== 'ref') continue
+    const obj = heap.get(value.id)
+    if (obj === undefined) continue
+    if (obj.t === 'list' || obj.t === 'deque') {
+      const index = obj.items.findIndex((item) => item.k === 'ref' && roots.has(item.id))
+      if (index >= 0) return `${name}[${index}]`
+    } else if (obj.t === 'dict') {
+      const entry = obj.entries.find(([, item]) => item.k === 'ref' && roots.has(item.id))
+      if (entry === undefined) continue
+      // A key that is an object is named by its Chip text (`clones[1]` for a node whose value is 1).
+      const key = entry[0]
+      const keyObj = key.k === 'ref' ? heap.get(key.id) : undefined
+      return `${name}[${key.k === 'ref' && keyObj?.t === 'instance' ? chip(key.id, keyObj) : inlineText(key, heap, 1)}]`
+    }
+  }
+  return null
+}
+
 // The Cards at Step k, in the order they are drawn, and the hidden ones that can be shown again.
 // `hovered` is the node the pointer is on (a Chip elsewhere, ticket 17): the Card holding it draws it highlighted.
 // `selectedId` is the Selected Frame (ticket 18; the innermost Frame when null or when it is not on the stack). Titles and
@@ -761,7 +785,9 @@ export function canvasAt(
           .filter(([name, v]) => !KEY_SKIPPED.has(name) && v.k === 'ref' && rootSet.has(v.id))
           .map(([name]) => name)
       : []
-    const title = names.length > 0 ? names.join(' = ') : info.keyVar
+    // With none, where a Selected Frame container holds it (`tasks[0]`, ticket 71), so a Card is never titled after a variable
+    // that does not hold it yet; with neither, the key variable.
+    const title = names.length > 0 ? names.join(' = ') : (heldAt(selected, rootSet, heap, chip) ?? info.keyVar)
     const pref = prefs[info.key] ?? {}
     if (pref.hidden) {
       hidden.push({ key: info.key, title })

@@ -533,10 +533,12 @@ describe('gallery 18: Course schedule (Kahn topological sort on an adjacency dic
 describe('gallery 19: Clone graph (a node graph copied with BFS)', () => {
   // Line 18 (for nb in cur.neighbors) runs while the original graph and its clone both exist.
   const cloning = () => firstStepWhere('gallery_clone_graph', (frame) => frame.func === 'clone_graph' && frame.line === 18)
+  // While cloning, no variable of clone_graph points at the copy's root, so its Card is titled where `clones` holds it,
+  // `clones[1]` (ticket 71); once the module binds it, it is `clone`.
   it('the original and the clone are two graph Cards, and clones and queue are a hash map and a queue', () => {
     expect(cardsAt('gallery_clone_graph', cloning())).toEqual([
       { title: 'a', view: 'graph', greyed: false },
-      { title: 'clone', view: 'graph', greyed: false },
+      { title: 'clones[1]', view: 'graph', greyed: false },
       { title: 'clones', view: 'hashMap', greyed: false },
       { title: 'queue', view: 'queue', greyed: false },
     ])
