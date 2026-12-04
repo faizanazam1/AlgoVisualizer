@@ -1,6 +1,6 @@
 # 40: A record that holds a node: its own Card, or drawn inside the record
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

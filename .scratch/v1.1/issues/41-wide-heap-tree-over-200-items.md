@@ -1,6 +1,6 @@
 # 41: Heaps with more than 200 items: how the tree is drawn
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

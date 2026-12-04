@@ -77,3 +77,29 @@ describe('sizes and detection', () => {
     expect(isHeapUsage(new Set(['heapq.nlargest', 'heapq.heappush']))).toBe(true)
   })
 })
+
+// Ticket 41 (decided: keep the wide, scrolling tree; no node budget and no "+N more"). A heap of more than 200 items shows
+// the 200 the tracer keeps (DESIGN.md section 9), and its tree draws exactly those 200 nodes, as wide as they are.
+describe('a heap of more than 200 items draws a tree of its 200 kept items (ticket 41)', () => {
+  const kept = 200
+  const row = {
+    count: kept,
+    cells: Array.from({ length: kept }, (_, i) => String(i)),
+    chipIds: Array.from({ length: kept }, () => null),
+  }
+  const tree = heapTreeOf(row)
+
+  it('the tree has exactly as many nodes as the kept items, one per item, and no budget is applied', () => {
+    expect(tree.nodes.map((node) => node.index)).toEqual(Array.from({ length: kept }, (_, i) => i))
+    expect(tree.nodes.map((node) => node.text)).toEqual(row.cells)
+  })
+
+  it('every kept item below the root has an edge from its parent, and nothing else', () => {
+    expect(tree.edges.length).toBe(kept - 1)
+  })
+
+  it('the tree is as wide as its 200 nodes, and as tall as its 8 levels (not clamped, so the Card scrolls)', () => {
+    expect(tree.width).toBe(kept * HEAP_SLOT_WIDTH)
+    expect(tree.height).toBe(7 * 56 + HEAP_NODE_HEIGHT)
+  })
+})

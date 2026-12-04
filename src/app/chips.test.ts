@@ -109,6 +109,39 @@ describe('each node reference is a Chip for the node it stands for', () => {
   })
 })
 
+// Ticket 40 (decided: keep the current rule, ADR-0001): a record that holds a node draws the node on its own Card,
+// not on a Card of its own, and the node's Chip points to that Card.
+describe('a record that holds a linked-list node draws the node inside the record\'s Card (ticket 40)', () => {
+  const state = openTrace(loadFixture('chips_containers'))
+  const last = state.trace!.length - 1
+  const scene = sceneAt(state, last)
+
+  it('exactly one Card draws node 9, and it is the record\'s Card, with no Card of its own for the node', () => {
+    const drawing = scene.canvas.cards.filter((c) => {
+      const body = c.body
+      if (body.kind === 'record') return body.tables.some((t) => t.id === 9)
+      if (body.kind === 'linked') return body.nodes.some((n) => n.id === 9)
+      if (body.kind === 'tree') return body.nodes.some((n) => n.id === 9)
+      return false
+    })
+    expect(drawing.map((c) => c.key)).toEqual(['<module>::head'])
+  })
+
+  it('the node is drawn as its own table in the record\'s drawing, with its value', () => {
+    const body = cardByKey(scene.canvas, '<module>::head').body as RecordBody
+    const node = body.tables.find((table) => table.id === 9)!
+    expect(node.cls).toBe('Link')
+    expect(node.rows.find((row) => row.name === 'val')?.value).toEqual({ kind: 'text', text: '7' })
+  })
+
+  it('the node\'s Chip, held by the record, points to the record\'s Card', () => {
+    const card = cardByKey(scene.canvas, '<module>::head')
+    expect(chipsIn(card)).toContainEqual({ id: 9, text: '7' })
+    const hovered = sceneAt(hover(state, 9), last)
+    expect(hovered.canvas.cards.filter((c) => c.highlight === 9).map((c) => c.key)).toEqual(['<module>::head'])
+  })
+})
+
 describe('hovering a Chip highlights the node on its own Card', () => {
   const state = openTrace(loadFixture('chips_containers'))
   const last = state.trace!.length - 1
