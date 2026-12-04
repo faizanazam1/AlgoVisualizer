@@ -8,10 +8,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PYODIDE_BASE_URL } from '../src/runner/config'
-import { CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from '../src/structures/layout'
-
-// The Card body's padding (src/ui/Canvas.tsx: 2 × p-2), which the body's box adds to the content size.
-const CARD_BODY_PADDING = 16
 
 const PYODIDE_DIR = fileURLToPath(new URL('../node_modules/pyodide', import.meta.url))
 const CONTENT_TYPES: Record<string, string> = {
@@ -48,6 +44,10 @@ export async function openRunner(page: Page): Promise<void> {
 // Ticket 53 (D75): every Card body on the page at the current Step has its content fit its box, unless the body is at the
 // Card maximum (640 px wide or 320 px tall of content, plus the 16 px of padding), where it is allowed to scroll. One px of
 // rounding is allowed. Returns how many Card bodies were checked, so a caller can see the test was not vacuous.
+//
+// Ticket 57 (D78): the check is per axis. A Card body scrolls on the axes its Card is clamped on (data-clamped-width and
+// data-clamped-height, set by Canvas.tsx) and on no other. clientWidth and clientHeight leave out a real scrollbar, so this
+// holds with classic scrollbars too.
 export async function expectCardBodiesFit(page: Page, where: string): Promise<number> {
   // The page code is a string: the e2e project has no DOM types (as in mobile.spec.ts).
   const bodies = await page.evaluate(`(() => Array.from(document.querySelectorAll('[data-testid="card-body"]')).map((el) => {
@@ -55,18 +55,32 @@ export async function expectCardBodiesFit(page: Page, where: string): Promise<nu
     return {
       name: card ? card.getAttribute('data-view') + ' ' + card.getAttribute('data-key') : 'card',
       cw: el.clientWidth, sw: el.scrollWidth, ch: el.clientHeight, sh: el.scrollHeight,
+      clampedWidth: el.getAttribute('data-clamped-width') === 'true',
+      clampedHeight: el.getAttribute('data-clamped-height') === 'true',
     }
-  }))()`) as { name: string; cw: number; sw: number; ch: number; sh: number }[]
+  }))()`) as { name: string; cw: number; sw: number; ch: number; sh: number; clampedWidth: boolean; clampedHeight: boolean }[]
   bodies.forEach((box, i) => {
     const label = `${where}: card ${i} (${box.name})`
-    if (box.cw < CARD_MAX_WIDTH + CARD_BODY_PADDING) {
+    if (!box.clampedWidth) {
       expect.soft(box.sw, `${label} overflows its width`).toBeLessThanOrEqual(box.cw + 1)
     }
-    if (box.ch < CARD_MAX_HEIGHT + CARD_BODY_PADDING) {
+    if (!box.clampedHeight) {
       expect.soft(box.sh, `${label} overflows its height`).toBeLessThanOrEqual(box.ch + 1)
     }
   })
   return bodies.length
+}
+
+// The real scrollbar width of this browser, in CSS pixels: the same probe as src/ui/scrollbar.ts, run in the page (ticket 57).
+export async function measureScrollbarSize(page: Page): Promise<number> {
+  return page.evaluate(`(() => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:absolute;top:-9999px;left:-9999px;width:100px;height:100px;overflow:scroll;visibility:hidden'
+    document.body.appendChild(probe)
+    const size = probe.offsetWidth - probe.clientWidth
+    probe.remove()
+    return size
+  })()`) as Promise<number>
 }
 
 export const test = base.extend({

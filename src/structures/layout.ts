@@ -91,6 +91,12 @@ export function clampContent(size: Size): Size {
   }
 }
 
+// Which axes of an unclamped content size are over the Card maximum (ticket 57, D78). A Card scrolls on those axes only,
+// so the Card body makes room for the scrollbar on the other axis (Canvas.tsx).
+export function clampedAxes(size: Size): { readonly width: boolean; readonly height: boolean } {
+  return { width: size.width > CARD_MAX_WIDTH, height: size.height > CARD_MAX_HEIGHT }
+}
+
 // Cards flow vertically: pinned first, then in order of first appearance, then by Structure index.
 export function orderCards<T extends { pinned: boolean; appearsAt: number; index: number }>(cards: readonly T[]): T[] {
   return [...cards].sort(

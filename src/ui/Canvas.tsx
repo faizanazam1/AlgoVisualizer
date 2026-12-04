@@ -5,6 +5,7 @@ import { Fragment } from 'react'
 import type { CanvasScene, CardScene, OverlayControl } from '../structures/cards'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
+import { scrollbarSize } from './scrollbar'
 import { ChipHoverContext } from '../views/chipHover'
 import { ArrayView } from '../views/ArrayView'
 import { GridView } from '../views/GridView'
@@ -22,6 +23,16 @@ import { StackView } from '../views/StackView'
 // The padding of the Card body (`p-2`, 8 px a side). The body's box is the content size plus this, so the content fits
 // and does not scroll (ticket 53, D75).
 const CARD_BODY_PADDING = 16 // 2 × the p-2 padding
+
+// A Card body that scrolls on one axis gets the platform's scrollbar on that axis, so the other axis has room for its own
+// scrollbar too (ticket 57, D78). The box adds that room only on the other axis; it is 0 where scrollbars overlay.
+function bodyBox(card: CardScene): { width: number; height: number } {
+  const scrollbar = scrollbarSize()
+  return {
+    width: card.size.width + CARD_BODY_PADDING + (card.clamped.height ? scrollbar : 0),
+    height: card.size.height + CARD_BODY_PADDING + (card.clamped.width ? scrollbar : 0),
+  }
+}
 
 // The body of a Card, drawn in its View (DESIGN.md section 7).
 function BodyView({ body, highlight }: { body: CardScene['body']; highlight: number | null }) {
@@ -144,9 +155,10 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
         data-testid="card-body"
         data-no-swipe
         className="overflow-auto p-2"
+        data-clamped-width={String(card.clamped.width)}
+        data-clamped-height={String(card.clamped.height)}
         style={{
-          width: card.size.width + CARD_BODY_PADDING,
-          height: card.size.height + CARD_BODY_PADDING,
+          ...bodyBox(card),
           maxWidth: '100%',
         }}
       >

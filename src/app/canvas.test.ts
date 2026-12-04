@@ -34,6 +34,11 @@ function cardByKey(scene: Scene, key: string): CardScene {
   return card
 }
 
+function onlyCardOf(scene: Scene): CardScene {
+  expect(scene.canvas.cards).toHaveLength(1)
+  return scene.canvas.cards[0]
+}
+
 // The rows of an array body, without the drawing details (ids and cell texts).
 function rowsOf(body: ArrayBody): { id: number | string; cells: readonly string[] }[] {
   return body.rows.map((row) => ({ id: row.id, cells: row.cells }))
@@ -170,6 +175,18 @@ describe('sizing (D26)', () => {
     // 200 cells wrap at 11 per row: 19 rows of 64 px, far taller than the maximum.
     expect(card.size).toEqual({ width: 616, height: 320 })
     expect(card.body.kind === 'array' && card.body.rows[0].cells).toHaveLength(200)
+  })
+
+  it('a Card is clamped on the axis it is over the maximum on, so its body scrolls there only (ticket 57, D78)', () => {
+    // The gallery Trie is taller than 320 px and no wider than 640 px: clamped on the height only.
+    const trie = onlyCardOf(sceneAtEnd('gallery_implement_trie'))
+    expect(trie.clamped).toEqual({ width: false, height: true })
+    expect(trie.size.height).toBe(CARD_MAX_HEIGHT)
+    // 200 cells: clamped on the height (the rows) and not the width, which is 616 px.
+    expect(cardByKey(sceneAtEnd('structures_long'), '<module>::nums').clamped).toEqual({ width: false, height: true })
+    // A Card under both limits is clamped on neither axis.
+    const small = cardByKey(sceneAtEnd('structures_greying'), '<module>::xs')
+    expect(small.clamped).toEqual({ width: false, height: false })
   })
 })
 

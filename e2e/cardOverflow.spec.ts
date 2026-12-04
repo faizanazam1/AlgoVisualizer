@@ -1,10 +1,15 @@
 // Card bodies do not clip their content (ticket 53, D75): every gallery program, at its first, middle and last Step, has each
 // Card body's content fit its box (unless the Card is at its maximum size). Reads the program's first line from its file, so
 // the editor can be checked to have changed before the Steps are read.
+//
+// Ticket 57 (D78): this spec runs with real scrollbars, which Playwright's headless Chromium hides by default. A Card body
+// that is clamped on one axis scrolls on that axis, and gets room for the scrollbar on the other axis.
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { expect, expectCardBodiesFit, openRunner, test } from './fixtures'
+import { expect, expectCardBodiesFit, measureScrollbarSize, openRunner, test } from './fixtures'
 import type { Page } from '@playwright/test'
+
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } })
 
 const PROGRAMS_DIR = fileURLToPath(new URL('../fixtures/programs/', import.meta.url))
 
@@ -49,4 +54,26 @@ test('every gallery program: each Card body fits its content at the first, middl
     }
   }
   expect(checked).toBeGreaterThan(0)
+})
+
+test('a real scrollbar is measured, and the Trie Card scrolls on its height only, with room for the vertical scrollbar (ticket 57)', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 })
+  await openRunner(page)
+  const total = await pickExample(page, 'gallery_implement_trie')
+  await goToStep(page, total, total)
+
+  // Real scrollbars take room here: the probe is 0 only where they overlay, and this run is meant to have them.
+  const scrollbar = await measureScrollbarSize(page)
+  expect(scrollbar).toBeGreaterThan(0)
+
+  // The Trie is taller than the 320 px maximum, and no wider than it: it scrolls on the height only.
+  const body = page.getByTestId('card-body').first()
+  await expect(body).toHaveAttribute('data-clamped-height', 'true')
+  await expect(body).toHaveAttribute('data-clamped-width', 'false')
+  const box = await body.evaluate((el) => ({ outer: el.offsetWidth, cw: el.clientWidth, sw: el.scrollWidth, sh: el.scrollHeight, ch: el.clientHeight }))
+  // The vertical scrollbar sits inside the box's width (offsetWidth minus clientWidth), so the content keeps its full width
+  // and does not scroll sideways.
+  expect(box.outer - box.cw).toBe(scrollbar)
+  expect(box.sw).toBeLessThanOrEqual(box.cw + 1)
+  expect(box.sh).toBeGreaterThan(box.ch)
 })

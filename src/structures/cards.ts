@@ -5,7 +5,7 @@ import type { Frame, HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { DETECTORS, VIEW_LABEL, type ShapeContext, type ViewId } from './detect'
 import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
-import { clampContent, maxSize, orderCards, type Size } from './layout'
+import { clampContent, clampedAxes, maxSize, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, refIn, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
 import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
@@ -230,6 +230,8 @@ export interface CardScene {
   readonly changes: { readonly back: boolean; readonly forward: boolean }
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
+  // Whether the unclamped content is over the Card maximum on each axis (ticket 57, D78): the Card scrolls on those axes.
+  readonly clamped: { readonly width: boolean; readonly height: boolean }
   readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody | GraphBody | GridBody
 }
 
@@ -256,6 +258,11 @@ export interface CanvasScene {
 }
 
 export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [], overlays: [], notes: [] }
+
+// A Card's clamped content size, and which of its axes were clamped (ticket 57, D78): a clamped axis scrolls inside the Card.
+function sizeOf(content: Size): Pick<CardScene, 'size' | 'clamped'> {
+  return { size: clampContent(content), clamped: clampedAxes(content) }
+}
 
 function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, labelFrame: Frame | undefined, chip: ChipText): LinkedBody {
   const layout = layoutLinked(members, heap)
@@ -661,7 +668,7 @@ export function canvasAt(
       warnings: partial ? [...info.warnings, `"${VIEW_LABEL[view]}" does not fit this Structure at every Step: those Steps show the raw value.`] : info.warnings,
       pinned: pref.pinned === true,
       changes: changesAround(structureChanges(store).get(info.key) ?? [], k),
-      size: clampContent(partial ? maxSize(info.size[view], info.size.raw) : info.size[view]),
+      ...sizeOf(partial ? maxSize(info.size[view], info.size.raw) : info.size[view]),
     })
     roots.set(info.key, rootIds)
     members.set(info.key, present)
@@ -692,7 +699,7 @@ export function canvasAt(
       warnings: [],
       pinned: pref.pinned === true,
       changes: changesAround(structureChanges(store).get(structure.key) ?? [], k),
-      size: clampContent(structure.size),
+      ...sizeOf(structure.size),
     })
   }
   const stringOf = new Map(stringStructuresOf(store).map((s) => [s.key, s]))
