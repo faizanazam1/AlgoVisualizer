@@ -2,7 +2,7 @@
 // app-level behaviour through the store is in src/app/linkedLists.test.ts; these pin the pure rules and the numbers.
 import { describe, expect, it } from 'vitest'
 import type { HeapObj, Value } from '../trace/types'
-import { viewNamed } from './detect'
+import { viewNamed } from './magic'
 import { NODE_GAP, NODE_HEIGHT, NODE_WIDTH, holdsAsLinkedList, isLinkNode, layoutLinked, nodeValueAttrs } from './linkedList'
 
 const int = (v: number): Value => ({ k: 'prim', v })

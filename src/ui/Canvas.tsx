@@ -118,6 +118,11 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
           </button>
         </div>
       </header>
+      {card.warnings.map((text) => (
+        <p key={text} data-testid="card-warning" className="border-b border-amber-300 px-2 py-1 text-xs text-amber-800 dark:border-amber-700 dark:text-amber-300">
+          {text}
+        </p>
+      ))}
       <div
         data-testid="card-body"
         className="overflow-auto p-2"
@@ -155,13 +160,27 @@ function OverlayRow({ overlay, dispatch }: { overlay: OverlayControl; dispatch: 
 
 export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Dispatch<Action> }) {
   if (canvas.cards.length === 0 && canvas.hidden.length === 0 && canvas.overlays.length === 0) {
-    return <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
+    return (
+      <div className="flex flex-col gap-3">
+        {canvas.notes.map((text) => (
+          <p key={text} data-testid="magic-note" className="text-xs text-amber-800 dark:text-amber-300">
+            {text}
+          </p>
+        ))}
+        <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
+      </div>
+    )
   }
   const drawsArrays = canvas.cards.some((card) => card.body.kind === 'array')
   const drawsHeaps = canvas.cards.some((card) => card.body.kind === 'heap')
   return (
     <ChipHoverContext.Provider value={(id) => dispatch({ type: 'chipHovered', id })}>
       <div className="flex flex-col gap-3">
+        {canvas.notes.map((text) => (
+          <p key={text} data-testid="magic-note" className="text-xs text-amber-800 dark:text-amber-300">
+            {text}
+          </p>
+        ))}
         {canvas.cards.map((card) => (
           <Fragment key={card.key}>
             <CardView card={card} dispatch={dispatch} />

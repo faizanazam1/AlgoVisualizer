@@ -4,7 +4,8 @@
 // so nothing here is worked out per Step while the user scrubs.
 import type { Frame, HeapObj, Trace } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
-import { DETECTORS, rankCandidates, viewNamed, type Candidate, type Evidence, type ViewId } from './detect'
+import { DETECTORS, rankCandidates, type Candidate, type Evidence, type ViewId } from './detect'
+import { magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
@@ -33,6 +34,8 @@ export interface StructureInfo {
   // The key of the grid Structure this set, queue or stack is drawn on as the visited overlay (ticket 22), when its pairs
   // are cells of that grid at every Step of its lifetime. Undefined otherwise.
   readonly overlayOn?: string
+  // Forced Views (`# viz:`, ticket 23) that cannot take effect for this Structure: one warning each, for its Card.
+  readonly warnings: readonly string[]
 }
 
 export interface Analysis {
@@ -43,6 +46,8 @@ export interface Analysis {
   readonly trees: TreeFacts
   // The classes that have a list node at some Step (linkNodeClasses), which Chip text needs (ticket 17).
   readonly linkClasses: ReadonlySet<string>
+  // Warnings about `# viz:` comments for the whole Trace: an unknown View word, or a variable no Structure holds (ticket 23).
+  readonly magicNotes: readonly string[]
 }
 
 export interface LabelRef {
@@ -345,24 +350,42 @@ function analyse(trace: Trace): Analysis {
     keys.set(s, { key: seen === 1 ? base : `${base}#${seen}`, keyVar: label.name })
   }
 
-  // Magic comments name variables; a Structure bound to one of them gets that View ranked first (D34).
+  // `# viz:` comments (ticket 23, magic.ts). A comment applies to every Structure with a Label named by its variable. Its
+  // View is forced when it holds at every Step of the lifetime (the shape check); `overlay` is forced when a grid holds
+  // the pairs (below). Accepted forced Views rank first, in the order of the comments.
   const ordered = [...active].sort((a, b) => a - b)
-  const candidatesOf = new Map<number, Candidate[]>()
+  const namedBy = new Map<number, { fact: MagicFact; view: ViewId }[]>()
+  for (const s of ordered) {
+    const named: { fact: MagicFact; view: ViewId }[] = []
+    for (const fact of trace.hints.magic) {
+      const view = viewNamed(fact.view)
+      if (view !== null && work[s].labels.has(fact.var)) named.push({ fact, view })
+    }
+    namedBy.set(s, named)
+  }
+  const forcedOf = new Map<number, ViewId[]>()
   for (const s of ordered) {
     const w = work[s]
-    const magicViews = new Set<ViewId>()
-    for (const magic of trace.hints.magic) {
-      const view = viewNamed(magic.view)
-      if (view !== null && w.labels.has(magic.var)) magicViews.add(view)
-    }
-    candidatesOf.set(s, rankCandidates(w.alive, evidenceOf(w, usage, twoD), magicViews))
+    const shapeHolds = (view: ViewId) => DETECTORS.some((detector, d) => detector.view === view && w.alive[d])
+    const accepted = namedBy.get(s)!
+      .filter(({ view }) => view !== 'overlay' && shapeHolds(view))
+      .map(({ view }) => view)
+    forcedOf.set(s, [...new Set(accepted)])
+  }
+  const candidatesOf = new Map<number, Candidate[]>()
+  for (const s of ordered) {
+    candidatesOf.set(s, rankCandidates(work[s].alive, evidenceOf(work[s], usage, twoD), forcedOf.get(s)!))
   }
   // The overlay target (ticket 22): the first grid Structure that holds every pair of this one, when this one is a set,
-  // queue or stack of pairs (its Candidates say so) and it has pairs at all.
+  // queue or stack of pairs and it has pairs at all. A forced `overlay` asks for it outright; otherwise a forced View
+  // other than the overlay keeps the Structure as its own Card.
   const overlayTarget = (s: number): string | undefined => {
     const w = work[s]
     if (!w.pairs || w.pairsFrom < 0) return undefined
-    if (!candidatesOf.get(s)!.some((c) => c.view === 'set' || c.view === 'queue' || c.view === 'stack')) return undefined
+    const wantsOverlay = namedBy.get(s)!.some(({ view }) => view === 'overlay')
+    const forced = forcedOf.get(s)!
+    const overlayable = candidatesOf.get(s)!.some((c) => c.view === 'set' || c.view === 'queue' || c.view === 'stack')
+    if (!wantsOverlay && (forced.length > 0 || !overlayable)) return undefined
     for (const g of ordered) {
       if (g === s || w.pairsMiss.has(g) || !candidatesOf.get(g)!.some((c) => c.view === 'grid')) continue
       return keys.get(g)!.key
@@ -370,10 +393,16 @@ function analyse(trace: Trace): Analysis {
     return undefined
   }
 
+  const overlayOns = new Map<number, string | undefined>(ordered.map((s) => [s, overlayTarget(s)]))
   const structures: StructureInfo[] = ordered.map((s) => {
     const w = work[s]
     const { key, keyVar } = keys.get(s)!
-    const overlayOn = overlayTarget(s)
+    const overlayOn = overlayOns.get(s)
+    // Forced Views that cannot take effect (ticket 23): a warning on this Card.
+    const warnings = namedBy.get(s)!.flatMap(({ fact, view }) => {
+      if (view === 'overlay') return overlayOn === undefined ? [rejectedWarning(fact, 'overlay')] : []
+      return forcedOf.get(s)!.includes(view) ? [] : [rejectedWarning(fact, 'lifetime')]
+    })
     return {
       index: s,
       members: members[s],
@@ -382,10 +411,13 @@ function analyse(trace: Trace): Analysis {
       keyVar,
       candidates: candidatesOf.get(s)!,
       size: w.size,
+      warnings: [...new Set(warnings)],
       ...(overlayOn !== undefined ? { overlayOn } : {}),
     }
   })
-  return { structures, structureOf, trees, linkClasses }
+  // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.
+  const names = new Set(ordered.flatMap((s) => [...work[s].labels]))
+  return { structures, structureOf, trees, linkClasses, magicNotes: magicWarnings(trace.hints.magic, names) }
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()

@@ -1,6 +1,6 @@
 # 23: `# viz:` comments force a View
 
-Status: ready-for-agent
+Status: done
 Blocked by: 14, 15
 Stage: 4
 
@@ -10,11 +10,11 @@ A `# viz: <var> as <view>` comment forces the View of the Structure that variabl
 
 ## Acceptance criteria
 
-- [ ] `# viz:` comments from the static facts are the top detection priority.
-- [ ] A forced View that isn't valid for the Structure's whole lifetime is ignored, with a small warning on the Card.
-- [ ] Unknown variable or View names produce a warning, not a failure.
-- [ ] Gallery programs may use `# viz:` to make their expected Views deterministic.
-- [ ] Vitest through the app store covers override, invalid override and unknown names.
+- [x] `# viz:` comments from the static facts are the top detection priority.
+- [x] A forced View that isn't valid for the Structure's whole lifetime is ignored, with a small warning on the Card.
+- [x] Unknown variable or View names produce a warning, not a failure.
+- [x] Gallery programs may use `# viz:` to make their expected Views deterministic.
+- [x] Vitest through the app store covers override, invalid override and unknown names.
 
 ## References
 

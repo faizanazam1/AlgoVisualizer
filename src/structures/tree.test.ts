@@ -2,7 +2,7 @@
 // behaviour through the store, on golden Traces, is in src/app/trees.test.ts; these pin the pure rules and the numbers.
 import { describe, expect, it } from 'vitest'
 import type { HeapObj, Value } from '../trace/types'
-import { viewNamed } from './detect'
+import { viewNamed } from './magic'
 import { holdsAsRecord, recordSize } from './record'
 import { layoutTree, nodeSlotsOf, treeFactsOf, treeShape, type TreeContext } from './tree'
 

@@ -184,6 +184,8 @@ export interface CardScene {
   // The valid Candidates, best first: the "View as" choices.
   readonly views: readonly { readonly view: ViewId; readonly label: string }[]
   readonly greyed: boolean
+  // Forced Views (`# viz:`, ticket 23) that cannot take effect on this Card, shown as small warnings.
+  readonly warnings: readonly string[]
   readonly pinned: boolean
   // The node the pointer hovers, when this Structure holds it: its Card draws it highlighted (ticket 17), or null.
   readonly highlight: number | null
@@ -212,9 +214,11 @@ export interface CanvasScene {
   // the Value strip leaves them out (D37).
   readonly labelled: readonly string[]
   readonly overlays: readonly OverlayControl[]
+  // Warnings about `# viz:` comments for the whole Trace (ticket 23).
+  readonly notes: readonly string[]
 }
 
-export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [], overlays: [] }
+export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [], overlays: [], notes: [] }
 
 function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined, chip: ChipText): LinkedBody {
   const layout = layoutLinked(members, heap)
@@ -515,6 +519,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
       highlight: hovered !== null && present.includes(hovered) ? hovered : null,
       views: info.candidates.map((c) => ({ view: c.view, label: VIEW_LABEL[c.view] })),
       greyed: !present.some((id) => reached.has(id)),
+      warnings: info.warnings,
       pinned: pref.pinned === true,
       changes: changesAround(structureChanges(store).get(info.key) ?? [], k),
       size: clampContent(info.size[view]),
@@ -544,6 +549,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
       highlight: null,
       views: [{ view: 'array', label: VIEW_LABEL.array }],
       greyed: !state.present,
+      warnings: [],
       pinned: pref.pinned === true,
       changes: changesAround(structureChanges(store).get(structure.key) ?? [], k),
       size: clampContent(structure.size),
@@ -638,7 +644,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
     const structure = stringOf.get(card.key)
     if (structure && strings.get(card.key)?.present && holdsString(selected, structure.func, structure.keyVar)) labelled.add(structure.keyVar)
   }
-  return { cards: orderCards(cards), hidden, labelled: [...labelled].sort(), overlays }
+  return { cards: orderCards(cards), hidden, labelled: [...labelled].sort(), overlays, notes: analysis.magicNotes }
 }
 
 // Whether the Selected Frame itself holds a string in `name` (ticket 13): an outer Frame of the same function may hold

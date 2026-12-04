@@ -196,39 +196,23 @@ export const DETECTORS: readonly Detector[] = [
   { view: 'raw', fits: () => true, tierOf: () => 'fallback' },
 ]
 
-// The View a `# viz: <var> as <view>` comment names, if it is one this app has (the author's words, DESIGN.md section 4).
-export function viewNamed(text: string): ViewId | null {
-  const words = text.trim().toLowerCase().replace(/\s+/g, ' ')
-  if (words === 'array') return 'array'
-  if (words === 'stack') return 'stack'
-  if (words === 'queue') return 'queue'
-  if (words === 'heap') return 'heap'
-  if (words === 'hash map') return 'hashMap'
-  if (words === 'set') return 'set'
-  if (words === 'raw' || words === 'raw value') return 'raw'
-  if (words === 'linked list') return 'linked'
-  if (words === 'binary tree') return 'binary'
-  if (words === 'n-ary tree') return 'nary'
-  if (words === 'trie') return 'trie'
-  if (words === 'grid') return 'grid'
-  if (words === 'record') return 'record'
-  return null
-}
-
-// Ranks the Candidates. `fits[i]` says whether DETECTORS[i]'s shape held at every Step of the lifetime. A View a
-// `# viz:` comment names (`magicViews`) ranks first, whatever its evidence, if its shape fits.
-export function rankCandidates(
-  fits: readonly boolean[],
-  evidence: Evidence,
-  magicViews: ReadonlySet<ViewId>,
-): Candidate[] {
-  const ranked: { candidate: Candidate; order: number }[] = []
+// Ranks the Candidates. `fits[i]` says whether DETECTORS[i]'s shape held at every Step of the lifetime. The Views a
+// `# viz:` comment forces (`magicViews`, accepted by magic.ts, in the order the comments appear) rank first, whatever
+// their evidence; the others follow by tier, then by the order of DETECTORS. A View is listed once, at its best rank.
+export function rankCandidates(fits: readonly boolean[], evidence: Evidence, magicViews: readonly ViewId[]): Candidate[] {
+  const ranked: { candidate: Candidate; order: number; magic: number }[] = []
   DETECTORS.forEach((detector, order) => {
     if (!fits[order]) return
-    const tier = magicViews.has(detector.view) ? 'magic' : detector.tierOf(evidence)
+    const magic = magicViews.indexOf(detector.view)
+    const tier = magic >= 0 ? 'magic' : detector.tierOf(evidence)
     if (tier === null) return
-    ranked.push({ candidate: { view: detector.view, tier }, order })
+    ranked.push({ candidate: { view: detector.view, tier }, order, magic: magic >= 0 ? magic : Infinity })
   })
-  ranked.sort((a, b) => TIER_ORDER.indexOf(a.candidate.tier) - TIER_ORDER.indexOf(b.candidate.tier) || a.order - b.order)
-  return ranked.map((r) => r.candidate)
+  ranked.sort(
+    (a, b) =>
+      TIER_ORDER.indexOf(a.candidate.tier) - TIER_ORDER.indexOf(b.candidate.tier) || a.magic - b.magic || a.order - b.order,
+  )
+  return ranked
+    .map((r) => r.candidate)
+    .filter((candidate, i, all) => all.findIndex((other) => other.view === candidate.view) === i)
 }
