@@ -1,4 +1,4 @@
-// Detection: ranked Candidates per Structure (DESIGN.md sections 6 and 7; D9, D34; tickets 11 and 14).
+// Detection: ranked Candidates per Structure (DESIGN.md sections 6 and 7; D9, D34; tickets 11, 14 and 15).
 //
 // A detector has two checks. Its shape check (`fits`) says whether the View fits the Structure's members at one Step;
 // a Candidate is offered only if that holds at every Step of the Structure's lifetime (D25), so the View never changes
@@ -6,9 +6,13 @@
 // this View, and at which tier: static usage, a runtime shape, or a name hint. Candidates are ranked by tier, then by
 // the order of DETECTORS. The D34 priority is `# viz:` comment > static usage > runtime shape > name hints > default >
 // fallback; a `# viz:` comment that names one of the Structure's variables ranks its View first.
+//
+// The linked list (ticket 15) is a runtime shape: its shape check is the node rule of D36, and the one class-level
+// fact it needs (which classes are list nodes) is worked out once per Trace and handed in as `Shape.ctx`.
 import type { HeapObj } from '../trace/types'
+import { holdsAsLinkedList, type LinkedContext } from './linkedList'
 
-export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'raw'
+export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'linked' | 'raw'
 
 export type Tier = 'magic' | 'static' | 'runtime' | 'name' | 'default' | 'fallback'
 
@@ -20,6 +24,7 @@ export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   queue: 'Queue',
   hashMap: 'Hash map',
   set: 'Set',
+  linked: 'Linked list',
   raw: 'Raw value',
 }
 
@@ -38,9 +43,11 @@ export interface Evidence {
 }
 
 // The members present at one Step, and the roots among them (the entry points of the Structure, DESIGN.md section 5).
+// `ctx` is the Heap at this Step and the Trace-wide node classes (LinkedContext), for the shape rules that need them.
 export interface Shape {
   readonly members: readonly HeapObj[]
   readonly roots: readonly HeapObj[]
+  readonly ctx: LinkedContext
 }
 
 export interface Detector {
@@ -104,6 +111,12 @@ export const DETECTORS: readonly Detector[] = [
     fits: ({ members, roots }) => roots.length > 0 && roots.every((m) => m.t === 'set') && members.every((m) => m.t === 'set'),
     tierOf: () => 'default',
   },
+  {
+    // The shape is the evidence here: a Structure of list nodes is a linked list (DESIGN.md section 6, D36).
+    view: 'linked',
+    fits: ({ members, ctx }) => holdsAsLinkedList(members, ctx),
+    tierOf: () => 'runtime',
+  },
   { view: 'raw', fits: () => true, tierOf: () => 'fallback' },
 ]
 
@@ -116,6 +129,7 @@ export function viewNamed(text: string): ViewId | null {
   if (words === 'hash map') return 'hashMap'
   if (words === 'set') return 'set'
   if (words === 'raw' || words === 'raw value') return 'raw'
+  if (words === 'linked list') return 'linked'
   return null
 }
 

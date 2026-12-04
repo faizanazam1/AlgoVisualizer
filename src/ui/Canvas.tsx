@@ -6,6 +6,7 @@ import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
 import { ArrayView } from '../views/ArrayView'
 import { HashMapView } from '../views/HashMapView'
+import { LinkedListView } from '../views/LinkedListView'
 import { QueueView } from '../views/QueueView'
 import { RawView } from '../views/RawView'
 import { SetView } from '../views/SetView'
@@ -24,6 +25,8 @@ function BodyView({ body }: { body: CardScene['body'] }) {
       return <SetView body={body} />
     case 'hashMap':
       return <HashMapView body={body} />
+    case 'linked':
+      return <LinkedListView body={body} />
     case 'raw':
       return <RawView body={body} />
   }

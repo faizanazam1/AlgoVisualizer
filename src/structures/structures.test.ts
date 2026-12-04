@@ -36,13 +36,20 @@ describe('Candidates (D34)', () => {
   const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view))
 
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'raw'])
+    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'raw'])
     expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
     ])
     expect(rankCandidates(fits('raw'), none, new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
     expect(rankCandidates(fits('array', 'raw'), none, new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
+    // A linked list is a runtime shape: it needs only its shape, and it ranks above the default array.
+    expect(rankCandidates(fits('array', 'linked', 'raw'), none, new Set())).toEqual([
+      { view: 'linked', tier: 'runtime' },
+      { view: 'array', tier: 'default' },
+      { view: 'raw', tier: 'fallback' },
+    ])
+    expect(rankCandidates(fits('array', 'linked', 'raw'), none, new Set(['array']))[0]).toEqual({ view: 'array', tier: 'magic' })
   })
 
   it('a Candidate needs its evidence as well as its shape, and a magic comment needs only its shape', () => {
@@ -57,6 +64,7 @@ describe('Candidates (D34)', () => {
     expect(viewNamed('  Raw   Value ')).toBe('raw')
     expect(viewNamed('hash   map')).toBe('hashMap')
     expect(viewNamed('stack')).toBe('stack')
+    expect(viewNamed('linked list')).toBe('linked')
     expect(viewNamed('grid')).toBeNull()
   })
 })

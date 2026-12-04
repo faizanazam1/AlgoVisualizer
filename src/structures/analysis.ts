@@ -8,6 +8,7 @@ import { DETECTORS, rankCandidates, viewNamed, type Candidate, type Evidence, ty
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
+import { layoutLinked, linkNodeClasses } from './linkedList'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -110,6 +111,7 @@ const NO_SIZES: Record<ViewId, Size> = {
   queue: NO_SIZE,
   hashMap: NO_SIZE,
   set: NO_SIZE,
+  linked: NO_SIZE,
   raw: NO_SIZE,
 }
 
@@ -148,6 +150,7 @@ function analyse(trace: Trace): Analysis {
   const active: number[] = []
   const heap = new Map<number, HeapObj>()
   const frames = new Map<number, Frame>()
+  const ctx = { heap, nodeClasses: linkNodeClasses(trace.steps) }
   // The current roots of each Structure, as of the last Step that changed it.
   const rootsOf = new Map<number, Set<number>>()
 
@@ -185,7 +188,7 @@ function analyse(trace: Trace): Analysis {
       rootsOf.set(s, new Set(roots))
       const objs = present.map((id) => heap.get(id)!)
       const rootObjs = roots.map((id) => heap.get(id)!)
-      const shape = { members: objs, roots: rootObjs }
+      const shape = { members: objs, roots: rootObjs, ctx }
       DETECTORS.forEach((detector, d) => {
         w.alive[d] = w.alive[d] && detector.fits(shape)
       })
@@ -199,6 +202,7 @@ function analyse(trace: Trace): Analysis {
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
         set: maxSize(w.size.set, rowsSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
+        linked: maxSize(w.size.linked, layoutLinked(present, heap).size),
       }
     }
 
