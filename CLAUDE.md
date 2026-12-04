@@ -20,7 +20,7 @@ Read `DESIGN.md` before starting work; it is the source of truth for behaviour a
 
 ### Current stage
 
-Stage 2. Done: tickets 01–08, 10, 11, 12, 14, 15, 27, 29 (D54–D57 decided). 06 was reviewed by Claude on the user's delegation. Next: 13, 16, 20, 24, 25 (unblocked), then the rest in order. 09 is for the human (Cloudflare secrets). Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
+Stage 2. Done: tickets 01–08, 10–16, 20, 24–27, 29 (D54–D57 decided). 06 was reviewed by Claude on the user's delegation. Next: 17, 18, 19, 21, 23, 28 (unblocked), then 22. 09 is for the human (Cloudflare secrets). Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
 
 ### Stack
 

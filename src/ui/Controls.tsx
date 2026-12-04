@@ -1,7 +1,33 @@
-// Run button, step buttons and scrubber (DESIGN.md section 10; ticket 08). Draws the Scene and dispatches actions.
+// Run button, step buttons, scrubber and the Share button (DESIGN.md sections 10 and 11; tickets 08 and 26). Draws the
+// Scene and dispatches actions.
+import { useState } from 'react'
 import type { Scene } from '../app/scene'
 import type { Action } from '../app/store'
 import { SPEEDS } from '../app/timeline'
+import { publishShareLink, SHARE_NOTE, type ShareOutcome } from './shareUrl'
+
+// Writes the share link into the address bar and onto the clipboard, and says which happened.
+export function ShareButton({ share }: { share: Scene['share'] }) {
+  const [outcome, setOutcome] = useState<ShareOutcome | null>(null)
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="share"
+        title="Put this code, its View choices and the current Step into the address bar as a link"
+        onClick={() => void publishShareLink(share.hash).then(setOutcome)}
+        className="min-w-24 rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800"
+      >
+        Share
+      </button>
+      {outcome !== null && (
+        <span data-testid="share-note" role="status" className="text-sm text-neutral-600 dark:text-neutral-400">
+          {SHARE_NOTE[outcome]}
+        </span>
+      )}
+    </>
+  )
+}
 
 export function RunButton({ run, onRun }: { run: Scene['run']; onRun: () => void }) {
   return (
@@ -74,6 +100,7 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
             ))}
           </select>
         </label>
+        <ShareButton share={scene.share} />
       </div>
       <input
         type="range"

@@ -12,6 +12,7 @@ import { appendCallStub, offeredEntries, placeholderMessage } from './callStub'
 import { type Direction, stepBy, stepOut, stepOver } from './navigation'
 import { DEFAULT_SPEED, isSpeed, nextLineStep, type Motion, type Speed } from './timeline'
 import { changeTarget } from '../structures/changes'
+import type { SharedState } from './shareLink'
 
 export const DEFAULT_CODE = `def add(a, b):
     total = a + b
@@ -54,6 +55,10 @@ export interface AppState {
   play: PlayState
   // How the current Step was reached, which decides whether its Cards animate (D44).
   motion: Motion
+  // A share link was opened and its run is pending: the Step it saved, which the next finished run lands on (ticket 26).
+  landStep: number | null
+  // The URL hash named a share link that could not be read (ticket 26). Cleared by the next run.
+  shareLinkRejected: boolean
 }
 
 export type Action =
@@ -76,6 +81,8 @@ export type Action =
   | { type: 'tick' }
   | { type: 'runToLine'; line: number }
   | { type: 'changeJumped'; key: string; direction: Direction }
+  | { type: 'shareOpened'; shared: SharedState }
+  | { type: 'shareRejected' }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -91,6 +98,8 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     codeReplacement: null,
     play: { playing: false, speed: DEFAULT_SPEED, until: null },
     motion: 'step',
+    landStep: null,
+    shareLinkRejected: false,
   }
 }
 
@@ -120,13 +129,25 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'runRequested':
       // The Run button is disabled in these cases; the reducer refuses them too.
       if (state.busy || codeLimitMessage(state.code) !== null || placeholderMessage(state.code) !== null) return state
-      return { ...state, busy: true, play: PAUSED }
+      return { ...state, busy: true, play: PAUSED, shareLinkRejected: false }
 
     case 'runFinished': {
-      const base = { ...state, busy: false, step: 0, callStubChoice: 0, motion: 'step' as const, play: PAUSED }
+      // A run opened from a share link lands on the Step the link saved, clamped to the Trace (ticket 26).
+      const base = {
+        ...state,
+        busy: false,
+        step: 0,
+        callStubChoice: 0,
+        motion: 'step' as const,
+        play: PAUSED,
+        landStep: null,
+      }
       const { outcome } = action
       if (outcome.kind === 'trace') {
-        return { ...base, trace: new TraceStore(outcome.trace), failure: { kind: 'none' } }
+        const trace = new TraceStore(outcome.trace)
+        const land = state.landStep ?? 0
+        const step = Math.min(Math.max(trace.length - 1, 0), land)
+        return { ...base, trace, step, failure: { kind: 'none' } }
       }
       // A timeout or crash loses the run in progress (ADR-0004), so no Trace is kept.
       if (outcome.kind === 'timeout') return { ...base, trace: null, failure: { kind: 'timeout' } }
@@ -212,6 +233,27 @@ export function reducer(state: AppState, action: Action): AppState {
       const seq = (state.codeReplacement?.seq ?? 0) + 1
       return { ...state, code, codeReplacement: { code, seq } }
     }
+
+    case 'shareOpened': {
+      // The editor takes the shared code (through the same replacement as the example), and the caller starts its run.
+      // The Card choices are the link's own (a page opened from a link has none of its own).
+      if (state.busy) return state
+      const seq = (state.codeReplacement?.seq ?? 0) + 1
+      const { code, cardPrefs, step } = action.shared
+      return {
+        ...state,
+        code,
+        loadedCode: code,
+        cardPrefs,
+        callStubChoice: 0,
+        codeReplacement: { code, seq },
+        landStep: step,
+        shareLinkRejected: false,
+      }
+    }
+
+    case 'shareRejected':
+      return { ...state, shareLinkRejected: true }
 
     case 'exampleLoaded': {
       // The editor takes the example as its document (through the same replacement as the Call stub); the caller

@@ -1,9 +1,12 @@
 // Connects the app store to React and to the runner (ticket 08). The reducer and the Scene are pure (src/app);
 // this hook is the only place that starts a run, and it does so only when the Run button is enabled, or when an
-// example from the gallery is loaded (ticket 27).
+// example from the gallery is loaded (ticket 27), or when the page is opened on a share link (ticket 26).
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { initialState, reducer } from '../app/store'
 import { selectScene } from '../app/scene'
+import { decodeShare } from '../app/shareLink'
+import { codeLimitMessage } from '../app/codeLimit'
+import { placeholderMessage } from '../app/callStub'
 import { stepIntervalMs, transitionMs, type Motion, type Speed } from '../app/timeline'
 import { exampleById } from '../gallery/gallery'
 import type { PythonRunner } from '../runner/controller'
@@ -57,6 +60,22 @@ export function useApp(runner: PythonRunner) {
     if (!enabled) return
     start(code)
   }, [enabled, code, start])
+
+  // A page opened on a share link (ticket 26) loads the link's code, applies its choices and runs it once. The
+  // ref keeps React's development double-run of effects from starting a second run.
+  const openedLink = useRef(false)
+  useEffect(() => {
+    if (openedLink.current || !window.location.hash.startsWith('#s=')) return
+    openedLink.current = true
+    const opening = decodeShare(window.location.hash)
+    if (!opening.ok) {
+      dispatch({ type: 'shareRejected' })
+      return
+    }
+    dispatch({ type: 'shareOpened', shared: opening.shared })
+    const { code } = opening.shared
+    if (codeLimitMessage(code) === null && placeholderMessage(code) === null) start(code)
+  }, [start])
 
   // Replaces the editor with a gallery example and runs it. The caller has already confirmed any unsaved edits.
   const loadExample = useCallback(
