@@ -60,6 +60,31 @@ describe('override: a `# viz:` comment forces the View, ahead of every other sig
   })
 })
 
+describe('scope: a comment in a function forces the View only in that function (ticket 37)', () => {
+  it('the forced queue is drawn for the list of its function; the same name in another function keeps its own View', () => {
+    const { scene } = lastSceneOf('magic_scope')
+    const first = cardByKey(scene.canvas, 'first_pass::items')
+    expect(first.view).toBe('queue')
+    expect(first.warnings).toEqual([])
+    const second = cardByKey(scene.canvas, 'second_pass::items')
+    expect(second.view).not.toBe('queue')
+    expect(second.views.map((v) => v.view)).not.toContain('queue')
+    expect(second.warnings).toEqual([])
+  })
+
+  it('an ignored comment in a function warns on the Card of that function only', () => {
+    const { scene } = lastSceneOf('magic_scope_invalid')
+    const first = cardByKey(scene.canvas, 'first_pass::items')
+    expect(first.views.map((v) => v.view)).not.toContain('set')
+    expect(first.warnings).toEqual([
+      'Line 2: "# viz: items as set" is ignored, because it does not hold at every Step of this Structure.',
+    ])
+    const second = cardByKey(scene.canvas, 'second_pass::items')
+    expect(second.warnings).toEqual([])
+    expect(scene.canvas.notes).toEqual([])
+  })
+})
+
 describe('invalid override: a forced View that does not hold at every Step is ignored, with a warning on the Card', () => {
   it('a forced set on a list is ignored for its whole lifetime, and the Card says so', () => {
     const { scene } = lastSceneOf('magic_invalid')

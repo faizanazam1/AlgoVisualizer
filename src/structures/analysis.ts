@@ -5,7 +5,7 @@
 import type { Frame, HeapObj, Trace } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { DETECTORS, rankCandidates, type Candidate, type Evidence, type ViewId } from './detect'
-import { magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
+import { appliesTo, labelKey, magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
@@ -128,6 +128,8 @@ interface Working {
   rootLabel?: LabelRef
   fallbackLabel?: LabelRef
   labels: Set<string>
+  // The (function, variable) pairs, as labelKey keys them, under which a Label of this Structure is a local (ticket 37).
+  labelIn: Set<string>
   // The (function, variable) pairs of the locals that point straight at a member (ticket 14: usage is per variable).
   refs: Map<string, LabelRef>
   // The Heap object types among the members, over the lifetime (a deque is a runtime shape, ticket 14).
@@ -163,15 +165,10 @@ const NO_SIZES: Record<ViewId, Size> = {
   overlay: NO_SIZE,
 }
 
-// The key of a (function, variable) pair, as the tracer's usage facts are keyed.
-function refKey(func: string, name: string): string {
-  return `${func}\u0000${name}`
-}
-
 // The static usage ops of every (function, variable) pair (tracer section 4).
 function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
   const out = new Map<string, ReadonlySet<string>>()
-  for (const fact of trace.hints.usage) out.set(refKey(fact.func, fact.var), new Set(fact.ops))
+  for (const fact of trace.hints.usage) out.set(labelKey(fact.func, fact.var), new Set(fact.ops))
   return out
 }
 
@@ -179,8 +176,8 @@ function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
 // `twoD` holds the (function, variable) pairs that are indexed with two subscripts (tickets 21 and 22).
 function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>, twoD: ReadonlySet<string>): Evidence {
   const ops = new Set<string>()
-  for (const ref of w.refs.values()) for (const op of usage.get(refKey(ref.func, ref.name)) ?? []) ops.add(op)
-  const indexedTwice = [...w.refs.values()].some((ref) => twoD.has(refKey(ref.func, ref.name)))
+  for (const ref of w.refs.values()) for (const op of usage.get(labelKey(ref.func, ref.name)) ?? []) ops.add(op)
+  const indexedTwice = [...w.refs.values()].some((ref) => twoD.has(labelKey(ref.func, ref.name)))
   return {
     ops,
     names: w.labels,
@@ -199,10 +196,11 @@ function analyse(trace: Trace): Analysis {
   const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
   const usage = usageByVariable(trace)
   // The variables indexed with two subscripts, in any function (a grid's evidence, ticket 21).
-  const twoD = new Set(indexBindingsOf(trace.hints).filter((b) => b.dim !== undefined).map((b) => refKey(b.func, b.array)))
+  const twoD = new Set(indexBindingsOf(trace.hints).filter((b) => b.dim !== undefined).map((b) => labelKey(b.func, b.array)))
   const work: Working[] = members.map(() => ({
     appearsAt: -1,
     labels: new Set<string>(),
+    labelIn: new Set<string>(),
     refs: new Map<string, LabelRef>(),
     kinds: new Set<string>(),
     nodes: false,
@@ -248,6 +246,7 @@ function analyse(trace: Trace): Analysis {
       }
       w.fallbackLabel ??= owner
       w.labels.add(owner.name)
+      w.labelIn.add(labelKey(owner.func, owner.name))
     }
 
     // The Structures that changed: their roots, which Candidates still hold, and their sizes at this Step.
@@ -310,7 +309,8 @@ function analyse(trace: Trace): Analysis {
         if (s === undefined || !rootsOf.has(s)) continue
         const w = work[s]
         w.labels.add(name)
-        w.refs.set(refKey(frame.func, name), { func: frame.func, name })
+        w.labelIn.add(labelKey(frame.func, name))
+        w.refs.set(labelKey(frame.func, name), { func: frame.func, name })
         if (!w.rootLabel && !KEY_SKIPPED.has(name) && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
       }
     }
@@ -350,8 +350,8 @@ function analyse(trace: Trace): Analysis {
     keys.set(s, { key: seen === 1 ? base : `${base}#${seen}`, keyVar: label.name })
   }
 
-  // `# viz:` comments (ticket 23, magic.ts). A comment applies to every Structure with a Label named by its variable. Its
-  // View is forced when it holds at every Step of the lifetime (the shape check); `overlay` is forced when a grid holds
+  // `# viz:` comments (ticket 23, magic.ts). A comment applies to every Structure with a Label named by its variable, in
+  // its enclosing function (ticket 37; a module-level comment in the whole run). Its View is forced when it holds at every Step of the lifetime (the shape check); `overlay` is forced when a grid holds
   // the pairs (below). Accepted forced Views rank first, in the order of the comments.
   const ordered = [...active].sort((a, b) => a - b)
   const namedBy = new Map<number, { fact: MagicFact; view: ViewId }[]>()
@@ -359,7 +359,7 @@ function analyse(trace: Trace): Analysis {
     const named: { fact: MagicFact; view: ViewId }[] = []
     for (const fact of trace.hints.magic) {
       const view = viewNamed(fact.view)
-      if (view !== null && work[s].labels.has(fact.var)) named.push({ fact, view })
+      if (view !== null && appliesTo(fact, work[s].labels, work[s].labelIn)) named.push({ fact, view })
     }
     namedBy.set(s, named)
   }
@@ -416,8 +416,8 @@ function analyse(trace: Trace): Analysis {
     }
   })
   // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.
-  const names = new Set(ordered.flatMap((s) => [...work[s].labels]))
-  return { structures, structureOf, trees, linkClasses, magicNotes: magicWarnings(trace.hints.magic, names) }
+  const holds = (fact: MagicFact) => ordered.some((s) => appliesTo(fact, work[s].labels, work[s].labelIn))
+  return { structures, structureOf, trees, linkClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()

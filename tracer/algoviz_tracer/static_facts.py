@@ -59,7 +59,7 @@ def _analyse(code: str) -> dict:
         "subscripts": facts.subscripts,
         "usage": [{"func": func, "var": var, "ops": ops} for (func, var), ops in facts.usage.items()],
         "assignments": facts.assignments,
-        "magic": _magic_comments(code),
+        "magic": _magic_comments(code, tree),
         "entry": _entry_candidates(tree, code, facts),
     }
 
@@ -405,7 +405,12 @@ def _pop_op(call: ast.Call) -> str:
     return "pop(i)"
 
 
-def _magic_comments(code: str) -> list[dict]:
+def _magic_comments(code: str, tree: ast.Module) -> list[dict]:
+    """Each `# viz:` comment with the function that encloses its line (ticket 37), or None at module level.
+
+    The function is named as _Facts.func_name names it (the dotted scope chain), so it matches a Frame's func.
+    """
+    spans = _function_spans(tree)
     found = []
     for token in tokenize.generate_tokens(io.StringIO(code).readline):
         if token.type != tokenize.COMMENT:
@@ -413,8 +418,38 @@ def _magic_comments(code: str) -> list[dict]:
         match = MAGIC_COMMENT.match(token.string)
         if match:
             view = " ".join(match.group(2).split())
-            found.append({"var": match.group(1), "view": view, "line": token.start[0]})
+            line = token.start[0]
+            found.append({"var": match.group(1), "view": view, "line": line, "func": _enclosing(spans, line)})
     return found
+
+
+def _function_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
+    """(first line, last line, name) of every def, named as _Facts.func_name names it."""
+    spans: list[tuple[int, int, str]] = []
+    scopes: list[str] = []
+
+    class Spans(ast.NodeVisitor):
+        def visit_ClassDef(self, node: ast.ClassDef) -> None:
+            scopes.append(node.name)
+            self.generic_visit(node)
+            scopes.pop()
+
+        def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+            spans.append((node.lineno, node.end_lineno or node.lineno, ".".join([*scopes, node.name])))
+            scopes.append(node.name)
+            self.generic_visit(node)
+            scopes.pop()
+
+        visit_AsyncFunctionDef = visit_FunctionDef
+
+    Spans().visit(tree)
+    return spans
+
+
+def _enclosing(spans: list[tuple[int, int, str]], line: int) -> str | None:
+    """The innermost def whose lines hold `line`: the one that starts last among those that contain it."""
+    inside = [span for span in spans if span[0] <= line <= span[1]]
+    return max(inside, key=lambda span: span[0])[2] if inside else None
 
 
 def _entry_candidates(tree: ast.Module, code: str, facts: _Facts) -> list[dict]:

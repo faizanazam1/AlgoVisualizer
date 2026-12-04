@@ -316,10 +316,11 @@ function validateHints(x: unknown, path: string, out: string[]): void {
     x.magic.forEach((m, i) => {
       const at = `${path}.magic[${i}]`
       if (!expectObj(m, at, 'a magic comment fact', out)) return
-      checkKeys(m, at, ['var', 'view', 'line'], [], out)
+      checkKeys(m, at, ['var', 'view', 'line', 'func'], [], out)
       expectString(m.var, `${at}.var`, out)
       expectString(m.view, `${at}.view`, out)
       expectInt(m.line, `${at}.line`, 1, out)
+      if (m.func !== null) expectString(m.func, `${at}.func`, out)
     })
   }
   if ('entry' in x && expectArray(x.entry, `${path}.entry`, out)) {

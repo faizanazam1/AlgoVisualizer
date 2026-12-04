@@ -321,12 +321,14 @@
    {
     "var": "items",
     "view": "queue",
-    "line": 1
+    "line": 1,
+    "func": null
    },
    {
     "var": "stack",
     "view": "array",
-    "line": 5
+    "line": 5,
+    "func": null
    }
   ],
   "entry": []

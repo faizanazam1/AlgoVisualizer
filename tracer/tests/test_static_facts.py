@@ -310,10 +310,37 @@ def test_viz_magic_comments_with_tolerant_whitespace_and_line_numbers():
         "# vizualize nums\n"
     )
     assert hints(code)["magic"] == [
-        {"var": "nums", "view": "array", "line": 1},
-        {"var": "grid", "view": "grid", "line": 3},
-        {"var": "pq", "view": "heap", "line": 4},
-        {"var": "counts", "view": "hash map", "line": 5},
+        {"var": "nums", "view": "array", "line": 1, "func": None},
+        {"var": "grid", "view": "grid", "line": 3, "func": None},
+        {"var": "pq", "view": "heap", "line": 4, "func": None},
+        {"var": "counts", "view": "hash map", "line": 5, "func": None},
+    ]
+
+
+def test_viz_magic_comment_records_its_enclosing_function_as_frames_name_it():
+    code = (
+        "def first(n):\n"
+        "    items = [n]  # viz: items as queue\n"
+        "    def inner():\n"
+        "        xs = []  # viz: xs as stack\n"
+        "    return items\n"
+        "\n"
+        "class Solution:\n"
+        "    def twoSum(self, nums):\n"
+        "        items = []  # viz: items as array\n"
+        "        async def step():\n"
+        "            pass\n"
+        "        return items\n"
+        "\n"
+        "# viz: first as array\n"
+        "items = [1]  # viz: items as set\n"
+    )
+    assert hints(code)["magic"] == [
+        {"var": "items", "view": "queue", "line": 2, "func": "first"},
+        {"var": "xs", "view": "stack", "line": 4, "func": "first.inner"},
+        {"var": "items", "view": "array", "line": 9, "func": "Solution.twoSum"},
+        {"var": "first", "view": "array", "line": 14, "func": None},
+        {"var": "items", "view": "set", "line": 15, "func": None},
     ]
 
 

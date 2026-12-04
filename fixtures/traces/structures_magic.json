@@ -119,7 +119,8 @@
    {
     "var": "nums",
     "view": "raw value",
-    "line": 1
+    "line": 1,
+    "func": null
    }
   ],
   "entry": []

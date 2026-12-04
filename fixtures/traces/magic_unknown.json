@@ -178,12 +178,14 @@
    {
     "var": "nums",
     "view": "banana",
-    "line": 1
+    "line": 1,
+    "func": null
    },
    {
     "var": "count",
     "view": "array",
-    "line": 2
+    "line": 2,
+    "func": null
    }
   ],
   "entry": []
