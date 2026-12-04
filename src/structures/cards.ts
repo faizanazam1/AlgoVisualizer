@@ -18,7 +18,7 @@ import { structureChanges } from './changes'
 import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { indexBindingsOf, labelLinesOf, type IndexBinding } from './indexBindings'
-import { edgeGeometry, graphEdgesOf, graphStepOf, type GraphPlan } from './graphLayout'
+import { edgeGeometry, graphEdgesOf, graphStepOf, SELF_LOOP_SIZE, selfLoopGeometry, type GraphPlan } from './graphLayout'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
@@ -429,7 +429,10 @@ function graphBodyAt(
     return { id, node, x: place.x, y: place.y, side: place.side, text, labels: labels.get(id) ?? [] }
   })
   const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
-    const geometry = edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
+    const geometry =
+      edge.from === edge.to
+        ? selfLoopGeometry(places.get(edge.from)!, plan.layout.loops.get(edge.from) ?? SELF_LOOP_SIZE)
+        : edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
     return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, lx: geometry.lx, ly: geometry.ly }
   })
   return { body: { kind: 'graph', width: plan.layout.size.width, height: plan.layout.size.height, vertices, edges }, labelled }

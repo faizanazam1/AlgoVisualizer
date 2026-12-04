@@ -1,6 +1,6 @@
 // The graph View (DESIGN.md sections 7 and 10; ticket 52): one circle per vertex, on the place it has in the layout worked out
 // over the whole Trace (D16), and straight arrows between the circles in SVG. A mutual pair is one line with no arrowheads.
-// A weight sits at the middle of its edge. Vertices that are not present at this Step are not drawn. The Labels of the
+// A weight sits at the middle of its edge (a self-loop's at its far point, ticket 68). Vertices that are not present at this Step are not drawn. The Labels of the
 // Selected Frame are tags on the side of the vertex away from the circle's centre, off the edges (ticket 60).
 import { useId } from 'react'
 import type { GraphBody } from '../structures/cards'

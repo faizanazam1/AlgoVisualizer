@@ -51,6 +51,10 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
   graphs_shared_child: {
     'build::shared': 'runtime',
   },
+  // A module-level adjacency dict named `graph` whose vertex 0 has a self-loop (ticket 68); `visit` labels vertices by `node`.
+  graphs_self_loop: {
+    '<module>::graph': 'name',
+  },
   // A global adjacency dict named `graph`, indexed by the BFS (ticket 56): the module's dict is the graph, by name.
   labels_global_graph: {
     '<module>::graph': 'name',

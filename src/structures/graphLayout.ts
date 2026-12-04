@@ -13,7 +13,7 @@ import { NO_ROOM, stackHeight, TAG_GAP, TAG_HEIGHT, tagWidth, type Box, type Lab
 
 // A vertex is a circle of this diameter; the arrows run from its edge to the next vertex's edge.
 export const GRAPH_VERTEX_SIZE = 40
-// Room round the outermost vertices (and for self-loops above a vertex).
+// Room round the outermost vertices. A self-loop points toward the centre, inside the circle, so it needs no room (ticket 68).
 export const GRAPH_PAD = 32
 // The circle is at least this big, and its neighbours on it are at least GRAPH_SPACING apart.
 const GRAPH_MIN_RADIUS = 80
@@ -34,7 +34,11 @@ export interface GraphLayout {
   readonly places: readonly GraphPlace[]
   // The bounding box of the vertices, with their circles and the padding.
   readonly size: Size
+  // How far each vertex's self-loop reaches out from its circle, in px, for every vertex that has one at some Step (ticket 68).
+  readonly loops: ReadonlyMap<string, number>
 }
+
+const NO_LOOPS: ReadonlyMap<string, number> = new Map()
 
 // The kind of graph a Structure is, and its layout over the lifetime (the analysis keeps it per Structure).
 export interface GraphPlan {
@@ -55,7 +59,7 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
   const padY = Math.max(GRAPH_PAD, stackHeight(tags.count) + 8)
   const padX = Math.max(GRAPH_PAD, tags.width + 8)
   const n = ids.length
-  if (n === 0) return { places: [], size: NO_SIZE }
+  if (n === 0) return { places: [], size: NO_SIZE, loops: NO_LOOPS }
   const radius = n === 1 ? 0 : Math.max(GRAPH_MIN_RADIUS, (n * GRAPH_SPACING) / (2 * Math.PI))
   const raw = ids.map((id, i) => {
     if (n === 1) return { id, x: 0, y: 0, side: 'above' as TagSide }
@@ -85,7 +89,7 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
     width: round(maxX - minX + GRAPH_VERTEX_SIZE + 2 * padX),
     height: round(maxY - minY + GRAPH_VERTEX_SIZE + 2 * padY),
   }
-  return { places, size }
+  return { places, size, loops: NO_LOOPS }
 }
 
 // One Step of a graph: the vertices present (in order), and the arrows between them (one per ordered pair).
@@ -175,20 +179,29 @@ export function graphStepOf(
   return { vertices, arrows: [...arrows.values()] }
 }
 
-// The layout of a graph over its whole lifetime (D16): its vertices in order of first appearance, on one circle.
-// `shapes` are the Structure's shapes at every Step (analysis, lifetimeOf); `tags` is the room its tags need (rooms.ts).
+// The layout of a graph over its whole lifetime (D16): its vertices in order of first appearance, on one circle, and the size
+// of each self-loop (ticket 68). `shapes` are the Structure's shapes at every Step (analysis, lifetimeOf); `tags` is the room
+// its tags need (rooms.ts).
 export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[], tags: LabelRoom = NO_ROOM): GraphLayout {
   const seen = new Set<string>()
   const ids: string[] = []
+  const loopIds = new Set<string>()
+  const chords = new Map<string, [string, string]>()
   for (const shape of shapes) {
-    for (const id of graphStepOf(kind, shape.roots, shape.ids, shape.ctx.heap).vertices) {
+    const step = graphStepOf(kind, shape.roots, shape.ids, shape.ctx.heap)
+    for (const id of step.vertices) {
       if (!seen.has(id)) {
         seen.add(id)
         ids.push(id)
       }
     }
+    for (const arrow of step.arrows) {
+      if (arrow.from === arrow.to) loopIds.add(arrow.from)
+      else chords.set(`${arrow.from}\u0000${arrow.to}`, [arrow.from, arrow.to])
+    }
   }
-  return circleLayout(ids, tags)
+  const layout = circleLayout(ids, tags)
+  return { ...layout, loops: loopSizesOf(layout.places, [...loopIds], [...chords.values()]) }
 }
 
 // An arrow between two vertices of one Step, after mutual pairs are merged. A mutual edge has no arrowheads, one entry, and
@@ -228,14 +241,11 @@ export function graphEdgesOf(step: GraphStep, order: ReadonlyMap<string, number>
   return out
 }
 
-// The drawn path of an edge between two vertex centres: a straight line from one circle's edge to the other's, or a loop
-// above the vertex for a self-loop. (lx, ly) is where its weight sits.
+// The drawn path of an edge between two vertex centres: a straight line from one circle's edge to the other's. (lx, ly) is
+// where its weight sits. A self-loop is drawn by selfLoopGeometry instead (ticket 68).
 export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace, 'side'>): { d: string; lx: number; ly: number } {
   const r = GRAPH_VERTEX_SIZE / 2
-  if (from.id === to.id) {
-    const { x, y } = from
-    return { d: `M ${x - 8} ${y - r} C ${x - 36} ${y - r - 56} ${x + 36} ${y - r - 56} ${x + 8} ${y - r}`, lx: x, ly: y - r - 40 }
-  }
+  if (from.id === to.id) throw new Error(`a self-loop is drawn by selfLoopGeometry, not edgeGeometry (vertex ${from.id})`)
   const dx = to.x - from.x
   const dy = to.y - from.y
   const length = Math.hypot(dx, dy)
@@ -246,6 +256,154 @@ export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace
   const ex = round(to.x - ux * r)
   const ey = round(to.y - uy * r)
   return { d: `M ${sx} ${sy} L ${ex} ${ey}`, lx: round((sx + ex) / 2), ly: round((sy + ey) / 2) }
+}
+
+// Self-loops (ticket 68). A loop leaves its vertex's circle, reaches `size` px out from the circle's edge and comes back to the
+// circle, with the arrowhead on the return. It sits on the side of the vertex opposite its tags, which is toward the layout's
+// centre, so it stays inside the padded box. A single vertex sits at the centre and its tags are above it, so its loop is below.
+// The loop's size is worked out once over the lifetime (loopSizesOf), so it is the same at every Step.
+export const SELF_LOOP_SIZE = 18
+export const SELF_LOOP_MIN = 10
+// The sizes tried in turn, the largest first: the first one that clears the other vertices and lines is used.
+const SELF_LOOP_SIZES = [18, 16, 14, 12, 10]
+// Where the loop leaves the circle: this far on either side of its axis, in px.
+const SELF_LOOP_HALF_CHORD = 9
+// How far a loop keeps from another vertex's straight edge, in px.
+const SELF_LOOP_CLEAR = 3
+const LOOP_SAMPLES = 32
+
+// The unit vector pointing out of a tag's side (the tags' direction), per side.
+const OUTWARD: Record<TagSide, readonly [number, number]> = {
+  above: [0, -1],
+  below: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+}
+
+// The point `a` px along the loop's axis (from the vertex centre, away from its tags) and `b` px across it.
+function loopPoint(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, a: number, b: number): [number, number] {
+  const [ox, oy] = OUTWARD[place.side]
+  const ux = -ox
+  const uy = -oy
+  const vx = -uy
+  const vy = ux
+  return [place.x + a * ux + b * vx, place.y + a * uy + b * vy]
+}
+
+// The four control points of the loop's cubic, from one point where it leaves the circle to the other, in (along, across)
+// px. The cubic's midpoint, its far point, is `r + size` px from the centre; the controls reach out so that it is.
+function loopControls(size: number): [number, number][] {
+  const r = GRAPH_VERTEX_SIZE / 2
+  const base = Math.sqrt(r * r - SELF_LOOP_HALF_CHORD * SELF_LOOP_HALF_CHORD)
+  const reach = (8 * (r + size) - 2 * base) / 6
+  const spread = 2 * size
+  return [
+    [base, -SELF_LOOP_HALF_CHORD],
+    [reach, -spread],
+    [reach, spread],
+    [base, SELF_LOOP_HALF_CHORD],
+  ]
+}
+
+// The four control points in the Card's pixels.
+function loopCurve(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, size: number): [number, number][] {
+  return loopControls(size).map(([a, b]) => loopPoint(place, a, b))
+}
+
+// Points along the loop's curve, both ends included.
+function loopSamples(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, size: number): [number, number][] {
+  const [p0, p1, p2, p3] = loopCurve(place, size)
+  return Array.from({ length: LOOP_SAMPLES + 1 }, (_, i) => {
+    const t = i / LOOP_SAMPLES
+    const m = 1 - t
+    const at = (k: 0 | 1) => m * m * m * p0[k] + 3 * m * m * t * p1[k] + 3 * m * t * t * p2[k] + t * t * t * p3[k]
+    return [at(0), at(1)]
+  })
+}
+
+// The drawn path of a self-loop of `size` px, and where its weight sits: at the far point (ticket 68).
+export function selfLoopGeometry(
+  place: Pick<GraphPlace, 'x' | 'y' | 'side'>,
+  size: number,
+): { d: string; lx: number; ly: number } {
+  const [p0, p1, p2, p3] = loopCurve(place, size)
+  const r = GRAPH_VERTEX_SIZE / 2
+  const [lx, ly] = loopPoint(place, r + size, 0)
+  const at = ([x, y]: readonly [number, number]) => `${round(x)} ${round(y)}`
+  return { d: `M ${at(p0)} C ${at(p1)} ${at(p2)} ${at(p3)}`, lx: round(lx), ly: round(ly) }
+}
+
+// The box a self-loop's curve covers, in the Card's pixels.
+export function selfLoopBox(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, size: number): Box {
+  const points = loopSamples(place, size)
+  const xs = points.map((p) => p[0])
+  const ys = points.map((p) => p[1])
+  const minX = Math.min(...xs)
+  const minY = Math.min(...ys)
+  return {
+    x: round(minX),
+    y: round(minY),
+    width: round(Math.max(...xs) - minX),
+    height: round(Math.max(...ys) - minY),
+  }
+}
+
+// A straight edge as drawn: [x1, y1, x2, y2], from one circle's edge to the other's.
+type Chord = readonly [number, number, number, number]
+
+function chordOf(from: Pick<GraphPlace, 'x' | 'y'>, to: Pick<GraphPlace, 'x' | 'y'>): Chord {
+  const r = GRAPH_VERTEX_SIZE / 2
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const length = Math.hypot(dx, dy)
+  const ux = dx / length
+  const uy = dy / length
+  return [from.x + ux * r, from.y + uy * r, to.x - ux * r, to.y - uy * r]
+}
+
+function distanceToChord([px, py]: readonly [number, number], [x1, y1, x2, y2]: Chord): number {
+  const dx = x2 - x1
+  const dy = y2 - y1
+  const lengthSquared = dx * dx + dy * dy
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lengthSquared))
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+}
+
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+// Whether a loop of `size` px on `place` stays clear of every other vertex's circle (its box, for a plain test) and of every
+// straight edge over the lifetime.
+function loopClears(place: GraphPlace, size: number, others: readonly GraphPlace[], chords: readonly Chord[]): boolean {
+  const r = GRAPH_VERTEX_SIZE / 2
+  const box = selfLoopBox(place, size)
+  if (others.some((o) => boxesOverlap(box, { x: o.x - r, y: o.y - r, width: 2 * r, height: 2 * r }))) return false
+  const points = loopSamples(place, size)
+  return chords.every((chord) => points.every((p) => distanceToChord(p, chord) >= SELF_LOOP_CLEAR))
+}
+
+// The size of each self-loop over the whole lifetime: the largest of SELF_LOOP_SIZES that clears the other vertices and every
+// chord, or SELF_LOOP_MIN when none does (a straight edge running along the loop's axis cannot be avoided by shrinking).
+function loopSizesOf(
+  places: readonly GraphPlace[],
+  loopIds: readonly string[],
+  pairs: readonly (readonly [string, string])[],
+): ReadonlyMap<string, number> {
+  const at = new Map(places.map((p) => [p.id, p] as const))
+  const chords = pairs.flatMap(([a, b]) => {
+    const from = at.get(a)
+    const to = at.get(b)
+    return from === undefined || to === undefined ? [] : [chordOf(from, to)]
+  })
+  const sizes = new Map<string, number>()
+  for (const id of loopIds) {
+    const place = at.get(id)
+    if (place === undefined) continue
+    const others = places.filter((p) => p.id !== id)
+    sizes.set(id, SELF_LOOP_SIZES.find((size) => loopClears(place, size, others, chords)) ?? SELF_LOOP_MIN)
+  }
+  return sizes
 }
 
 // The boxes of a vertex's tags, top first (ticket 60): a stack on the vertex's side away from the circle's centre, 4 px off

@@ -145,9 +145,56 @@ describe('trees and tries: tags beside nodes, off every edge; trie edge labels a
 })
 
 describe('graphs: tags sit outside the circle, off its edges (ticket 60)', () => {
-  for (const fixture of ['graphs_clone_node', 'graphs_shared_child', 'graphs_adjacency_dict', 'labels_global_graph']) {
+  for (const fixture of ['graphs_clone_node', 'graphs_shared_child', 'graphs_adjacency_dict', 'labels_global_graph', 'graphs_self_loop']) {
     it(fixture, () => {
       checkFixture(fixture)
+    })
+  }
+})
+
+// Self-loops (ticket 68): measured on the drawn path (the Card's edge `d`), not on the layout's numbers. Every loop's box is
+// inside the graph's box, clear of its vertex's tags and of every other vertex's circle, and the same path at every Step.
+function checkSelfLoops(fixture: string): number {
+  const r = GRAPH_VERTEX_SIZE / 2
+  const paths = new Map<string, Set<string>>()
+  let loops = 0
+  for (const { where, card } of drawings(fixture)) {
+    if (card.body.kind !== 'graph') continue
+    const body = card.body
+    for (const edge of body.edges) {
+      const [from, to] = edge.id.split('->')
+      if (from !== to) continue
+      loops += 1
+      const vertex = body.vertices.find((v) => v.id === from)!
+      const points = pathPoints(edge.d)
+      const xs = points.map((p) => p[0])
+      const ys = points.map((p) => p[1])
+      const box: Box = { x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys) }
+      expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= body.width && box.y + box.height <= body.height, `${where}: loop on ${from} outside the graph`).toBe(true)
+      for (const tag of graphTagBoxes(vertex, vertex.labels)) {
+        expect(overlaps(box, tag), `${where}: loop on ${from} over its tags`).toBe(false)
+      }
+      for (const other of body.vertices) {
+        if (other.id === from) continue
+        expect(overlaps(box, { x: other.x - r, y: other.y - r, width: 2 * r, height: 2 * r }), `${where}: loop on ${from} over vertex ${other.id}`).toBe(false)
+      }
+      const seen = paths.get(from) ?? new Set<string>()
+      seen.add(edge.d)
+      paths.set(from, seen)
+    }
+  }
+  for (const [id, distinct] of paths) expect(distinct.size, `loop on ${id} is the same at every Step`).toBe(1)
+  return loops
+}
+
+describe('self-loops: off their vertex\'s tags and other vertices, the same at every Step (ticket 68)', () => {
+  it('graphs_self_loop: the loop on vertex 0 is drawn at every Step that has it, and never moves', () => {
+    expect(checkSelfLoops('graphs_self_loop')).toBeGreaterThan(0)
+  })
+
+  for (const fixture of ['graphs_clone_node', 'graphs_shared_child', 'graphs_adjacency_dict', 'labels_global_graph']) {
+    it(`${fixture}: no self-loop, or each one clear`, () => {
+      checkSelfLoops(fixture)
     })
   }
 })
