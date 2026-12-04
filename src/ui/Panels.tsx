@@ -1,6 +1,7 @@
 // Banners, the Value strip, the call stack and the output panel (DESIGN.md sections 5 and 10; ticket 08).
 // Each draws its part of the Scene and nothing else.
-import type { Banner, Scene } from '../app/scene'
+import type { Banner, CallStubScene, Scene } from '../app/scene'
+import type { Action } from '../app/store'
 
 const TONE: Record<Banner['tone'], string> = {
   info: 'border-sky-400 bg-sky-50 text-sky-900 dark:bg-sky-950 dark:text-sky-100',
@@ -80,6 +81,39 @@ export function Output({ text }: { text: string }) {
       <pre data-testid="stdout" className="min-h-10 whitespace-pre-wrap font-mono text-sm">
         {text}
       </pre>
+    </section>
+  )
+}
+
+// The Call stub notice (ticket 10): says no function ran and offers the Entry function call. With several Entry
+// candidates, a dropdown picks one (the first defined by default).
+export function CallStubNotice({ stub, dispatch }: { stub: CallStubScene; dispatch: (action: Action) => void }) {
+  return (
+    <section aria-label="Call stub" data-testid="call-stub" className="flex flex-wrap items-center gap-2 rounded border border-sky-400 bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950 dark:text-sky-100">
+      <span>{stub.message}</span>
+      {stub.options.length > 1 && (
+        <select
+          data-testid="call-stub-entry"
+          aria-label="Function to call"
+          value={stub.chosen}
+          onChange={(event) => dispatch({ type: 'chooseEntry', index: Number(event.target.value) })}
+          className="rounded border border-sky-400 bg-white px-1 py-0.5 font-mono dark:bg-neutral-900"
+        >
+          {stub.options.map((option) => (
+            <option key={option.index} value={option.index}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+      <button
+        type="button"
+        data-testid="insert-call-stub"
+        onClick={() => dispatch({ type: 'insertCallStub' })}
+        className="rounded bg-sky-600 px-3 py-1 font-medium text-white hover:bg-sky-700"
+      >
+        {stub.button}
+      </button>
     </section>
   )
 }

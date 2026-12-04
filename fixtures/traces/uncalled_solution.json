@@ -1,0 +1,129 @@
+{
+ "code": "from __future__ import annotations\n\n\nclass Solution:\n    def find(self, nums: List[int], target: int) -> int:\n        return nums.index(target)\n\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        first = self.find(nums, target - nums[0])\n        return [0, first]\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [
+   {
+    "cls": "Solution",
+    "func": "Solution.twoSum",
+    "line": 8,
+    "params": [
+     {
+      "hint": "List[int]",
+      "name": "nums"
+     },
+     {
+      "hint": "int",
+      "name": "target"
+     }
+    ]
+   }
+  ],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "Solution.twoSum",
+    "ops": [
+     "subscript"
+    ],
+    "var": "nums"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 4,
+     "locals": {
+      "annotations": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "compiler_flag": {
+       "k": "prim",
+       "v": 16777216
+      },
+      "mandatory": {
+       "k": "prim",
+       "v": null
+      },
+      "optional": {
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": 7
+        },
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": "beta"
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ],
+       "k": "tuple"
+      }
+     },
+     "cls": "_Feature",
+     "t": "instance"
+    }
+   },
+   "line": 4,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

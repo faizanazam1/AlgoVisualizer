@@ -1,0 +1,108 @@
+{
+ "code": "def first_word(s: str) -> str:\n    return s.split()[0]\n\n\ndef last_word(s: str) -> str:\n    return s.split()[-1]\n\n\ndef word_count(s: str) -> int:\n    return len(s.split())\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [
+   {
+    "func": "first_word",
+    "line": 1,
+    "params": [
+     {
+      "hint": "str",
+      "name": "s"
+     }
+    ]
+   },
+   {
+    "func": "last_word",
+    "line": 5,
+    "params": [
+     {
+      "hint": "str",
+      "name": "s"
+     }
+    ]
+   },
+   {
+    "func": "word_count",
+    "line": 9,
+    "params": [
+     {
+      "hint": "str",
+      "name": "s"
+     }
+    ]
+   }
+  ],
+  "indexBindings": [],
+  "magic": [],
+  "usage": []
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 5,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 9,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 9,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

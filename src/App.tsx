@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { DEFAULT_CODE } from './app/store'
 import { Editor } from './ui/Editor'
 import { Controls, RunButton } from './ui/Controls'
-import { Banners, CallStack, Output, ValueStrip } from './ui/Panels'
+import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
 import { isTextEntry, keyboardAction } from './ui/keyboard'
 import { useApp } from './ui/useApp'
 import type { PythonRunner } from './runner/controller'
@@ -38,7 +38,13 @@ export default function App({ runner }: { runner: PythonRunner }) {
           <div className="flex items-center gap-3">
             <RunButton run={scene.run} onRun={run} />
           </div>
-          <Editor initialCode={DEFAULT_CODE} marks={scene.editor.marks} onChange={(code) => dispatch({ type: 'codeEdited', code })} />
+          {scene.callStub && <CallStubNotice stub={scene.callStub} dispatch={dispatch} />}
+          <Editor
+            initialCode={DEFAULT_CODE}
+            marks={scene.editor.marks}
+            replacement={scene.editor.replacement}
+            onChange={(code) => dispatch({ type: 'codeEdited', code })}
+          />
           <Output text={scene.stdout} />
         </section>
         <section className="flex min-w-0 flex-col gap-3">

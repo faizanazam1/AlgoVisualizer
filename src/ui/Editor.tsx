@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react'
 import { python } from '@codemirror/lang-python'
 import { StateEffect, StateField, type Text } from '@codemirror/state'
-import { Decoration, type DecorationSet, EditorView } from '@codemirror/view'
+import { Decoration, type DecorationSet, EditorView, MatchDecorator, ViewPlugin, type ViewUpdate } from '@codemirror/view'
 import { basicSetup } from 'codemirror'
 import type { EditorMark, EditorMarkKind } from '../app/scene'
 
@@ -19,6 +19,22 @@ const MARK_CLASS: Record<EditorMarkKind, string> = {
 }
 
 const setMarks = StateEffect.define<readonly EditorMark[]>()
+
+// Unfilled Call stub arguments (ticket 10). The placeholder token is highlighted wherever it appears; Run stays
+// disabled while any remains (DESIGN.md section 8).
+const placeholderMatcher = new MatchDecorator({
+  regexp: /___/g,
+  decoration: Decoration.mark({ class: 'algoviz-placeholder' }),
+})
+const placeholders = ViewPlugin.define(
+  (view) => ({
+    decorations: placeholderMatcher.createDeco(view),
+    update(update: ViewUpdate) {
+      this.decorations = placeholderMatcher.updateDeco(update, this.decorations)
+    },
+  }),
+  { decorations: (plugin) => plugin.decorations },
+)
 
 function buildMarks(doc: Text, marks: readonly EditorMark[]): DecorationSet {
   const ranges = []
@@ -50,10 +66,13 @@ const marksField = StateField.define<DecorationSet>({
 export function Editor({
   initialCode,
   marks,
+  replacement,
   onChange,
 }: {
   initialCode: string
   marks: readonly EditorMark[]
+  // Code the app put into the editor (the Call stub). Applied once per new replacement; typing never uses it.
+  replacement: { code: string; seq: number } | null
   onChange: (code: string) => void
 }) {
   const host = useRef<HTMLDivElement>(null)
@@ -69,6 +88,7 @@ export function Editor({
         basicSetup,
         python(),
         marksField,
+        placeholders,
         EditorView.contentAttributes.of({ 'aria-label': 'Python code', 'data-testid': 'editor' }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current(update.state.doc.toString())
@@ -82,6 +102,20 @@ export function Editor({
     }
     // The document is owned by the editor after mount; later changes come from the user, not from props.
   }, [])
+
+  // Keyed on the replacement's sequence number, so a replacement is applied once and typing is never overwritten.
+  const replacementSeq = replacement?.seq
+  useEffect(() => {
+    const editor = view.current
+    if (!editor || !replacement) return
+    if (editor.state.doc.toString() === replacement.code) return
+    // The Call stub is appended at the end, so bring the end into view.
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: replacement.code },
+      effects: EditorView.scrollIntoView(replacement.code.length, { y: 'end' }),
+    })
+    // Keyed on the sequence number: the same replacement is never applied twice.
+  }, [replacementSeq])
 
   // Keyed on the content of the marks, not their identity: a new Scene after each keystroke must not re-scroll.
   const marksKey = JSON.stringify(marks)

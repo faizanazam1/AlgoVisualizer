@@ -20,7 +20,7 @@ Read `DESIGN.md` before starting work; it is the source of truth for behaviour a
 
 ### Current stage
 
-Stage 1. Done: tickets 01 (scaffold, CI), 02 (tracer recording), 03 (static facts), 29 (Frame deltas, D54), 04 (tracer limits), 05 (golden fixtures and Trace types), 06 (Trace format review, done by Claude on the user's delegation), 07 (worker and watchdog, D55), 08 (first runnable app). Next: 10, then 11 and the rest in order. 09 is for the human (Cloudflare secrets). Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
+Stage 1. Done: tickets 01 (scaffold, CI), 02 (tracer recording), 03 (static facts), 29 (Frame deltas, D54), 04 (tracer limits), 05 (golden fixtures and Trace types), 06 (Trace format review, done by Claude on the user's delegation), 07 (worker and watchdog, D55), 08 (first runnable app). Next: 11 and the rest in order. 09 is for the human (Cloudflare secrets). Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
 
 ### Stack
 

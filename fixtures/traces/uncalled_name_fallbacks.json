@@ -1,0 +1,80 @@
+{
+ "code": "def max_window(nums, k):\n    best = 0\n    for i in range(len(nums) - k + 1):\n        best = max(best, sum(nums[i:i + k]))\n    return best\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [
+   {
+    "func": "max_window",
+    "line": 1,
+    "params": [
+     {
+      "name": "nums"
+     },
+     {
+      "name": "k"
+     }
+    ]
+   }
+  ],
+  "indexBindings": [
+   {
+    "array": "nums",
+    "func": "max_window",
+    "index": "i",
+    "kind": "slice",
+    "line": 4
+   },
+   {
+    "array": "nums",
+    "func": "max_window",
+    "index": "k",
+    "kind": "slice",
+    "line": 4
+   }
+  ],
+  "magic": [],
+  "usage": [
+   {
+    "func": "max_window",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "nums"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 1,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}
