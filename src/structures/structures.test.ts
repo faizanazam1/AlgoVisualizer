@@ -1,0 +1,75 @@
+// Pure rules of ticket 11 read from golden Trace fixtures: grouping over the whole Trace, the Candidate ranking,
+// and the layout numbers (DESIGN.md sections 5, 6 and 10).
+import { describe, expect, it } from 'vitest'
+import { loadFixture } from '../testing/fixtures'
+import { groupHeap } from './grouping'
+import { DETECTORS, rankCandidates, viewNamed } from './detect'
+import { arraySize, clampContent, orderCards, rawLineCount, rawSize, CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from './layout'
+
+function groupOf(name: string, id: number): number[] | undefined {
+  const { structureOf, members } = groupHeap(loadFixture(name).steps)
+  const index = structureOf.get(id)
+  return index === undefined ? undefined : [...members[index]]
+}
+
+describe('grouping over the whole Trace (ADR-0001)', () => {
+  it('an instance and the instances it links to form one group, whatever the Step', () => {
+    expect(groupOf('structures_merge', 1)).toEqual([1, 2, 3, 4])
+    expect(groupOf('structures_merge', 4)).toEqual([1, 2, 3, 4])
+  })
+
+  it('a container of containers is one group, and a free-standing list of nodes is not', () => {
+    expect(groupOf('structures_nested', 1)).toEqual([1, 2, 3])
+    expect(groupOf('structures_nodes_in_list', 3)).toEqual([3])
+    expect(groupOf('structures_nodes_in_list', 1)).toEqual([1, 2])
+  })
+
+  it('a container owned by an instance joins the instance group', () => {
+    expect(groupOf('structures_children', 2)).toEqual([1, 2, 3, 4, 5, 6])
+    expect(groupOf('structures_attr_list', 2)).toEqual([1, 2])
+  })
+})
+
+describe('Candidates (D34)', () => {
+  it('ranks by tier, then by detector order, and drops the ones that failed', () => {
+    expect(DETECTORS.map((d) => d.view)).toEqual(['array', 'raw'])
+    expect(rankCandidates([true, true], new Set())).toEqual([
+      { view: 'array', tier: 'default' },
+      { view: 'raw', tier: 'fallback' },
+    ])
+    expect(rankCandidates([false, true], new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
+    expect(rankCandidates([true, true], new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
+  })
+
+  it('reads the view words of a magic comment and ignores views this app does not have yet', () => {
+    expect(viewNamed('array')).toBe('array')
+    expect(viewNamed('  Raw   Value ')).toBe('raw')
+    expect(viewNamed('hash map')).toBeNull()
+  })
+})
+
+describe('layout (DESIGN.md section 10)', () => {
+  it('an array is 56 px a cell, wrapping after 11 cells, and an empty list is one cell', () => {
+    expect(arraySize([3])).toEqual({ width: 168, height: 48 })
+    expect(arraySize([30])).toEqual({ width: 616, height: 144 })
+    expect(arraySize([0])).toEqual({ width: 56, height: 48 })
+    expect(arraySize([])).toEqual({ width: 0, height: 0 })
+  })
+
+  it('a raw block is its lines, with the attribute lines of an instance counted', () => {
+    expect(rawLineCount({ t: 'list', items: [] })).toBe(1)
+    expect(rawLineCount({ t: 'instance', cls: 'Node', attrs: { val: { k: 'prim', v: 1 }, next: { k: 'prim', v: null } } })).toBe(3)
+    expect(rawSize([3, 1])).toEqual({ width: 360, height: 4 * 20 + 8 })
+  })
+
+  it('a Card content is clamped to the maximum, and Cards flow pinned first, then by first appearance', () => {
+    expect(clampContent({ width: 1000, height: 1000 })).toEqual({ width: CARD_MAX_WIDTH, height: CARD_MAX_HEIGHT })
+    expect(clampContent({ width: 10, height: 20 })).toEqual({ width: 10, height: 20 })
+    const ordered = orderCards([
+      { pinned: false, appearsAt: 1, index: 0, name: 'a' },
+      { pinned: true, appearsAt: 9, index: 2, name: 'b' },
+      { pinned: false, appearsAt: 4, index: 1, name: 'c' },
+    ]).map((c) => c.name)
+    expect(ordered).toEqual(['b', 'a', 'c'])
+  })
+})

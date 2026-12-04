@@ -1,0 +1,160 @@
+{
+ "code": "class Bag:\n    def __init__(self):\n        self.items = []\n\n\nbag = Bag()\nbag.items.append(1)\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "ops": [
+     "append"
+    ],
+    "var": "bag.items"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 6,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "Bag.__init__",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "self": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "self"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "attrs": {},
+     "cls": "Bag",
+     "t": "instance"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "1": {
+     "attrs": {
+      "items": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "cls": "Bag",
+     "t": "instance"
+    },
+    "2": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 7,
+     "locals": {
+      "bag": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 7,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

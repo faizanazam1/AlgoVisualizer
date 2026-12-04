@@ -1,0 +1,109 @@
+{
+ "code": "nums = [3, 1, 2]\nnums[0] = 5\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "ops": [
+     "subscript"
+    ],
+    "var": "nums"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": []
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 2,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
 import type { Frame, Value } from '../trace/types'
+import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
 import { codeLimitMessage } from './codeLimit'
 import { formatValue } from './format'
 import type { AppState } from './store'
@@ -62,6 +63,8 @@ export interface Scene {
   values: { frame: string | null; items: ValueItem[]; hiddenObjects: number }
   callStack: CallRow[]
   stdout: string
+  // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
+  canvas: CanvasScene
 }
 
 // How an argument (or a local) shows in the call stack: inline values as Python-like text, refs as their type.
@@ -163,6 +166,7 @@ export function selectScene(state: AppState): Scene {
   let values: Scene['values'] = { frame: null, items: [], hiddenObjects: 0 }
   let callStack: CallRow[] = []
   let stdout = ''
+  let canvas: CanvasScene = NO_CANVAS
   if (trace && count > 0) {
     const heap = trace.heapAt(index)
     const frames = trace.stackAt(index)
@@ -178,6 +182,7 @@ export function selectScene(state: AppState): Scene {
       .map((frame, i) => frameRow(frame, i === frames.length - 1, heap))
       .reverse()
     stdout = trace.stdoutAt(index)
+    canvas = canvasAt(trace, index, state.cardPrefs)
   }
 
   const busyLabel = state.runner.phase === 'running' ? 'Running…' : 'Waiting for Python…'
@@ -195,5 +200,6 @@ export function selectScene(state: AppState): Scene {
     values,
     callStack,
     stdout,
+    canvas,
   }
 }

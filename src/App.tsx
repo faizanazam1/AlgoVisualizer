@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { DEFAULT_CODE } from './app/store'
 import { Editor } from './ui/Editor'
 import { Controls, RunButton } from './ui/Controls'
+import { Canvas } from './ui/Canvas'
 import { Banners, CallStack, Output, ValueStrip } from './ui/Panels'
 import { isTextEntry, keyboardAction } from './ui/keyboard'
 import { useApp } from './ui/useApp'
@@ -45,7 +46,9 @@ export default function App({ runner }: { runner: PythonRunner }) {
           <Controls scene={scene} dispatch={dispatch} />
           <ValueStrip values={scene.values} />
           <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
-            <div data-testid="canvas" className="min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 dark:border-neutral-700" />
+            <div data-testid="canvas" className="min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 p-3 dark:border-neutral-700">
+              <Canvas canvas={scene.canvas} dispatch={dispatch} />
+            </div>
             <CallStack rows={scene.callStack} />
           </div>
         </section>

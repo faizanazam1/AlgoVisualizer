@@ -1,0 +1,99 @@
+// The canvas: one Card per Structure, flowing vertically (DESIGN.md sections 5 and 10; ticket 11). Each Card has
+// its View ("View as ▾" lists only the valid Candidates), pin and hide. The Cards are drawn from the Scene only.
+import type { Dispatch } from 'react'
+import type { CanvasScene, CardScene } from '../structures/cards'
+import { TRANSITION_MS } from '../structures/layout'
+import type { Action } from '../app/store'
+import { ArrayView } from '../views/ArrayView'
+import { RawView } from '../views/RawView'
+
+function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Action> }) {
+  return (
+    <section
+      data-testid="card"
+      data-key={card.key}
+      data-view={card.view}
+      data-greyed={card.greyed ? 'true' : undefined}
+      aria-label={`${card.title} card`}
+      className="min-w-0 max-w-full rounded border border-neutral-400 bg-neutral-50 dark:border-neutral-600 dark:bg-neutral-950"
+      style={{ opacity: card.greyed ? 0.45 : 1, transition: `opacity ${TRANSITION_MS}ms` }}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700">
+        <h3 data-testid="card-title" className="font-semibold">
+          {card.title}
+        </h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-1 text-neutral-600 dark:text-neutral-400">
+            View as ▾
+            <select
+              data-testid="view-select"
+              value={card.view}
+              disabled={card.views.length < 2}
+              onChange={(event) =>
+                dispatch({ type: 'cardViewChosen', key: card.key, view: event.target.value as CardScene['view'] })
+              }
+              className="rounded border border-neutral-400 bg-white px-1 text-sm dark:bg-neutral-900"
+            >
+              {card.views.map((v) => (
+                <option key={v.view} value={v.view}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {card.pinned && <span className="text-xs text-neutral-500">pinned</span>}
+          <button
+            type="button"
+            aria-pressed={card.pinned}
+            onClick={() => dispatch({ type: 'cardPinToggled', key: card.key })}
+            className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-800"
+          >
+            {card.pinned ? 'Unpin' : 'Pin'}
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: 'cardHiddenToggled', key: card.key })}
+            className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-800"
+          >
+            Hide
+          </button>
+        </div>
+      </header>
+      <div
+        data-testid="card-body"
+        className="overflow-auto p-2"
+        style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
+      >
+        {card.body.kind === 'array' ? <ArrayView body={card.body} /> : <RawView body={card.body} />}
+      </div>
+    </section>
+  )
+}
+
+export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Dispatch<Action> }) {
+  if (canvas.cards.length === 0 && canvas.hidden.length === 0) {
+    return <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      {canvas.cards.map((card) => (
+        <CardView key={card.key} card={card} dispatch={dispatch} />
+      ))}
+      {canvas.hidden.length > 0 && (
+        <div data-testid="hidden-cards" className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+          <span>Hidden:</span>
+          {canvas.hidden.map((card) => (
+            <button
+              key={card.key}
+              type="button"
+              onClick={() => dispatch({ type: 'cardHiddenToggled', key: card.key })}
+              className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-800"
+            >
+              Show {card.title}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

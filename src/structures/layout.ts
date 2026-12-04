@@ -1,0 +1,78 @@
+// Card layout rules (DESIGN.md section 10, D26; ticket 11): sizes, the content maximum, and the order of Cards.
+// Pure numbers in CSS pixels; the views draw with the same constants, so a Card never resizes while scrubbing.
+import type { HeapObj } from '../trace/types'
+
+// Decided in ticket 11 (DESIGN.md section 18): the content of a Card is at most this big, then it scrolls inside.
+export const CARD_MAX_WIDTH = 640
+export const CARD_MAX_HEIGHT = 320
+
+export const CELL_WIDTH = 56 // one array cell with its gap
+export const CELL_HEIGHT = 48
+export const CELLS_PER_ROW = Math.floor(CARD_MAX_WIDTH / CELL_WIDTH)
+export const ROW_GAP = 8
+
+// CSS transitions on elements keyed by Heap object id (DESIGN.md section 10, D44). No animation library.
+export const TRANSITION_MS = 250
+
+export const RAW_WIDTH = 360
+export const RAW_LINE_HEIGHT = 20
+export const RAW_BLOCK_GAP = 8
+
+export interface Size {
+  readonly width: number
+  readonly height: number
+}
+
+export const NO_SIZE: Size = { width: 0, height: 0 }
+
+// The content size of an array View with one row per root list, given each row's cell count.
+// Cells wrap after CELLS_PER_ROW, so a row is at most CELLS_PER_ROW cells wide.
+export function arraySize(rowLengths: readonly number[]): Size {
+  if (rowLengths.length === 0) return NO_SIZE
+  let width = 0
+  let height = 0
+  for (const length of rowLengths) {
+    const cells = Math.max(length, 1) // an empty list shows one placeholder cell
+    width = Math.max(width, Math.min(cells, CELLS_PER_ROW) * CELL_WIDTH)
+    height += Math.ceil(cells / CELLS_PER_ROW) * CELL_HEIGHT
+  }
+  height += (rowLengths.length - 1) * ROW_GAP
+  return { width, height }
+}
+
+// The number of text lines a Heap object takes in the raw View: a container is one line, an instance is a
+// header line plus one line per attribute. Kept in step with the lines the raw View draws (cards.ts).
+export function rawLineCount(obj: HeapObj): number {
+  return obj.t === 'instance' ? 1 + Object.keys(obj.attrs).length : 1
+}
+
+// The content size of a raw View with one block per object, given each block's line count.
+export function rawSize(blockLines: readonly number[]): Size {
+  if (blockLines.length === 0) return NO_SIZE
+  const lines = blockLines.reduce((sum, n) => sum + n, 0)
+  return {
+    width: RAW_WIDTH,
+    height: lines * RAW_LINE_HEIGHT + (blockLines.length - 1) * RAW_BLOCK_GAP,
+  }
+}
+
+// The largest of two sizes in each dimension: a Card's size is the largest state over the Trace.
+export function maxSize(a: Size, b: Size): Size {
+  return { width: Math.max(a.width, b.width), height: Math.max(a.height, b.height) }
+}
+
+// Clamps a content size to the Card maximum; anything bigger scrolls inside the Card.
+export function clampContent(size: Size): Size {
+  return {
+    width: Math.min(size.width, CARD_MAX_WIDTH),
+    height: Math.min(size.height, CARD_MAX_HEIGHT),
+  }
+}
+
+// Cards flow vertically: pinned first, then in order of first appearance, then by Structure index.
+export function orderCards<T extends { pinned: boolean; appearsAt: number; index: number }>(cards: readonly T[]): T[] {
+  return [...cards].sort(
+    (a, b) =>
+      Number(b.pinned) - Number(a.pinned) || a.appearsAt - b.appearsAt || a.index - b.index,
+  )
+}

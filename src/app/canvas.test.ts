@@ -1,0 +1,264 @@
+// The canvas through the app store (DESIGN.md sections 5, 6, 10; ticket 11): grouping and merging, identity and
+// titles, greying and order, sizing, Candidates, View choice, pin and hide. Each test reads a golden Trace fixture.
+import { describe, expect, it } from 'vitest'
+import { loadFixture, openTrace } from '../testing/fixtures'
+import type { CardScene } from '../structures/cards'
+import { CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from '../structures/layout'
+import { selectScene, type Scene } from './scene'
+import { initialState, reducer, type AppState } from './store'
+
+function at(state: AppState, index: number): AppState {
+  return reducer(state, { type: 'jumpToStep', index })
+}
+
+// The Scene at Step `index` of a fixture, after the run has finished.
+function sceneAt(name: string, index: number): Scene {
+  return selectScene(at(openTrace(loadFixture(name)), index))
+}
+
+function lastIndex(name: string): number {
+  return loadFixture(name).steps.length - 1
+}
+
+function sceneAtEnd(name: string): Scene {
+  return sceneAt(name, lastIndex(name))
+}
+
+function cardKeys(scene: Scene): string[] {
+  return scene.canvas.cards.map((card) => card.key)
+}
+
+function cardByKey(scene: Scene, key: string): CardScene {
+  const card = scene.canvas.cards.find((c) => c.key === key)
+  if (!card) throw new Error(`no Card ${key}`)
+  return card
+}
+
+function pick(state: AppState, action: Parameters<typeof reducer>[1]): AppState {
+  return reducer(state, action)
+}
+
+describe('grouping and merging (ADR-0001)', () => {
+  it('Structures that share a node merge: two heads of one tail are one Card with both names', () => {
+    const scene = sceneAtEnd('structures_merge')
+    expect(scene.canvas.cards).toHaveLength(1)
+    const [card] = scene.canvas.cards
+    expect(card.title).toBe('head_a = head_b')
+    // Four nodes: head_a, its second node, the shared tail and head_b.
+    expect(card.body.kind === 'raw' && card.body.blocks.map((b) => b.id)).toEqual([1, 2, 3, 4])
+  })
+
+  it('a free-standing list of nodes is its own Card, apart from the chain it holds (D28)', () => {
+    const scene = sceneAtEnd('structures_nodes_in_list')
+    expect(scene.canvas.cards.map((c) => c.title)).toEqual(['first', 'nodes'])
+    const nodes = cardByKey(scene, '<module>::nodes')
+    expect(nodes.body).toEqual({ kind: 'array', rows: [{ id: 3, cells: ['<Node>', '<Node>'] }] })
+  })
+
+  it('containers of containers are one Card: a grid of lists, and a defaultdict of a list', () => {
+    const scene = sceneAtEnd('structures_nested')
+    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::grid', '<module>::groups'])
+    const grid = cardByKey(scene, '<module>::grid')
+    // One row: the outer list. Its inner lists are drawn inline inside the cells.
+    expect(grid.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['[0, 0]', '[5, 0]'] }] })
+    const groups = cardByKey(scene, '<module>::groups')
+    expect(groups.body.kind === 'raw' && groups.body.blocks.map((b) => b.id)).toEqual([4, 5])
+  })
+
+  it('a container owned by a node is part of the node Card (an n-ary tree is one Card)', () => {
+    const scene = sceneAtEnd('structures_children')
+    expect(scene.canvas.cards).toHaveLength(1)
+    const [card] = scene.canvas.cards
+    expect(card.title).toBe('root')
+    expect(card.body.kind === 'raw' && card.body.blocks).toHaveLength(6)
+    expect(sceneAtEnd('structures_attr_list').canvas.cards.map((c) => c.title)).toEqual(['bag'])
+  })
+
+  it('a Card appears at the first Step its Structure is reachable, and not before', () => {
+    const state = openTrace(loadFixture('structures_merge'))
+    const appears = cardByKey(selectScene(at(state, 2)), 'ListNode.__init__::self').appearsAt
+    expect(appears).toBe(2)
+    expect(cardKeys(selectScene(at(state, 1)))).toEqual([])
+    expect(cardKeys(selectScene(at(state, 2)))).toEqual(['ListNode.__init__::self'])
+  })
+})
+
+describe('identity keys and titles (D38)', () => {
+  it('a temporary passed into a call takes its key from the parameter that received it', () => {
+    const state = openTrace(loadFixture('structures_temp'))
+    let inside: Scene | undefined
+    for (let k = 0; k < state.trace!.length && !inside; k++) {
+      const scene = selectScene(at(state, k))
+      if (scene.values.frame === 'total') inside = scene
+    }
+    const card = cardByKey(inside!, 'total::values')
+    expect(card.title).toBe('values')
+    expect(card.greyed).toBe(false)
+  })
+
+  it('the title lists every variable of the Selected Frame that points at the root, joined with =', () => {
+    expect(sceneAtEnd('aliasing').canvas.cards[0].title).toBe('a = b')
+  })
+
+  it('a variable that no longer points at a Structure still titles it by its key variable', () => {
+    const card = cardByKey(sceneAtEnd('structures_greying'), '<module>::xs')
+    expect(card.greyed).toBe(true)
+    expect(card.title).toBe('xs')
+  })
+
+  it('a rebound variable gets a second Card with a distinct key; the first keeps its key', () => {
+    const scene = sceneAtEnd('structures_greying')
+    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
+  })
+})
+
+describe('greying and order (D26)', () => {
+  it('an unreachable Structure stays in place, greyed out, while the rest flow after it', () => {
+    const scene = sceneAtEnd('structures_greying')
+    expect(scene.canvas.cards.map((c) => c.greyed)).toEqual([true, false, false])
+    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
+  })
+
+  it('a Structure is not greyed while a Frame reaches it', () => {
+    const scene = sceneAt('structures_greying', 2)
+    expect(scene.canvas.cards.every((c) => !c.greyed)).toBe(true)
+  })
+
+  it('new Cards land at the end in order of first appearance', () => {
+    const scene = sceneAtEnd('structures_nodes_in_list')
+    // The chain is first reachable when the first Node is built, before the list exists.
+    expect(scene.canvas.cards.map((c) => c.appearsAt)).toEqual([2, 11])
+  })
+})
+
+describe('sizing (D26)', () => {
+  it('each Card is sized to its largest state over the Trace, so it is the same at every Step', () => {
+    const state = openTrace(loadFixture('structures_greying'))
+    const sizes = new Map<string, Set<string>>()
+    for (let k = 0; k < state.trace!.length; k++) {
+      for (const card of selectScene(at(state, k)).canvas.cards) {
+        const set = sizes.get(card.key) ?? new Set<string>()
+        set.add(`${card.size.width}x${card.size.height}`)
+        sizes.set(card.key, set)
+      }
+    }
+    // xs holds up to three cells (168 px) at one Step; the same Card is 168 px wide at every Step it is drawn.
+    expect([...sizes.get('<module>::xs')!]).toEqual(['168x48'])
+    expect([...sizes.get('<module>::xs#2')!]).toEqual(['112x48'])
+    expect([...sizes.get('<module>::ys')!]).toEqual(['56x48'])
+  })
+
+  it('a Card is at most 640 px wide and 320 px tall of content, then scrolls inside', () => {
+    const card = cardByKey(sceneAtEnd('structures_long'), '<module>::nums')
+    expect(CARD_MAX_WIDTH).toBe(640)
+    expect(CARD_MAX_HEIGHT).toBe(320)
+    // 200 cells wrap at 11 per row: 19 rows of 48 px, far taller than the maximum.
+    expect(card.size).toEqual({ width: 616, height: 320 })
+    expect(card.body.kind === 'array' && card.body.rows[0].cells).toHaveLength(200)
+  })
+})
+
+describe('Candidates (D9, D34)', () => {
+  it('a list offers the Array View first and the raw-value View as the fallback', () => {
+    const card = cardByKey(sceneAtEnd('aliasing'), '<module>::a')
+    expect(card.view).toBe('array')
+    expect(card.views.map((v) => v.view)).toEqual(['array', 'raw'])
+    expect(card.views.map((v) => v.label)).toEqual(['Array', 'Raw value'])
+  })
+
+  it('an instance and a dict offer only the raw-value View', () => {
+    expect(sceneAtEnd('structures_merge').canvas.cards[0].views.map((v) => v.view)).toEqual(['raw'])
+    expect(cardByKey(sceneAtEnd('structures_nested'), '<module>::groups').views.map((v) => v.view)).toEqual(['raw'])
+  })
+
+  it('a Candidate that fails at any Step of the lifetime is not offered, even at Steps where it holds', () => {
+    // arr is a list at first, but later its instance holder links to it, so the Structure holds an instance.
+    // Candidates are judged over the whole lifetime (D25), so the array View is not offered at any Step.
+    const early = cardByKey(sceneAt('structures_lifetime', 2), '<module>::arr')
+    expect(early.views.map((v) => v.view)).toEqual(['raw'])
+    const late = cardByKey(sceneAtEnd('structures_lifetime'), '<module>::arr')
+    expect(late.views.map((v) => v.view)).toEqual(['raw'])
+    expect(late.view).toBe('raw')
+  })
+
+  it('a list that stays a list keeps the Array View at every Step of its lifetime', () => {
+    for (let k = 1; k <= lastIndex('structures_flow'); k++) {
+      expect(cardByKey(sceneAt('structures_flow', k), '<module>::nums').views.map((v) => v.view)).toEqual(['array', 'raw'])
+    }
+  })
+
+  it('a `# viz:` comment that names the variable ranks its View first (D34)', () => {
+    const card = cardByKey(sceneAtEnd('structures_magic'), '<module>::nums')
+    expect(card.views.map((v) => v.view)).toEqual(['raw', 'array'])
+    expect(card.view).toBe('raw')
+    expect(card.body).toEqual({ kind: 'raw', blocks: [{ id: 1, lines: ['[3, 1, 2, 4]'] }] })
+  })
+})
+
+describe('View choice, pin and hide (D38, D42)', () => {
+  it('a View choice is remembered per identity key across Steps', () => {
+    let state = openTrace(loadFixture('aliasing'))
+    state = pick(state, { type: 'cardViewChosen', key: '<module>::a', view: 'raw' })
+    expect(cardByKey(selectScene(at(state, 1)), '<module>::a').view).toBe('raw')
+    expect(cardByKey(selectScene(at(state, 3)), '<module>::a').view).toBe('raw')
+  })
+
+  it('a View choice survives a re-run that still has the key', () => {
+    let state = openTrace(loadFixture('aliasing'))
+    state = pick(state, { type: 'cardViewChosen', key: '<module>::a', view: 'raw' })
+    const rerun = at(openTrace(loadFixture('aliasing'), state), 1)
+    expect(cardByKey(selectScene(rerun), '<module>::a').view).toBe('raw')
+  })
+
+  it('a remembered View that is no longer offered falls back to the best Candidate', () => {
+    let state = openTrace(loadFixture('structures_merge'))
+    state = pick(state, { type: 'cardViewChosen', key: 'ListNode.__init__::self', view: 'array' })
+    const end = at(state, lastIndex('structures_merge'))
+    expect(cardByKey(selectScene(end), 'ListNode.__init__::self').view).toBe('raw')
+  })
+
+  it('pinning a Card moves it to the top; unpinning returns it to its place', () => {
+    let state = openTrace(loadFixture('structures_nodes_in_list'))
+    expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
+      'Node.__init__::self',
+      '<module>::nodes',
+    ])
+    state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
+    const pinned = selectScene(at(state, lastIndex('structures_nodes_in_list')))
+    expect(cardKeys(pinned)).toEqual(['<module>::nodes', 'Node.__init__::self'])
+    expect(cardByKey(pinned, '<module>::nodes').pinned).toBe(true)
+    state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
+    expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
+      'Node.__init__::self',
+      '<module>::nodes',
+    ])
+  })
+
+  it('hiding a Card removes it from the canvas and lists it; showing it again restores it', () => {
+    let state = openTrace(loadFixture('structures_nodes_in_list'))
+    const end = lastIndex('structures_nodes_in_list')
+    state = pick(state, { type: 'cardHiddenToggled', key: '<module>::nodes' })
+    const hidden = selectScene(at(state, end))
+    expect(cardKeys(hidden)).toEqual(['Node.__init__::self'])
+    expect(hidden.canvas.hidden).toEqual([{ key: '<module>::nodes', title: 'nodes' }])
+    state = pick(state, { type: 'cardHiddenToggled', key: '<module>::nodes' })
+    const shown = selectScene(at(state, end))
+    expect(cardKeys(shown)).toEqual(['Node.__init__::self', '<module>::nodes'])
+    expect(shown.canvas.hidden).toEqual([])
+  })
+
+  it('the initial state has no card choices', () => {
+    expect(initialState().cardPrefs).toEqual({})
+  })
+})
+
+describe('the flow of one list', () => {
+  it('an array Card shows the list cells at the Step they change', () => {
+    const state = openTrace(loadFixture('structures_flow'))
+    const first = cardByKey(selectScene(at(state, 1)), '<module>::nums')
+    expect(first.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['3', '1', '2'] }] })
+    const last = cardByKey(selectScene(at(state, 2)), '<module>::nums')
+    expect(last.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['5', '1', '2'] }] })
+    expect(last.title).toBe('nums')
+  })
+})

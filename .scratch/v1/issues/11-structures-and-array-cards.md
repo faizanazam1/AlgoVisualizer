@@ -1,6 +1,6 @@
 # 11: Structures drawn as Cards (array View first)
 
-Status: ready-for-agent
+Status: done
 Blocked by: 08
 Stage: 2
 
@@ -10,17 +10,17 @@ The Card system every later View plugs into: grouping Heap objects into Structur
 
 ## Acceptance criteria
 
-- [ ] Structure grouping over the union of all links in the whole Trace (ADR-0001); Structures that share any object merge; containers of containers are one Structure.
-- [ ] Identity key = (function, variable) of the first Label that ever pointed at the root; a temporary passed straight into a call takes its key from the receiving parameter.
-- [ ] Card title lists every variable in the Selected Frame that points at the Structure's root(s); `a = b = []` shows both names.
-- [ ] Cards flow vertically in order of first appearance; unreachable Structures stay in place, greyed out; each Card is sized to its largest state over the Trace, up to a maximum, then scrolls inside. Decide the maximum and record it in DESIGN.md §18.
-- [ ] Plain values stay in the Value strip; Structures get Cards.
-- [ ] Array View for lists (default), raw-value fallback View for anything without a better View.
-- [ ] Detection framework: ranked Candidates per Structure, each valid at every Step of its lifetime; the priority order from D34 is in place even though only array/raw exist yet.
-- [ ] "View as ▾" lists only valid Candidates; choice remembered per identity key across Steps.
-- [ ] Pin and hide Cards.
-- [ ] Elements keyed by Heap object ID animate with 250 ms CSS transitions.
-- [ ] Vitest through the app store: grouping, merging, aliasing titles, greying, ordering, sizing, Candidate validity, View choice persistence.
+- [x] Structure grouping over the union of all links in the whole Trace (ADR-0001); Structures that share any object merge; containers of containers are one Structure.
+- [x] Identity key = (function, variable) of the first Label that ever pointed at the root; a temporary passed straight into a call takes its key from the receiving parameter.
+- [x] Card title lists every variable in the Selected Frame that points at the Structure's root(s); `a = b = []` shows both names.
+- [x] Cards flow vertically in order of first appearance; unreachable Structures stay in place, greyed out; each Card is sized to its largest state over the Trace, up to a maximum, then scrolls inside. Decide the maximum and record it in DESIGN.md §18.
+- [x] Plain values stay in the Value strip; Structures get Cards.
+- [x] Array View for lists (default), raw-value fallback View for anything without a better View.
+- [x] Detection framework: ranked Candidates per Structure, each valid at every Step of its lifetime; the priority order from D34 is in place even though only array/raw exist yet.
+- [x] "View as ▾" lists only valid Candidates; choice remembered per identity key across Steps.
+- [x] Pin and hide Cards.
+- [x] Elements keyed by Heap object ID animate with 250 ms CSS transitions.
+- [x] Vitest through the app store: grouping, merging, aliasing titles, greying, ordering, sizing, Candidate validity, View choice persistence.
 
 ## References
 

@@ -45,7 +45,7 @@ export function ValueStrip({ values }: { values: Scene['values'] }) {
       )}
       {values.hiddenObjects > 0 && (
         <p className="mt-1 text-xs text-neutral-500" data-testid="hidden-objects">
-          {values.hiddenObjects} {values.hiddenObjects === 1 ? 'object is' : 'objects are'} not drawn yet.
+          {values.hiddenObjects} {values.hiddenObjects === 1 ? 'object is' : 'objects are'} drawn on the canvas.
         </p>
       )}
     </section>

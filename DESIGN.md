@@ -376,8 +376,24 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
 - **Trace size with deep recursion: resolved in ticket 29 (D54).** Frames are delta-encoded like the heap, so `f(900)` is about 4 MB of JSON (it was 64 MB with full stacks), under the 20 MB cap. The recursion limit and Trace size still need checking against real Pyodide in the browser (the first item above).
 - The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
-- Maximum Card size before inner scrolling, and the mobile breakpoint.
+- Mobile breakpoint for the Card layout (the Card maximum is decided, see ticket 11 below).
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).
 - Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID.
 - Graph Views, "+ Add view" and the LLM feature: after v1.
 - **Ticket 08 open items.** (a) Not built yet: run-to-line from the gutter, Frame selection in the call stack and hover preview of a Frame (the Value strip shows the innermost Frame), play/pause (Space is a no-op), the canvas (ticket 11), and object references in the Value strip, which it counts instead of drawing. (b) The production build warns that a chunk is over 500 kB (CodeMirror and the app); there is no code splitting yet.
+
+- **Ticket 11 (Structures as Cards, array View, raw-value fallback): decided.**
+  - **Card maximum: 640 px wide by 320 px tall of content, then the Card scrolls inside** (`src/structures/layout.ts`). An array cell is 56 px, 11 to a row; raw blocks are 360 px wide.
+  - **Identity key (D38).** `function::variable` of the first local that points at a root of the Structure. A temporary passed to a call takes its key from the parameter, because that is the first local to reach it. Keys that collide get `#2`, `#3` in order of first appearance (`<module>::xs`, `<module>::xs#2`).
+  - **Containers and nodes (D28, D36).** A free-standing container that holds nodes is its own Structure. A container owned by a node (an attribute, such as an n-ary tree's `children`) belongs to the node's Structure. This refines the spec's wording "containers of nodes are separate Structures" for owned containers.
+  - **Candidates.** Array holds when every present Heap object is a list; raw always holds. A Candidate is judged over the whole lifetime, so a Structure that later gains an instance drops the array View from its first Step. The `# viz:` comment ranks its View first if it names a variable of the Structure; only the words `array`, `raw` and `raw value` are recognised for now.
+  - **Pin and hide.** A pinned Card moves to the top (pinned first, then first appearance). Hide removes it from the canvas and lists it under "Hidden" so it can be shown again.
+  - **Greying.** An unreachable Card stays in place at 45 % opacity. Its title falls back to the key's variable when no Frame variable points at it.
+  - **Selected Frame** is the innermost Frame until Frame selection is built (ticket 08 item (a)).
+  - **Animation.** Array rows and raw blocks are keyed by Heap object id, with 250 ms transform and opacity transitions. Array cells are matched by index, so a changed value updates in place (no sliding; D44 is later).
+  - **Cost.** The whole-Trace analysis is one sweep, redone only for Structures whose objects changed in a Step. On an 11,000-Step trace with about 1,000 Structures it takes 0.4 s; a Step's Cards take about 1.5 ms.
+- **Ticket 11 open items.**
+  - **Keys for constructed objects.** The first local of an object built by a constructor is `self` in `__init__`, so its key is `Node.__init__::self`. It is unique and stable, but it does not name the user's variable. Skipping `self` and `cls` when another Label exists would fix it; the key is the only thing that changes.
+  - Chips (D28) for containers of nodes: nodes are drawn as text (`<Node>`) for now.
+  - Labels and Index bindings (D37), pointer Labels, indexed strings (D46) and the grid View are not built.
+  - Value-matched cell sliding and the sorted region (D44), and shorter transitions while playing or skipped while scrubbing (both wait for play and scrubbing).

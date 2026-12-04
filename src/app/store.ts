@@ -4,7 +4,10 @@
 import type { RunOutcome, RunnerStatus } from '../runner/controller'
 import type { Step } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
+import type { CardPrefs } from '../structures/cards'
+import type { ViewId } from '../structures/detect'
 import { codeLimitMessage } from './codeLimit'
+import { withHiddenToggled, withPinToggled, withView } from './cardPrefs'
 import { type Direction, stepBy, stepOut, stepOver } from './navigation'
 
 export const DEFAULT_CODE = `def add(a, b):
@@ -29,6 +32,8 @@ export interface AppState {
   // Index of the current Step in the Trace; 0 when there are no Steps.
   step: number
   failure: Failure
+  // Per identity key (D38): the View, pin and hide choices of each Card. Kept across runs (D42).
+  cardPrefs: CardPrefs
 }
 
 export type Action =
@@ -40,6 +45,9 @@ export type Action =
   | { type: 'stepOver'; direction: Direction }
   | { type: 'stepOut'; direction: Direction }
   | { type: 'jumpToStep'; index: number }
+  | { type: 'cardViewChosen'; key: string; view: ViewId }
+  | { type: 'cardPinToggled'; key: string }
+  | { type: 'cardHiddenToggled'; key: string }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -49,6 +57,7 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     trace: null,
     step: 0,
     failure: { kind: 'none' },
+    cardPrefs: {},
   }
 }
 
@@ -97,5 +106,14 @@ export function reducer(state: AppState, action: Action): AppState {
       const index = Math.min(state.trace.length - 1, Math.max(0, Math.trunc(action.index)))
       return index === state.step ? state : { ...state, step: index }
     }
+
+    case 'cardViewChosen':
+      return { ...state, cardPrefs: withView(state.cardPrefs, action.key, action.view) }
+
+    case 'cardPinToggled':
+      return { ...state, cardPrefs: withPinToggled(state.cardPrefs, action.key) }
+
+    case 'cardHiddenToggled':
+      return { ...state, cardPrefs: withHiddenToggled(state.cardPrefs, action.key) }
   }
 }
