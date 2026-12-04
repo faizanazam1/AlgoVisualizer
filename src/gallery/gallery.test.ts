@@ -479,3 +479,77 @@ describe('gallery 15: Number of islands (visited overlay)', () => {
     expect(body.overlays.filter((o) => o.kind === 'visited').map((o) => [o.row, o.col])).toContainEqual([0, 0])
   })
 })
+
+// The vertices of the one graph Card titled `title` at Step k, as vertex text to the Labels on the vertex (ticket 63).
+function verticesOf(name: string, k: number, title: string): Map<string, readonly string[]> {
+  const card = canvasAt(new TraceStore(loadFixture(name)), k, {}).cards.find((c) => c.title === title)
+  if (card?.body.kind !== 'graph') throw new Error(`${name} at ${k}: no graph Card ${title}`)
+  return new Map(card.body.vertices.map((vertex) => [vertex.text, vertex.labels]))
+}
+
+describe('gallery 17: Shortest path in an unweighted graph (BFS on an adjacency dict)', () => {
+  // Line 15 (for nxt in graph[node]) with node = 1: the second vertex BFS expands.
+  const expanding = () => firstStepWhere('gallery_shortest_path_bfs', (frame) => frame.func === 'shortest_path' && frame.line === 15 && frame.locals.node?.k === 'prim' && frame.locals.node.v === 1)
+  it('graph is drawn as a graph, the top View, over dist as a hash map and queue as a queue', () => {
+    expect(cardsAt('gallery_shortest_path_bfs', expanding())).toEqual([
+      { title: 'edges', view: 'array', greyed: false },
+      { title: 'graph', view: 'graph', greyed: false },
+      { title: 'dist', view: 'hashMap', greyed: false },
+      { title: 'queue', view: 'queue', greyed: false },
+    ])
+  })
+  it('node labels the vertex being expanded, and the vertices it reads are the ones graph[node] lists (D57)', () => {
+    const vertices = verticesOf('gallery_shortest_path_bfs', expanding(), 'graph')
+    expect(vertices.get('1')).toContain('node')
+  })
+  it('the program prints 3, the fewest edges from vertex 0 to vertex 5, by the last Step', () => {
+    const last = loadFixture('gallery_shortest_path_bfs').steps.length - 1
+    expect(sceneOf('gallery_shortest_path_bfs', last).stdout).toBe('3\n')
+  })
+})
+
+describe('gallery 18: Course schedule (Kahn topological sort on an adjacency dict)', () => {
+  // Line 18 (indegree[nxt] -= 1) first runs for course 0, the first course with no prerequisites.
+  const decrementing = () => firstStepWhere('gallery_course_schedule', (frame) => frame.func === 'find_order' && frame.line === 18)
+  it('graph is drawn as a graph, the top View, over indegree, queue and order', () => {
+    expect(cardsAt('gallery_course_schedule', decrementing())).toEqual([
+      { title: 'prerequisites', view: 'array', greyed: false },
+      { title: 'graph', view: 'graph', greyed: false },
+      { title: 'indegree', view: 'array', greyed: false },
+      { title: 'queue', view: 'queue', greyed: false },
+      { title: 'order', view: 'array', greyed: false },
+    ])
+  })
+  it('course labels the vertex whose dependents are being updated, graph[course] (D57)', () => {
+    const vertices = verticesOf('gallery_course_schedule', decrementing(), 'graph')
+    expect(vertices.get('0')).toContain('course')
+  })
+  it('the program prints the order the courses can be taken in, by the last Step', () => {
+    const last = loadFixture('gallery_course_schedule').steps.length - 1
+    expect(sceneOf('gallery_course_schedule', last).stdout).toBe('[0, 1, 3, 2, 5, 4]\n')
+  })
+})
+
+describe('gallery 19: Clone graph (a node graph copied with BFS)', () => {
+  // Line 18 (for nb in cur.neighbors) runs while the original graph and its clone both exist.
+  const cloning = () => firstStepWhere('gallery_clone_graph', (frame) => frame.func === 'clone_graph' && frame.line === 18)
+  it('the original and the clone are two graph Cards, and clones and queue are a hash map and a queue', () => {
+    expect(cardsAt('gallery_clone_graph', cloning())).toEqual([
+      { title: 'a', view: 'graph', greyed: false },
+      { title: 'clone', view: 'graph', greyed: false },
+      { title: 'clones', view: 'hashMap', greyed: false },
+      { title: 'queue', view: 'queue', greyed: false },
+    ])
+    const last = loadFixture('gallery_clone_graph').steps.length - 1
+    expect(cardsAt('gallery_clone_graph', last).filter((c) => c.view === 'graph').map((c) => c.title)).toEqual(['a', 'clone'])
+  })
+  it('node and cur label the original vertex being cloned, and nb its neighbour (D27)', () => {
+    const vertices = verticesOf('gallery_clone_graph', cloning(), 'a')
+    expect(vertices.get('1')).toEqual(expect.arrayContaining(['node', 'cur']))
+    expect(vertices.get('2')).toContain('nb')
+  })
+  it('the program prints the clone value 1 and its two neighbours 2 and 4, by the last Step', () => {
+    const last = loadFixture('gallery_clone_graph').steps.length - 1
+    expect(sceneOf('gallery_clone_graph', last).stdout).toBe('1 2 4\n')
+  })
+})
