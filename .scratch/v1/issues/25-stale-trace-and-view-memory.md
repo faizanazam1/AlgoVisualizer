@@ -1,6 +1,6 @@
 # 25: Editing after a run, and View choices across re-runs
 
-Status: ready-for-agent
+Status: done
 Blocked by: 11
 Stage: 2
 
@@ -10,10 +10,10 @@ Editing the code after a run keeps the Trace usable but marks it stale; re-runni
 
 ## Acceptance criteria
 
-- [ ] Any edit after a run shows a "Code changed. Run again" banner and turns off the current-line highlight; the canvas stays scrubbable.
-- [ ] Re-running clears the stale state.
-- [ ] View choices and pin/hide state are stored by identity key and reapplied after a re-run wherever the key still exists (and the View is still a valid Candidate).
-- [ ] Vitest through the app store covers stale state and persistence across two fixtures of slightly different code.
+- [x] Any edit after a run shows a "Code changed. Run again" banner and turns off the current-line highlight; the canvas stays scrubbable.
+- [x] Re-running clears the stale state.
+- [x] View choices and pin/hide state are stored by identity key and reapplied after a re-run wherever the key still exists (and the View is still a valid Candidate).
+- [x] Vitest through the app store covers stale state and persistence across two fixtures of slightly different code.
 
 ## References
 

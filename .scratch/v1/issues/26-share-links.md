@@ -1,6 +1,6 @@
 # 26: Share links
 
-Status: ready-for-agent
+Status: done
 Blocked by: 25
 Stage: 4
 
@@ -10,12 +10,12 @@ A share button that puts the code, View choices, pin/hide state and current Step
 
 ## Acceptance criteria
 
-- [ ] Encode code, View choices and pin/hide state (by identity key) and the current Step with `lz-string` into the URL hash; no server involved.
-- [ ] Opening a link loads the code, runs it automatically, applies the saved choices and lands on the saved Step.
-- [ ] A warning appears when a link is over about 8,000 characters.
-- [ ] A malformed or truncated link shows a clear message and loads nothing.
-- [ ] Vitest: encode/decode round-trip through the app store's import action, malformed input.
-- [ ] Playwright: open a share link and see the saved Step.
+- [x] Encode code, View choices and pin/hide state (by identity key) and the current Step with `lz-string` into the URL hash; no server involved.
+- [x] Opening a link loads the code, runs it automatically, applies the saved choices and lands on the saved Step.
+- [x] A warning appears when a link is over about 8,000 characters.
+- [x] A malformed or truncated link shows a clear message and loads nothing.
+- [x] Vitest: encode/decode round-trip through the app store's import action, malformed input.
+- [x] Playwright: open a share link and see the saved Step.
 
 ## References
 
