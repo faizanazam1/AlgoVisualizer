@@ -5,11 +5,13 @@
 // View never changes while the user scrubs. Candidates are ranked by tier, then by the order below.
 //
 // The D34 priority order is `# viz:` comment > static usage > runtime shape > name hints > default > fallback.
-// Only the `magic` tier (a `# viz:` comment naming a variable the Structure is bound to) and the `default`
-// (array) and `fallback` (raw value) tiers are implemented; the others are added with their Views.
+// Only the `magic` tier (a `# viz:` comment naming a variable the Structure is bound to), the `runtime` tier (the
+// linked list, ticket 15, a shape rule), the `default` (array) and `fallback` (raw value) tiers are implemented; the
+// others are added with their Views.
 import type { HeapObj } from '../trace/types'
+import { holdsAsLinkedList, type LinkedContext } from './linkedList'
 
-export type ViewId = 'array' | 'raw'
+export type ViewId = 'array' | 'raw' | 'linked'
 
 export type Tier = 'magic' | 'static' | 'runtime' | 'name' | 'default' | 'fallback'
 
@@ -18,6 +20,7 @@ const TIER_ORDER: readonly Tier[] = ['magic', 'static', 'runtime', 'name', 'defa
 export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   array: 'Array',
   raw: 'Raw value',
+  linked: 'Linked list',
 }
 
 export interface Candidate {
@@ -25,17 +28,21 @@ export interface Candidate {
   readonly tier: Tier
 }
 
+// What a detector may look at besides the members: the Heap at the Step, and the linked-list node classes (ticket 15).
+export type DetectContext = LinkedContext
+
 export interface Detector {
   readonly view: ViewId
   readonly tier: Tier
   // Whether this View fits the members present at one Step (the Structure's Heap objects, ascending by id).
-  holds(members: readonly HeapObj[]): boolean
+  holds(members: readonly HeapObj[], ctx: DetectContext): boolean
 }
 
 // Order matters: it is the tie-break after the tier.
 export const DETECTORS: readonly Detector[] = [
   // A list of lists is an array of lists here; the grid View takes over those once it exists.
   { view: 'array', tier: 'default', holds: (members) => members.length > 0 && members.every((m) => m.t === 'list') },
+  { view: 'linked', tier: 'runtime', holds: (members, ctx) => holdsAsLinkedList(members, ctx) },
   { view: 'raw', tier: 'fallback', holds: () => true },
 ]
 
@@ -44,6 +51,7 @@ export function viewNamed(text: string): ViewId | null {
   const words = text.trim().toLowerCase().replace(/\s+/g, ' ')
   if (words === 'array') return 'array'
   if (words === 'raw' || words === 'raw value') return 'raw'
+  if (words === 'linked list') return 'linked'
   return null
 }
 

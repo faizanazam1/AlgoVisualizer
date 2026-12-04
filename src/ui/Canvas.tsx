@@ -5,6 +5,7 @@ import type { CanvasScene, CardScene } from '../structures/cards'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
 import { ArrayView } from '../views/ArrayView'
+import { LinkedListView } from '../views/LinkedListView'
 import { RawView } from '../views/RawView'
 
 function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Action> }) {
@@ -64,7 +65,9 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
         className="overflow-auto p-2"
         style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
       >
-        {card.body.kind === 'array' ? <ArrayView body={card.body} /> : <RawView body={card.body} />}
+        {card.body.kind === 'array' && <ArrayView body={card.body} />}
+        {card.body.kind === 'linked' && <LinkedListView body={card.body} />}
+        {card.body.kind === 'raw' && <RawView body={card.body} />}
       </div>
     </section>
   )

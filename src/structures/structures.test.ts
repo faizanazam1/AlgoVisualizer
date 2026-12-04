@@ -32,13 +32,18 @@ describe('grouping over the whole Trace (ADR-0001)', () => {
 
 describe('Candidates (D34)', () => {
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['array', 'raw'])
-    expect(rankCandidates([true, true], new Set())).toEqual([
+    expect(DETECTORS.map((d) => d.view)).toEqual(['array', 'linked', 'raw'])
+    expect(rankCandidates([true, true, true], new Set())).toEqual([
+      { view: 'linked', tier: 'runtime' },
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
     ])
-    expect(rankCandidates([false, true], new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
-    expect(rankCandidates([true, true], new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
+    expect(rankCandidates([true, false, true], new Set())).toEqual([
+      { view: 'array', tier: 'default' },
+      { view: 'raw', tier: 'fallback' },
+    ])
+    expect(rankCandidates([false, false, true], new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
+    expect(rankCandidates([true, true, true], new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
   })
 
   it('reads the view words of a magic comment and ignores views this app does not have yet', () => {

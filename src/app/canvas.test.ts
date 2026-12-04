@@ -49,8 +49,9 @@ describe('grouping and merging (ADR-0001)', () => {
     expect(scene.canvas.cards).toHaveLength(1)
     const [card] = scene.canvas.cards
     expect(card.title).toBe('head_a = head_b')
-    // Four nodes: head_a, its second node, the shared tail and head_b.
-    expect(card.body.kind === 'raw' && card.body.blocks.map((b) => b.id)).toEqual([1, 2, 3, 4])
+    // Four nodes: head_a, its second node, the shared tail and head_b (drawn as a linked list, ticket 15).
+    expect(card.view).toBe('linked')
+    expect(card.body.kind === 'linked' && card.body.nodes.map((n) => n.id).sort()).toEqual([1, 2, 3, 4])
   })
 
   it('a free-standing list of nodes is its own Card, apart from the chain it holds (D28)', () => {
@@ -171,9 +172,10 @@ describe('Candidates (D9, D34)', () => {
     expect(card.views.map((v) => v.label)).toEqual(['Array', 'Raw value'])
   })
 
-  it('an instance and a dict offer only the raw-value View', () => {
-    expect(sceneAtEnd('structures_merge').canvas.cards[0].views.map((v) => v.view)).toEqual(['raw'])
+  it('an instance that is not a list node, and a dict, offer only the raw-value View', () => {
+    expect(sceneAtEnd('structures_attr_list').canvas.cards.map((c) => c.views.map((v) => v.view))).toEqual([['raw']])
     expect(cardByKey(sceneAtEnd('structures_nested'), '<module>::groups').views.map((v) => v.view)).toEqual(['raw'])
+    expect(cardByKey(sceneAtEnd('structures_merge'), '<module>::tail').views.map((v) => v.view)).toEqual(['linked', 'raw'])
   })
 
   it('a Candidate that fails at any Step of the lifetime is not offered, even at Steps where it holds', () => {
@@ -219,7 +221,8 @@ describe('View choice, pin and hide (D38, D42)', () => {
     let state = openTrace(loadFixture('structures_merge'))
     state = pick(state, { type: 'cardViewChosen', key: '<module>::tail', view: 'array' })
     const end = at(state, lastIndex('structures_merge'))
-    expect(cardByKey(selectScene(end), '<module>::tail').view).toBe('raw')
+    // The linked list is the best Candidate for these nodes (ticket 15), so the remembered Array falls back to it.
+    expect(cardByKey(selectScene(end), '<module>::tail').view).toBe('linked')
   })
 
   it('pinning a Card moves it to the top; unpinning returns it to its place', () => {

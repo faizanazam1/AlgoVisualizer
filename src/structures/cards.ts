@@ -1,12 +1,13 @@
 // The Cards drawn at one Step (DESIGN.md sections 5 and 10; tickets 11 and 12). Pure: it reads the whole-Trace
 // analysis (analysis.ts) and the Step's heap and Frames, and returns a plain, serialisable description for the views.
 import { formatValue } from '../app/format'
-import type { HeapObj, Value } from '../trace/types'
+import type { Frame, HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { VIEW_LABEL, type ViewId } from './detect'
 import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowMarks } from './labels'
+import { chainNamesOf, layoutLinked, nodeValueAttrs, type LinkedEdge, type LinkedNode } from './linkedList'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
 export interface CardPref {
@@ -46,6 +47,23 @@ export interface RawBody {
   readonly blocks: readonly RawBlock[]
 }
 
+export interface LinkedNodeScene extends LinkedNode {
+  // The node's values that are not links, as text.
+  readonly text: string
+  // The Selected Frame's variables that point at this node (D27), in local order.
+  readonly labels: readonly string[]
+}
+
+export interface LinkedBody {
+  readonly kind: 'linked'
+  // The content size of the drawing (not clamped: the Card scrolls inside it).
+  readonly width: number
+  readonly height: number
+  readonly doubly: boolean
+  readonly nodes: readonly LinkedNodeScene[]
+  readonly edges: readonly LinkedEdge[]
+}
+
 export interface CardScene {
   readonly key: string
   readonly index: number
@@ -58,7 +76,7 @@ export interface CardScene {
   readonly pinned: boolean
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | RawBody
+  readonly body: ArrayBody | RawBody | LinkedBody
 }
 
 export interface CanvasScene {
@@ -101,13 +119,50 @@ export function inlineText(value: Value, heap: ReadonlyMap<number, HeapObj>, dep
   return obj ? objectText(obj, heap, depth) : '<not recorded>'
 }
 
+// A linked list node as text: its values that are not links (ticket 15). Several values show as name=value.
+export function nodeText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>, chain: string | undefined): string {
+  if (obj.t !== 'instance') return objectText(obj, heap, 0)
+  const values = nodeValueAttrs(obj, heap, chain)
+  if (values.length === 0) return obj.cls
+  if (values.length === 1) return inlineText(values[0][1], heap, 1)
+  return values.map(([name, value]) => `${name}=${inlineText(value, heap, 1)}`).join(' ')
+}
+
+function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined): LinkedBody {
+  const layout = layoutLinked(members, heap)
+  const chains = chainNamesOf(members, heap)
+  // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15).
+  const labels = new Map<number, string[]>()
+  for (const [name, value] of Object.entries(selected?.locals ?? {})) {
+    if (value.k !== 'ref' || !layout.nodes.some((node) => node.id === value.id)) continue
+    labels.set(value.id, [...(labels.get(value.id) ?? []), name])
+  }
+  return {
+    kind: 'linked',
+    width: layout.size.width,
+    height: layout.size.height,
+    doubly: layout.doubly,
+    nodes: layout.nodes.map((node) => {
+      const obj = heap.get(node.id)!
+      return {
+        ...node,
+        text: nodeText(obj, heap, obj.t === 'instance' ? chains.get(obj.cls) : undefined),
+        labels: labels.get(node.id) ?? [],
+      }
+    }),
+    edges: layout.edges,
+  }
+}
+
 function bodyAt(
   view: ViewId,
   members: readonly number[],
   roots: readonly number[],
   heap: ReadonlyMap<number, HeapObj>,
   marks: ReadonlyMap<number, RowMarks>,
-): ArrayBody | RawBody {
+  selected: Frame | undefined,
+): ArrayBody | RawBody | LinkedBody {
+  if (view === 'linked') return linkedBody(members, heap, selected)
   if (view === 'array') {
     const rows: ArrayRow[] = []
     for (const id of roots) {
@@ -190,7 +245,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
 
   const cards: CardScene[] = pending.map((card) => ({
     ...card,
-    body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows),
+    body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected),
   }))
   return { cards: orderCards(cards), hidden, labelled: [...marks.labelled] }
 }

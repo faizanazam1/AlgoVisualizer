@@ -6,8 +6,9 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { loadFixture } from '../testing/fixtures'
+import type { Frame } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
-import { canvasAt, type CardScene } from '../structures/cards'
+import { canvasAt, type CardScene, type LinkedBody } from '../structures/cards'
 import { EXAMPLES, parseExample } from './gallery'
 
 const PROGRAMS = fileURLToPath(new URL('../../fixtures/programs/', import.meta.url))
@@ -98,28 +99,80 @@ describe('gallery 5: Daily temperatures (monotonic stack)', () => {
   it.todo('stack is drawn as a stack View (ticket 14)')
 })
 
+// The body of the one linked-list Card drawn at Step k of a gallery fixture (ticket 15).
+function linkedBodyAt(name: string, k: number): LinkedBody {
+  const card = canvasAt(new TraceStore(loadFixture(name)), k, {}).cards[0]
+  if (card?.body.kind !== 'linked') throw new Error(`${name} at ${k}: no linked list Card`)
+  return card.body
+}
+
+// The text of the node holding `text` (the values of these programs are distinct), and its Labels.
+function labelsOn(body: LinkedBody, text: string): string[] {
+  const node = body.nodes.find((n) => n.text === text)
+  if (!node) throw new Error(`no node ${text}`)
+  return [...node.labels]
+}
+
+// The first Step of a fixture where the innermost Frame satisfies `test`.
+function firstStepWhere(name: string, test: (frame: Frame) => boolean): number {
+  const store = new TraceStore(loadFixture(name))
+  for (let k = 0; k < store.length; k++) if (test(store.stackAt(k).at(-1)!)) return k
+  throw new Error(`no Step of ${name} matches`)
+}
+
 describe('gallery 6: Reverse linked list', () => {
-  it('head is a Card of the node chain (its linked list View is ticket 15)', () => {
-    expect(cardsAt('gallery_reverse_linked_list', 12).map((c) => c.title)).toEqual(['head'])
+  it('head is a Card of the node chain, drawn as a linked list', () => {
+    expect(cardsAt('gallery_reverse_linked_list', 12)).toEqual([{ title: 'head', view: 'linked', greyed: false }])
+    expect(linkedBodyAt('gallery_reverse_linked_list', 12).nodes.map((n) => n.text)).toEqual(['3', '2', '1'])
   })
-  it.todo('the node chain is drawn as a linked list (ticket 15)')
-  it.todo('prev and following are Labels on the nodes (ticket 15)')
+  it('prev and following are Labels on the nodes they point at', () => {
+    // Line 14 of reverse_list (prev = head) runs at Step 18: head and prev on node 1, following on node 2.
+    const body = linkedBodyAt('gallery_reverse_linked_list', 18)
+    expect(labelsOn(body, '1')).toEqual(['head', 'prev'])
+    expect(labelsOn(body, '2')).toEqual(['following'])
+  })
 })
 
 describe('gallery 7: Merge two sorted lists (linked list)', () => {
-  it('first is a Card of the first list before the merge', () => {
-    expect(cardsAt('gallery_merge_sorted_lists', 12).map((c) => c.title)).toEqual(['first'])
+  it('first is a Card of the first list before the merge, drawn as a linked list', () => {
+    expect(cardsAt('gallery_merge_sorted_lists', 12)).toEqual([{ title: 'first', view: 'linked', greyed: false }])
   })
-  it.todo('the lists are drawn as linked lists (ticket 15)')
-  it.todo('a and b are Labels on the nodes being merged (ticket 15)')
+  it('the merged result is one linked-list Card: a dummy head, then 1 to 5 in one row', () => {
+    const end = cardsAt('gallery_merge_sorted_lists', 50)
+    expect(end.map((c) => c.view)).toEqual(['linked'])
+    const body = linkedBodyAt('gallery_merge_sorted_lists', 50)
+    expect(body.nodes.map((n) => n.text).sort()).toEqual(['0', '1', '2', '3', '4', '5'])
+    expect(new Set(body.nodes.map((n) => n.row))).toEqual(new Set([0]))
+  })
+  it('the two chains are separate rows while they are merged, one row per list', () => {
+    const k = firstStepWhere('gallery_merge_sorted_lists', (frame) => frame.func === 'merge' && frame.line === 12)
+    const body = linkedBodyAt('gallery_merge_sorted_lists', k)
+    expect(new Set(body.nodes.map((n) => n.row)).size).toBeGreaterThan(1)
+  })
+  it('a and b are Labels on the nodes being merged', () => {
+    // First time round the loop (the comparison on line 12): a is the head of the first list (1), b of the second (2).
+    const k = firstStepWhere('gallery_merge_sorted_lists', (frame) => frame.func === 'merge' && frame.line === 12)
+    const body = linkedBodyAt('gallery_merge_sorted_lists', k)
+    expect(labelsOn(body, '1')).toContain('a')
+    expect(labelsOn(body, '2')).toContain('b')
+  })
 })
 
 describe('gallery 8: Linked list cycle (fast and slow pointers)', () => {
-  it('head is a Card of the node chain', () => {
-    expect(cardsAt('gallery_linked_list_cycle', 18).map((c) => c.title)).toEqual(['head'])
+  it('head is a Card of the node chain, drawn as a linked list', () => {
+    expect(cardsAt('gallery_linked_list_cycle', 18)).toEqual([{ title: 'head', view: 'linked', greyed: false }])
   })
-  it.todo('the cycle back to the second node is drawn on the linked list (ticket 15)')
-  it.todo('slow and fast are Labels on the nodes (ticket 15)')
+  it('the cycle back to the second node is an arrow from node 3 to node 2', () => {
+    const body = linkedBodyAt('gallery_linked_list_cycle', 29)
+    const id = (text: string) => body.nodes.find((n) => n.text === text)!.id
+    expect(body.edges.some((e) => e.from === id('3') && e.to === id('2') && e.kind === 'next')).toBe(true)
+  })
+  it('slow and fast are Labels on the nodes they point at', () => {
+    // Step 23: slow is on node 2 and fast on node 3 (the two pointers have moved one and two nodes).
+    const body = linkedBodyAt('gallery_linked_list_cycle', 23)
+    expect(labelsOn(body, '2')).toEqual(['slow'])
+    expect(labelsOn(body, '3')).toEqual(['fast'])
+  })
 })
 
 describe('gallery 9: Maximum depth of binary tree (recursion)', () => {

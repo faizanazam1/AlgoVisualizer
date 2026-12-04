@@ -1,0 +1,77 @@
+// The linked-list View: one box per node, chains as rows, and arrows drawn in SVG over the nodes (DESIGN.md sections 7
+// and 10; ticket 15). A `next` arrow is solid, a `prev` arrow dashed, and the extra arrows (`random` and other links)
+// dashed and bowed further, so the kinds differ by line style, not only colour. Nodes are keyed by Heap object id and
+// slide to their new place in 250 ms; the Labels of the Selected Frame sit above the node they point at.
+import type { LinkedBody } from '../structures/cards'
+import type { LinkKind } from '../structures/linkedList'
+import { NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
+import { TRANSITION_MS } from '../structures/layout'
+
+const TRANSITION = `transform ${TRANSITION_MS}ms`
+
+const EDGE_STYLE: Readonly<Record<LinkKind, { stroke: string; dash?: string }>> = {
+  next: { stroke: '#404040' },
+  prev: { stroke: '#2563eb', dash: '5 3' },
+  random: { stroke: '#7c3aed', dash: '2 3' },
+  other: { stroke: '#7c3aed', dash: '2 3' },
+}
+
+export function LinkedListView({ body }: { body: LinkedBody }) {
+  return (
+    <div
+      data-testid="linked-list"
+      data-doubly={body.doubly ? 'true' : undefined}
+      className="relative"
+      style={{ width: body.width, height: body.height }}
+    >
+      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible">
+        <defs>
+          <marker id="linked-arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#404040" />
+          </marker>
+        </defs>
+        {body.edges.map((edge) => (
+          <path
+            key={`${edge.from}-${edge.to}-${edge.kind}`}
+            data-testid="link-edge"
+            data-kind={edge.kind}
+            d={edge.d}
+            fill="none"
+            stroke={EDGE_STYLE[edge.kind].stroke}
+            strokeWidth={1.5}
+            strokeDasharray={EDGE_STYLE[edge.kind].dash}
+            markerEnd="url(#linked-arrowhead)"
+            style={{ transition: TRANSITION }}
+          />
+        ))}
+      </svg>
+      {body.nodes.map((node) => (
+        <div
+          key={node.id}
+          data-testid="node"
+          data-id={node.id}
+          data-labels={node.labels.join(',') || undefined}
+          className="absolute left-0 top-0"
+          style={{ width: NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
+        >
+          {node.labels.length > 0 && (
+            <span
+              data-testid="node-label"
+              className="absolute left-0 w-full truncate text-center text-xs font-semibold text-indigo-700 dark:text-indigo-300"
+              style={{ bottom: NODE_HEIGHT + 2 }}
+            >
+              {node.labels.join(', ')}
+            </span>
+          )}
+          <div
+            className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            style={{ width: NODE_WIDTH, height: NODE_HEIGHT }}
+            title={node.text}
+          >
+            <span className="truncate">{node.text}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
