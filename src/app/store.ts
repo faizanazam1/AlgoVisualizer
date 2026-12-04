@@ -26,6 +26,9 @@ export type Failure = { kind: 'none' } | { kind: 'timeout' } | { kind: 'crash'; 
 
 export interface AppState {
   code: string
+  // The code the app last put in the editor: the starting code or a gallery example (ticket 27). The editor holds
+  // unsaved edits when `code` differs from it.
+  loadedCode: string
   runner: RunnerStatus
   // A run has been handed to the runner and has not finished yet (the Run button is disabled meanwhile).
   busy: boolean
@@ -55,10 +58,12 @@ export type Action =
   | { type: 'cardHiddenToggled'; key: string }
   | { type: 'chooseEntry'; index: number }
   | { type: 'insertCallStub' }
+  | { type: 'exampleLoaded'; code: string }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
     code,
+    loadedCode: code,
     runner: { phase: 'loading-pyodide', steps: 0 },
     busy: false,
     trace: null,
@@ -138,6 +143,19 @@ export function reducer(state: AppState, action: Action): AppState {
       const { code } = appendCallStub(state.code, entry)
       const seq = (state.codeReplacement?.seq ?? 0) + 1
       return { ...state, code, codeReplacement: { code, seq } }
+    }
+
+    case 'exampleLoaded': {
+      // The editor takes the example as its document (through the same replacement as the Call stub); the caller
+      // starts the run, since a run reads the code it is given.
+      const seq = (state.codeReplacement?.seq ?? 0) + 1
+      return {
+        ...state,
+        code: action.code,
+        loadedCode: action.code,
+        callStubChoice: 0,
+        codeReplacement: { code: action.code, seq },
+      }
     }
   }
 }

@@ -1,0 +1,22 @@
+# gallery: 15 | Number of Islands | Grid visited overlay
+def sink(grid, r, c):
+    if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]) or grid[r][c] != "1":
+        return
+    grid[r][c] = "0"
+    sink(grid, r + 1, c)
+    sink(grid, r - 1, c)
+    sink(grid, r, c + 1)
+    sink(grid, r, c - 1)
+
+
+def num_islands(grid):
+    count = 0
+    for r in range(len(grid)):
+        for c in range(len(grid[0])):
+            if grid[r][c] == "1":
+                count += 1
+                sink(grid, r, c)
+    return count
+
+
+print(num_islands([["1", "1", "0"], ["0", "1", "0"], ["0", "0", "1"]]))

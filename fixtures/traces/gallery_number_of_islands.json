@@ -1,0 +1,3737 @@
+{
+ "code": "# gallery: 15 | Number of Islands | Grid visited overlay\ndef sink(grid, r, c):\n    if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]) or grid[r][c] != \"1\":\n        return\n    grid[r][c] = \"0\"\n    sink(grid, r + 1, c)\n    sink(grid, r - 1, c)\n    sink(grid, r, c + 1)\n    sink(grid, r, c - 1)\n\n\ndef num_islands(grid):\n    count = 0\n    for r in range(len(grid)):\n        for c in range(len(grid[0])):\n            if grid[r][c] == \"1\":\n                count += 1\n                sink(grid, r, c)\n    return count\n\n\nprint(num_islands([[\"1\", \"1\", \"0\"], [\"0\", \"1\", \"0\"], [\"0\", \"0\", \"1\"]]))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "sink",
+    "index": "r",
+    "kind": "index",
+    "line": 3
+   },
+   {
+    "array": "grid",
+    "dim": 1,
+    "func": "sink",
+    "index": "c",
+    "kind": "index",
+    "line": 3
+   },
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "sink",
+    "index": "r",
+    "kind": "index",
+    "line": 5
+   },
+   {
+    "array": "grid",
+    "dim": 1,
+    "func": "sink",
+    "index": "c",
+    "kind": "index",
+    "line": 5
+   },
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "num_islands",
+    "index": "r",
+    "kind": "index",
+    "line": 16
+   },
+   {
+    "array": "grid",
+    "dim": 1,
+    "func": "num_islands",
+    "index": "c",
+    "kind": "index",
+    "line": 16
+   }
+  ],
+  "magic": [],
+  "subscripts": [
+   {
+    "array": "grid",
+    "func": "sink",
+    "index": {
+     "k": "int",
+     "v": 0
+    },
+    "kind": "index",
+    "line": 3
+   },
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "sink",
+    "index": {
+     "id": "r",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 3
+   },
+   {
+    "array": "grid",
+    "dim": 1,
+    "func": "sink",
+    "index": {
+     "id": "c",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 3
+   },
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "sink",
+    "index": {
+     "id": "r",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 5
+   },
+   {
+    "array": "grid",
+    "func": "num_islands",
+    "index": {
+     "k": "int",
+     "v": 0
+    },
+    "kind": "index",
+    "line": 15
+   },
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "num_islands",
+    "index": {
+     "id": "r",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 16
+   },
+   {
+    "array": "grid",
+    "dim": 1,
+    "func": "num_islands",
+    "index": {
+     "id": "c",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 16
+   }
+  ],
+  "usage": [
+   {
+    "func": "sink",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "grid"
+   },
+   {
+    "func": "num_islands",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "grid"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 12,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 12,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 22,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 22,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 13,
+     "locals": {
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "id": 2,
+       "k": "ref"
+      },
+      {
+       "id": 3,
+       "k": "ref"
+      },
+      {
+       "id": 4,
+       "k": "ref"
+      }
+     ],
+     "t": "list"
+    },
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "1"
+      },
+      {
+       "k": "prim",
+       "v": "1"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    },
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "1"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    },
+    "4": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "1"
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 13,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 14,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 17,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 18,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 5,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 6,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "1"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "sink",
+     "id": 4,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "4": {
+     "func": "sink",
+     "id": 4,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 7,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "sink",
+     "id": 5,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": -1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "5": {
+     "func": "sink",
+     "id": 5,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": -1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 8,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 5,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 6,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 5,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 6,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "8": {
+     "func": "sink",
+     "id": 8,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "8": {
+     "func": "sink",
+     "id": 8,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 7,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "9": {
+     "func": "sink",
+     "id": 9,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    9
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "9": {
+     "func": "sink",
+     "id": 9,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    9
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    9
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 8,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "10": {
+     "func": "sink",
+     "id": 10,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "10": {
+     "func": "sink",
+     "id": 10,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    10
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "7": {
+     "func": "sink",
+     "id": 7,
+     "line": 9,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "11": {
+     "func": "sink",
+     "id": 11,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    11
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "11": {
+     "func": "sink",
+     "id": 11,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    11
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    11
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 9,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    7
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 7,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "12": {
+     "func": "sink",
+     "id": 12,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": -1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    12
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "12": {
+     "func": "sink",
+     "id": 12,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": -1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    12
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    12
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 8,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "13": {
+     "func": "sink",
+     "id": 13,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    13
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "13": {
+     "func": "sink",
+     "id": 13,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    13
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    13
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "6": {
+     "func": "sink",
+     "id": 6,
+     "line": 9,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "14": {
+     "func": "sink",
+     "id": 14,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    14
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "14": {
+     "func": "sink",
+     "id": 14,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    14
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6,
+    14
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 9,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "sink",
+     "id": 3,
+     "line": 9,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "15": {
+     "func": "sink",
+     "id": 15,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": -1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    15
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "15": {
+     "func": "sink",
+     "id": 15,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": -1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    15
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3,
+    15
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 9,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 14,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 0
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 14,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 0
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 16,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 17,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 18,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 5,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 6,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "items": [
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      },
+      {
+       "k": "prim",
+       "v": "0"
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "17": {
+     "func": "sink",
+     "id": 17,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    16,
+    17
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "17": {
+     "func": "sink",
+     "id": 17,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 3
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    16,
+    17
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    16,
+    17
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 7,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "18": {
+     "func": "sink",
+     "id": 18,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    16,
+    18
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "18": {
+     "func": "sink",
+     "id": 18,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 1
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    16,
+    18
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    16,
+    18
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 8,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "19": {
+     "func": "sink",
+     "id": 19,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 3
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    16,
+    19
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "19": {
+     "func": "sink",
+     "id": 19,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 3
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    16,
+    19
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    16,
+    19
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "16": {
+     "func": "sink",
+     "id": 16,
+     "line": 9,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 9,
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "20": {
+     "func": "sink",
+     "id": 20,
+     "line": 3,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    16,
+    20
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "20": {
+     "func": "sink",
+     "id": 20,
+     "line": 4,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 1
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid",
+      "r",
+      "c"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    16,
+    20
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 4,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    16,
+    20
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 9,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 15,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 14,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "num_islands",
+     "id": 2,
+     "line": 19,
+     "locals": {
+      "c": {
+       "k": "prim",
+       "v": 2
+      },
+      "count": {
+       "k": "prim",
+       "v": 2
+      },
+      "grid": {
+       "id": 1,
+       "k": "ref"
+      },
+      "r": {
+       "k": "prim",
+       "v": 2
+      }
+     },
+     "params": [
+      "grid"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 19,
+   "returnValue": {
+    "k": "prim",
+    "v": 2
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 22,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "2\n"
+  }
+ ]
+}

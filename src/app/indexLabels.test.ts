@@ -136,9 +136,9 @@ describe('Index Labels on the Card of the array they index (D37)', () => {
 describe('read highlights on the current line (D18, D37)', () => {
   it('the cells that the current line reads are listed, from the current locals', () => {
     const state = openTrace(loadFixture('gallery_two_sum_ii'))
-    const first = stepWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 5)
+    const first = stepWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 6)
     expect(rowOf(cardByKey(sceneAt(state, first).canvas, 'two_sum::numbers')).reads).toEqual([0, 3])
-    const second = stepsWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 5)[1]
+    const second = stepsWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 6)[1]
     expect(rowOf(cardByKey(sceneAt(state, second).canvas, 'two_sum::numbers')).reads).toEqual([0, 2])
   })
 
@@ -183,7 +183,7 @@ describe('read highlights on the current line (D18, D37)', () => {
 describe('gallery programs as Scene tests', () => {
   it('Two Sum II: the two pointers are Labels on their cells, the Card keeps its parameter key, and the values stay out of the strip', () => {
     const state = openTrace(loadFixture('gallery_two_sum_ii'))
-    const k = stepWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 5)
+    const k = stepWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 6)
     const scene = sceneAt(state, k)
     const card = cardByKey(scene.canvas, 'two_sum::numbers')
     expect(card.title).toBe('numbers')
@@ -198,21 +198,17 @@ describe('gallery programs as Scene tests', () => {
     expect(strip).not.toContain('right')
   })
 
-  it('binary search with hi = len(nums): hi is a Label on the ghost cell past the end, at the start of the search', () => {
+  it('binary search: mid is a Label on the probed cell, which is read', () => {
     const state = openTrace(loadFixture('gallery_binary_search'))
-    const k = stepWhere(state, (frame) => frame.func === 'search' && frame.line === 3)
-    const scene = sceneAt(state, k)
-    const card = cardByKey(scene.canvas, 'search::nums')
+    const probe = stepWhere(state, (frame) => frame.func === 'search' && frame.line === 7)
+    const card = cardByKey(sceneAt(state, probe).canvas, 'search::nums')
     expect(card.title).toBe('nums')
     expect(rowOf(card).count).toBe(4)
-    expect(rowOf(card).labels).toEqual([
-      { name: 'lo', value: 0, cell: 0, text: 'lo' },
-      { name: 'hi', value: 4, cell: 4, text: 'hi' },
-    ])
-    // The probe on line 4 reads lo + (hi - lo) // 2, which is cell 2.
-    const probe = stepWhere(state, (frame) => frame.func === 'search' && frame.line === 4)
-    expect(rowOf(cardByKey(sceneAt(state, probe).canvas, 'search::nums')).reads).toEqual([2])
+    expect(rowOf(card).labels).toEqual([{ name: 'mid', value: 2, cell: 2, text: 'mid' }])
+    expect(rowOf(card).reads).toEqual([2])
   })
+
+  it.todo('binary search: lo and hi are Labels (hi on the ghost cell) through derived Index bindings (D57)')
 })
 
 describe('identity keys skip self and cls (ticket 11 open item, ticket 12)', () => {

@@ -1,10 +1,13 @@
+# gallery: 2 | Binary Search | Binary search with a ghost cell
 def search(nums, target):
-    lo, hi = 0, len(nums)
+    lo = 0
+    hi = len(nums)
     while lo < hi:
-        if nums[lo + (hi - lo) // 2] < target:
-            lo = lo + (hi - lo) // 2 + 1
+        mid = (lo + hi) // 2
+        if nums[mid] < target:
+            lo = mid + 1
         else:
-            hi = lo + (hi - lo) // 2
+            hi = mid
     return lo
 
 

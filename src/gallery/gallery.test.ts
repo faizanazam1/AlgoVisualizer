@@ -1,0 +1,187 @@
+// Each gallery program is also a test (DESIGN.md sections 13 and 14; ticket 27). For each program, the Structures
+// (Card titles, which are the Labels that name them), their Views and whether they are greyed are asserted at chosen
+// Steps of its golden Trace. Only Views that exist today are asserted; the rest are `it.todo` naming the ticket that
+// builds them. A Card view asserted here is the one the app draws today, so a later ticket changing it fails here.
+import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import { loadFixture } from '../testing/fixtures'
+import { TraceStore } from '../trace/traceStore'
+import { canvasAt, type CardScene } from '../structures/cards'
+import { EXAMPLES, parseExample } from './gallery'
+
+const PROGRAMS = fileURLToPath(new URL('../../fixtures/programs/', import.meta.url))
+
+// The Cards drawn at Step k of a gallery fixture, as title, View and whether greyed.
+function cardsAt(name: string, k: number): { title: string; view: string; greyed: boolean }[] {
+  const store = new TraceStore(loadFixture(name))
+  return canvasAt(store, k, {}).cards.map((card: CardScene) => ({
+    title: card.title,
+    view: card.view,
+    greyed: card.greyed,
+  }))
+}
+
+describe('the gallery menu reads the fixtures folder', () => {
+  const files = readdirSync(PROGRAMS)
+    .filter((file) => file.startsWith('gallery_') && file.endsWith('.py'))
+    .map((file) => file.slice(0, -'.py'.length))
+    .sort()
+
+  it('lists every gallery program in fixtures/programs, and no other', () => {
+    expect(EXAMPLES.map((example) => example.id).sort()).toEqual(files)
+  })
+
+  it('every gallery program has a header line with its number, title and topic', () => {
+    for (const file of files) {
+      const code = readFileSync(`${PROGRAMS}${file}.py`, 'utf8')
+      expect(parseExample(file, code), file).not.toBeNull()
+    }
+  })
+
+  it('the menu follows DESIGN.md section 14 order, starting with Two Sum II', () => {
+    expect(EXAMPLES[0].id).toBe('gallery_two_sum_ii')
+    expect(EXAMPLES.map((example) => example.order)).toEqual([...EXAMPLES.map((example) => example.order)].sort((a, b) => a - b))
+  })
+
+  it('a non-gallery first line is not a menu entry', () => {
+    expect(parseExample('gallery_x', 'x = 1\n')).toBeNull()
+  })
+
+  it('every gallery program ran to the end with status ok', () => {
+    for (const file of files) expect(loadFixture(file).status, file).toBe('ok')
+  })
+})
+
+describe('gallery 1: Two Sum II (two pointers)', () => {
+  it('numbers is an array Card while two_sum runs, and greys once the function has returned', () => {
+    expect(cardsAt('gallery_two_sum_ii', 2)).toEqual([{ title: 'numbers', view: 'array', greyed: false }])
+    expect(cardsAt('gallery_two_sum_ii', 19)).toEqual([{ title: 'numbers', view: 'array', greyed: true }])
+  })
+  it.todo('left and right are index Labels on the cells (ticket 12)')
+})
+
+describe('gallery 2: Binary search (ghost cell)', () => {
+  it('nums is an array Card', () => {
+    expect(cardsAt('gallery_binary_search', 2)).toEqual([{ title: 'nums', view: 'array', greyed: false }])
+  })
+  it.todo('lo, hi and mid are index Labels, and hi = len shows a ghost cell (ticket 12)')
+})
+
+describe('gallery 3: Longest substring without repeating characters (indexed string and hash map)', () => {
+  it('last_seen is a Card (its hash map View is ticket 14)', () => {
+    expect(cardsAt('gallery_longest_substring', 3).map((c) => c.title)).toEqual(['last_seen'])
+  })
+  it.todo('s is an indexed string with an array-View Card (ticket 13)')
+  it.todo('last_seen is drawn as a hash map (ticket 14)')
+})
+
+describe('gallery 4: Valid parentheses (stack)', () => {
+  it('pairs and stack are Cards, and both grey at the end', () => {
+    expect(cardsAt('gallery_valid_parentheses', 4).map((c) => c.title)).toEqual(['pairs', 'stack'])
+    expect(cardsAt('gallery_valid_parentheses', 25).every((c) => c.greyed)).toBe(true)
+  })
+  it.todo('stack is drawn as a stack View (ticket 14)')
+  it.todo('pairs is drawn as a hash map (ticket 14)')
+})
+
+describe('gallery 5: Daily temperatures (monotonic stack)', () => {
+  it('temps and answer are array Cards from the Step the lists exist', () => {
+    expect(cardsAt('gallery_daily_temperatures', 3)).toEqual([
+      { title: 'temps', view: 'array', greyed: false },
+      { title: 'answer', view: 'array', greyed: false },
+    ])
+  })
+  it('stack appears as a Card with the indices it holds (its stack View is ticket 14)', () => {
+    expect(cardsAt('gallery_daily_temperatures', 4).map((c) => c.title)).toEqual(['temps', 'answer', 'stack'])
+  })
+  it.todo('stack is drawn as a stack View (ticket 14)')
+})
+
+describe('gallery 6: Reverse linked list', () => {
+  it('head is a Card of the node chain (its linked list View is ticket 15)', () => {
+    expect(cardsAt('gallery_reverse_linked_list', 12).map((c) => c.title)).toEqual(['head'])
+  })
+  it.todo('the node chain is drawn as a linked list (ticket 15)')
+  it.todo('prev and following are Labels on the nodes (ticket 15)')
+})
+
+describe('gallery 7: Merge two sorted lists (linked list)', () => {
+  it('first is a Card of the first list before the merge', () => {
+    expect(cardsAt('gallery_merge_sorted_lists', 12).map((c) => c.title)).toEqual(['first'])
+  })
+  it.todo('the lists are drawn as linked lists (ticket 15)')
+  it.todo('a and b are Labels on the nodes being merged (ticket 15)')
+})
+
+describe('gallery 8: Linked list cycle (fast and slow pointers)', () => {
+  it('head is a Card of the node chain', () => {
+    expect(cardsAt('gallery_linked_list_cycle', 18).map((c) => c.title)).toEqual(['head'])
+  })
+  it.todo('the cycle back to the second node is drawn on the linked list (ticket 15)')
+  it.todo('slow and fast are Labels on the nodes (ticket 15)')
+})
+
+describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
+  it('root is a Card of the tree', () => {
+    expect(cardsAt('gallery_max_depth', 23).map((c) => c.title)).toEqual(['root'])
+  })
+  it.todo('the tree is drawn as a binary tree (ticket 16)')
+  it.todo('the call stack and recursion tree are drawn (ticket 18)')
+})
+
+describe('gallery 10: Level-order BFS (queue of Chips)', () => {
+  it('root and levels are Cards while the queue fills', () => {
+    expect(cardsAt('gallery_level_order_bfs', 26).map((c) => c.title)).toEqual(['root', 'levels'])
+  })
+  it.todo('queue is drawn as a queue of Chips (tickets 14 and 17)')
+  it.todo('the tree is drawn as a binary tree (ticket 16)')
+})
+
+describe('gallery 11: Implement trie', () => {
+  it('trie is a Card of the trie nodes', () => {
+    expect(cardsAt('gallery_implement_trie', 8).map((c) => c.title)).toEqual(['trie'])
+  })
+  it.todo('the trie is drawn as a trie (ticket 16)')
+})
+
+describe('gallery 12: Kth largest element (heap)', () => {
+  it('nums is an array Card and heap is a Card while the heap fills', () => {
+    expect(cardsAt('gallery_kth_largest', 4)).toEqual([
+      { title: 'nums', view: 'array', greyed: false },
+      { title: 'heap', view: 'array', greyed: false },
+    ])
+  })
+  it.todo('heap is drawn as a heap (ticket 19)')
+})
+
+describe('gallery 13: Insertion sort (sliding cells)', () => {
+  it('items is an array Card whose cells change as they slide', () => {
+    expect(cardsAt('gallery_insertion_sort', 2)).toEqual([{ title: 'items', view: 'array', greyed: false }])
+  })
+  it.todo('the sorted region is shaded and cells slide by value (ticket 20)')
+  it.todo('i and j are index Labels (ticket 12)')
+})
+
+describe('gallery 14: Climbing stairs (one-dimensional DP)', () => {
+  it('ways is an array Card', () => {
+    expect(cardsAt('gallery_climbing_stairs', 3)).toEqual([{ title: 'ways', view: 'array', greyed: false }])
+  })
+  it.todo('the read highlights of ways[i - 1] and ways[i - 2] are drawn (ticket 21)')
+})
+
+describe('gallery 14: Longest common subsequence (two-dimensional DP)', () => {
+  it('dp is a Card (its grid View is ticket 21)', () => {
+    expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => c.title)).toEqual(['dp'])
+  })
+  it.todo('dp is drawn as a grid with read highlights (ticket 21)')
+  it.todo('a and b are indexed strings (ticket 13)')
+})
+
+describe('gallery 15: Number of islands (visited overlay)', () => {
+  it('grid is a Card', () => {
+    expect(cardsAt('gallery_number_of_islands', 3).map((c) => c.title)).toEqual(['grid'])
+  })
+  it.todo('grid is drawn as a grid (ticket 21)')
+  it.todo('visited cells are shaded as the search runs (ticket 22)')
+})
