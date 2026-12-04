@@ -2,6 +2,8 @@
 
 A browser-based DSA visualizer for your own Python code: run it once, then step forwards and backwards through the recorded run.
 
+Live: https://algovisualizer.faizanazam5678.workers.dev (served by Cloudflare Workers Static Assets once the first deploy has run).
+
 ## Setup
 
 Requirements: Node (LTS), [uv](https://docs.astral.sh/uv/), and Python 3.14 (uv installs it).
@@ -24,11 +26,19 @@ uv pip install --python tracer/.venv -e "tracer[dev]"
 | `npm run preview` | Serve the production build locally |
 | `npm test` | Vitest unit tests |
 | `npm run test:e2e` | Playwright end-to-end tests (builds and previews the app) |
-| `npm run test:py` | Tracer tests on Python 3.14 (Windows venv path) |
+| `npm run test:py` | Tracer tests on Python 3.14 (finds the venv on Windows, Linux or macOS) |
+| `npm run fixtures` | Regenerate the golden Trace fixtures from `fixtures/programs` |
 | `npm run deploy` | Deploy with `wrangler deploy` (needs Cloudflare credentials) |
 
-On Linux/macOS, run the tracer tests with `tracer/.venv/bin/python -m pytest tracer`.
+## Deployment
+
+The app is a static SPA on Cloudflare Workers Static Assets (`wrangler.jsonc`, Worker name `algovisualizer`). GitHub Actions runs every test suite on each push; on `main`, if they all pass, it builds and runs `wrangler deploy`. The deploy needs two repository secrets (Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN`: an API token made from the "Edit Cloudflare Workers" template, limited to your account.
+- `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
+
+Without them the deploy job is skipped with a notice.
 
 ## Status
 
-Stage 1 in progress: ticket 01 (scaffold) done. Design: [DESIGN.md](DESIGN.md).
+v1 built: every ticket in `.scratch/v1/issues/` is done. Design and decisions: [DESIGN.md](DESIGN.md).
