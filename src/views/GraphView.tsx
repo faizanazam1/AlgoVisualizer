@@ -3,12 +3,15 @@
 // A weight sits on a pill at the middle of its edge (a self-loop's at its far point, ticket 68), moved clear of other pills,
 // vertices and tags (ticket 67). Vertices that are not present at this Step are not drawn. The Labels of the
 // Selected Frame are tags on the side of the vertex away from the circle's centre, off the edges (ticket 60).
+// A visited vertex (a set or dict of the graph's vertices, ticket 64) has the grid's visited fill; a queued one the grid's dotted queued border as a ring
+// 3 px outside its circle. Both are marks beside the colour (D18).
 import { useId } from 'react'
 import type { GraphBody } from '../structures/cards'
 import { GRAPH_VERTEX_SIZE, graphTagBoxes } from '../structures/graphLayout'
 import { TAG_CLASS } from '../structures/tags'
 import { TRANSITION_MS } from '../structures/layout'
 import { READ_OUTLINE, WRITE_OUTLINE } from './ArrayView'
+import { QUEUED_BORDER, VISITED_FILL } from './GridView'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms`
 const HALF = GRAPH_VERTEX_SIZE / 2
@@ -17,6 +20,9 @@ const HALF = GRAPH_VERTEX_SIZE / 2
 const WRITE_COLOR = '#dc2626'
 const WRITE_WIDTH = 2
 const NORMAL_WIDTH = 1.5
+// The queued ring: 2 px thick, its inner edge 3 px outside the circle (ticket 64), dotted like the grid's queued cells and the legend's sample.
+const QUEUED_RING = QUEUED_BORDER
+const QUEUED_RING_OUTSET = 5
 
 // `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): its vertex is drawn with a thick outline.
 export function GraphView({ body, highlight }: { body: GraphBody; highlight: number | null }) {
@@ -74,6 +80,8 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
           data-highlight={vertex.node !== null && vertex.node === highlight ? 'true' : undefined}
           data-changed={vertex.written ? 'write' : undefined}
           data-read={vertex.read ? 'true' : undefined}
+          data-visited={vertex.visited ? 'true' : undefined}
+          data-queued={vertex.queued ? 'true' : undefined}
           className="absolute left-0 top-0"
           style={{
             width: GRAPH_VERTEX_SIZE,
@@ -91,6 +99,21 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
               {vertex.labels[i]}
             </span>
           ))}
+          {vertex.queued && (
+            <span
+              data-testid="graph-queued-ring"
+              aria-hidden="true"
+              className="absolute rounded-full"
+              style={{
+                left: -QUEUED_RING_OUTSET,
+                top: -QUEUED_RING_OUTSET,
+                width: GRAPH_VERTEX_SIZE + 2 * QUEUED_RING_OUTSET,
+                height: GRAPH_VERTEX_SIZE + 2 * QUEUED_RING_OUTSET,
+                border: QUEUED_RING,
+                boxSizing: 'border-box',
+              }}
+            />
+          )}
           <div
             className="flex items-center justify-center overflow-hidden rounded-full border border-neutral-600 bg-white px-1 font-mono text-xs dark:bg-neutral-900"
             style={{
@@ -106,6 +129,7 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
                     ? '3px solid #4f46e5'
                     : undefined,
               outlineOffset: 2,
+              backgroundImage: vertex.visited ? VISITED_FILL : undefined,
             }}
             title={vertex.text}
             aria-label={vertex.text}

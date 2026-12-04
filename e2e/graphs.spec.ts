@@ -135,3 +135,35 @@ test('Course Schedule is drawn in layers, every arrow pointing down', async ({ p
     expect(centres.get(to)!, `${id} points down`).toBeGreaterThan(centres.get(from)!)
   }
 })
+
+// Ticket 64: the BFS of the gallery's Shortest Path marks its graph's vertices. dist (a hash map of vertices) marks them
+// visited, the queue marks them queued, and both Cards stay. The legend lists both marks.
+test('the BFS over a graph marks visited and queued vertices, keeps dist and queue as Cards, and the legend lists both', async ({ page }) => {
+  await openRunner(page)
+  await page.getByTestId('gallery').selectOption('gallery_shortest_path_bfs')
+  await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
+
+  // The graph is drawn from Step 5 on. Steps forward until one vertex is queued and another is visited but not queued
+  // (Step 33 in this program).
+  const graph = page.locator('[data-testid="card"][data-view="graph"]')
+  const queued = graph.locator('[data-testid="graph-vertex"][data-queued="true"]')
+  const visitedOnly = graph.locator('[data-testid="graph-vertex"][data-visited="true"]:not([data-queued])')
+  for (let i = 0; i < 300 && ((await queued.count()) === 0 || (await visitedOnly.count()) === 0); i++) {
+    await page.getByTestId('step-forward').click()
+  }
+  await expect(graph).toHaveCount(1)
+  await expect(queued).not.toHaveCount(0)
+  await expect(visitedOnly).not.toHaveCount(0)
+
+  // The queued vertex has its dotted ring; the visited vertex has the grid's visited fill, which is a pattern as well as a colour.
+  await expect(graph.getByTestId('graph-queued-ring')).toHaveCount(await queued.count())
+  await expect(visitedOnly.locator('div.rounded-full').first()).toHaveCSS('background-image', /repeating-linear-gradient/)
+
+  // dist and queue keep their own Cards, with their own Views.
+  await expect(page.locator('[data-testid="card"][data-key="shortest_path::dist"]')).toHaveAttribute('data-view', 'hashMap')
+  await expect(page.locator('[data-testid="card"][data-key="shortest_path::queue"]')).toHaveAttribute('data-view', 'queue')
+
+  const legend = page.getByTestId('legend')
+  await expect(legend.locator('[data-mark="visited"]')).toBeVisible()
+  await expect(legend.locator('[data-mark="queued"]')).toBeVisible()
+})

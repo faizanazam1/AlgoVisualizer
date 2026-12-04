@@ -14,6 +14,7 @@ import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode, type Link
 import { NO_STRUCTURE_ROOM, type StructureRoom } from './rooms'
 import type { Box } from './tags'
 import type { TagSide } from './graphLayout'
+import { memberIdsOf, NO_GRAPH_MARKS, type GraphMarks } from './graphMarks'
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos, type TreeRoom } from './tree'
 import { structureChanges } from './changes'
 import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
@@ -203,6 +204,9 @@ export interface GraphVertexScene {
   readonly written: boolean
   // Read on the current line: a subscript `graph[node]` through an Index binding names this vertex (ticket 65; D18, D37).
   readonly read: boolean
+  // Ticket 64: the vertex is a member of a visited set or dict, or of a queue, that overlays this graph at this Step.
+  readonly visited: boolean
+  readonly queued: boolean
 }
 
 export interface GraphEdgeScene {
@@ -409,6 +413,7 @@ function graphBodyAt(
   bindings: readonly IndexBinding[],
   before: GraphStep | null,
   hints: StaticHints,
+  marks: GraphMarks,
 ): { body: GraphBody; labelled: string[] } {
   const step = graphStepOf(plan.kind, roots.map((id) => heap.get(id)!), present, heap)
   const reads = plan.kind === 'node' || labelFrame === undefined ? new Set<string>() : graphReadsOf(labelFrame, roots, heap, moduleFrame, bindings, hints)
@@ -458,6 +463,8 @@ function graphBodyAt(
       labels: labels.get(id) ?? [],
       written: writes.vertices.has(id),
       read: reads.has(id),
+      visited: marks.visited.has(id),
+      queued: marks.queued.has(id),
     }
   })
   const edges: GraphEdgeScene[] = edgeList.map((edge) => {
@@ -875,6 +882,27 @@ export function canvasAt(
   const infoOf = new Map(analysis.structures.map((info) => [info.key, info] as const))
   const lines = labelLinesOf(store.trace.hints)
   const bindings = indexBindingsOf(store.trace.hints)
+  // Ticket 64: the vertices a graph draws as visited or queued at this Step, from the Structures that overlay it. Each keeps its
+  // own Card, drawn as its natural View (a View chosen by the user is not an overlay), and marks its graph only while the graph
+  // is drawn as one.
+  const graphMarksOf = new Map<string, { visited: Set<string>; queued: Set<string> }>()
+  for (const info of analysis.structures) {
+    if (info.graphOn === undefined) continue
+    const own = pendingByKey.get(info.key)
+    const ids = roots.get(info.key)
+    const target = pendingByKey.get(info.graphOn)
+    const plan = infoOf.get(info.graphOn)?.graph
+    if (!own || !ids || !target || !plan || own.view !== info.candidates[0].view) continue
+    if ((drawnAs.get(info.graphOn) ?? target.view) !== 'graph') continue
+    const marks = graphMarksOf.get(info.graphOn) ?? { visited: new Set<string>(), queued: new Set<string>() }
+    const into = info.candidates[0].view === 'queue' ? marks.queued : marks.visited
+    for (const id of ids) {
+      const obj = heap.get(id)
+      if (obj === undefined) continue
+      for (const member of memberIdsOf(obj, plan.kind, heap) ?? []) if (member !== null) into.add(member)
+    }
+    graphMarksOf.set(info.graphOn, marks)
+  }
   const graphLabelled: string[] = []
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
@@ -901,6 +929,7 @@ export function canvasAt(
         bindings,
         before,
         store.trace.hints,
+        graphMarksOf.get(card.key) ?? NO_GRAPH_MARKS,
       )
       graphLabelled.push(...drawn.labelled)
       return { ...card, body: drawn.body }
