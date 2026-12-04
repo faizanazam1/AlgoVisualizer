@@ -12,7 +12,15 @@ function scene(state: AppState): Scene {
   return selectScene(state)
 }
 
-const NO_HINTS: StaticHints = { indexBindings: [], subscripts: [], usage: [], magic: [], entry: [], anyFunctionCalled: false }
+const NO_HINTS: StaticHints = {
+  indexBindings: [],
+  subscripts: [],
+  usage: [],
+  assignments: [],
+  magic: [],
+  entry: [],
+  anyFunctionCalled: false,
+}
 
 // A one-Step Trace with the given Frame and heap object, to test the call stack for refs.
 function traceWith(frame: Frame, heap: Record<string, HeapObj>): Trace {
@@ -98,11 +106,12 @@ describe('Scene: banners', () => {
 
   it('size limit: the tracer message, with the partial Trace still scrubbable', () => {
     const state = openTrace(loadFixture('size_limit'))
-    const s = scene(at(state, 12))
+    // The hints count towards the 3000-byte limit, so the partial Trace has one Step fewer than before ticket 14 (D57).
+    const s = scene(at(state, 11))
     expect(s.banners).toEqual([
       { kind: 'size_limit', tone: 'warning', text: 'Stopped: the Trace went past 3000 bytes.' },
     ])
-    expect(s.step).toEqual({ index: 12, count: 13, label: 'Step 13 of 13' })
+    expect(s.step).toEqual({ index: 11, count: 12, label: 'Step 12 of 12' })
   })
 
   it('code over the limit: Run is disabled with the message, before any round-trip', () => {

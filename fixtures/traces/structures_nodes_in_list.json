@@ -2,6 +2,29 @@
  "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\n\nfirst = Node(1)\nsecond = Node(2)\nfirst.next = second\nnodes = [first, second]\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "first"
+   },
+   {
+    "func": "<module>",
+    "line": 8,
+    "names": [],
+    "target": "second"
+   },
+   {
+    "func": "<module>",
+    "line": 10,
+    "names": [
+     "first",
+     "second"
+    ],
+    "target": "nodes"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

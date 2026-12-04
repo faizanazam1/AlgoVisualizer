@@ -2,6 +2,30 @@
  "code": "# gallery: 13 | Insertion Sort | Sorting by hand\ndef insertion_sort(items):\n    for i in range(1, len(items)):\n        current = items[i]\n        j = i - 1\n        while j >= 0 and items[j] > current:\n            items[j + 1] = items[j]\n            j -= 1\n        items[j + 1] = current\n    return items\n\n\nprint(insertion_sort([5, 2, 4, 1]))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "insertion_sort",
+    "line": 4,
+    "names": [
+     "i"
+    ],
+    "target": "current"
+   },
+   {
+    "func": "insertion_sort",
+    "line": 5,
+    "names": [
+     "i"
+    ],
+    "target": "j"
+   },
+   {
+    "func": "insertion_sort",
+    "line": 8,
+    "names": [],
+    "target": "j"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

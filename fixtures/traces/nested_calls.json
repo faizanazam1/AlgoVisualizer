@@ -2,6 +2,23 @@
  "code": "def double(n):\n    return n * 2\n\n\ndef add_doubled(a, b):\n    total = double(a) + double(b)\n    return total\n\n\nresult = add_doubled(3, 4)\nprint(\"result\", result)\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "add_doubled",
+    "line": 6,
+    "names": [
+     "a",
+     "b"
+    ],
+    "target": "total"
+   },
+   {
+    "func": "<module>",
+    "line": 10,
+    "names": [],
+    "target": "result"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

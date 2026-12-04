@@ -2,6 +2,7 @@
  "code": "def first_word(s: str) -> str:\n    return s.split()[0]\n\n\ndef last_word(s: str) -> str:\n    return s.split()[-1]\n\n\ndef word_count(s: str) -> int:\n    return len(s.split())\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [],
   "entry": [
    {
     "func": "first_word",

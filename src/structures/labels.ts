@@ -7,6 +7,7 @@
 // highlights are the grid View's job (ticket 21).
 import type { Frame, HeapObj, IndexExpr, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
+import { indexBindingsOf } from './indexBindings'
 
 export interface IndexLabel {
   readonly name: string
@@ -155,7 +156,8 @@ export function arrayMarks(
     return id !== null && rows.has(id) ? id : null
   }
 
-  for (const binding of hints.indexBindings) {
+  // The recorded bindings plus the ones derived from assignments (D57).
+  for (const binding of indexBindingsOf(hints)) {
     if (binding.func !== selected.func || binding.dim !== undefined) continue
     const id = rowOf(binding.array)
     if (id === null) continue

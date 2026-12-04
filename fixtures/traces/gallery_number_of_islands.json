@@ -2,6 +2,20 @@
  "code": "# gallery: 15 | Number of Islands | Grid visited overlay\ndef sink(grid, r, c):\n    if r < 0 or c < 0 or r >= len(grid) or c >= len(grid[0]) or grid[r][c] != \"1\":\n        return\n    grid[r][c] = \"0\"\n    sink(grid, r + 1, c)\n    sink(grid, r - 1, c)\n    sink(grid, r, c + 1)\n    sink(grid, r, c - 1)\n\n\ndef num_islands(grid):\n    count = 0\n    for r in range(len(grid)):\n        for c in range(len(grid[0])):\n            if grid[r][c] == \"1\":\n                count += 1\n                sink(grid, r, c)\n    return count\n\n\nprint(num_islands([[\"1\", \"1\", \"0\"], [\"0\", \"1\", \"0\"], [\"0\", \"0\", \"1\"]]))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "num_islands",
+    "line": 13,
+    "names": [],
+    "target": "count"
+   },
+   {
+    "func": "num_islands",
+    "line": 17,
+    "names": [],
+    "target": "count"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

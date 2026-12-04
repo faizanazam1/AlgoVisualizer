@@ -44,7 +44,10 @@ def static_hints(code: str) -> dict:
 
 
 def _empty_shape() -> dict:
-    return {"indexBindings": [], "subscripts": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
+    return {
+        "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
+        "anyFunctionCalled": False,
+    }
 
 
 def _analyse(code: str) -> dict:
@@ -56,6 +59,7 @@ def _analyse(code: str) -> dict:
         "indexBindings": list(facts.bindings.values()),
         "subscripts": facts.subscripts,
         "usage": [{"func": func, "var": var, "ops": ops} for (func, var), ops in facts.usage.items()],
+        "assignments": facts.assignments,
         "magic": _magic_comments(code),
         "entry": _entry_candidates(tree, code, facts),
         "anyFunctionCalled": _any_function_called(tree, facts),
@@ -154,6 +158,8 @@ class _Facts(ast.NodeVisitor):
         self.subscripts: list[dict] = []
         self._subscript_keys: set[str] = set()
         self.usage: dict[tuple[str, str], list[str]] = {}
+        self.assignments: list[dict] = []
+        self._assignment_keys: set[str] = set()
         self.name_calls: list[tuple[str, str]] = []  # (callee name, unit)
         self.attr_calls: list[tuple[str, str]] = []  # (method name, unit)
 
@@ -205,10 +211,24 @@ class _Facts(ast.NodeVisitor):
             self.visit(stmt)
         self.scopes.pop()
 
+    def visit_Assign(self, node: ast.Assign) -> None:
+        for target in node.targets:
+            self._record_assignment(target, node.value, node.lineno)
+        self.generic_visit(node)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        self._record_assignment(node.target, node.value, node.lineno)
+        self.generic_visit(node)
+
+    def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
+        self._record_assignment(node.target, node.value, node.lineno)
+        self.generic_visit(node)
+
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         # `x: List[int] = value`: the annotation is a type expression and is skipped.
         self.visit(node.target)
         if node.value is not None:
+            self._record_assignment(node.target, node.value, node.lineno)
             self.visit(node.value)
 
     def visit_TypeAlias(self, node: ast.TypeAlias) -> None:
@@ -263,6 +283,29 @@ class _Facts(ast.NodeVisitor):
                         if nested:
                             fact["dim"] = dim
                         self.bindings[key] = fact
+
+    def _record_assignment(self, target: ast.expr, value: ast.expr, line: int) -> None:
+        """Assignments to plain names, with the names their value uses (ticket 14; DESIGN.md section 6, D57).
+
+        `a, b = x, y` pairs a with x and b with y, but only when both sides are tuples of the same length with no
+        starred item; any other unpacking records nothing for its targets. Attributes and subscripts are not names.
+        """
+        if isinstance(target, ast.Name):
+            self._add_assignment(target.id, value, line)
+        elif isinstance(target, (ast.Tuple, ast.List)) and isinstance(value, (ast.Tuple, ast.List)):
+            sides = [*target.elts, *value.elts]
+            if len(target.elts) == len(value.elts) and not any(isinstance(e, ast.Starred) for e in sides):
+                for name, item in zip(target.elts, value.elts):
+                    if isinstance(name, ast.Name):
+                        self._add_assignment(name.id, item, line)
+
+    def _add_assignment(self, target: str, value: ast.expr, line: int) -> None:
+        names = list(dict.fromkeys(_index_names(value, array="")))
+        fact = {"func": self.func_name(), "target": target, "line": line, "names": names}
+        key = json.dumps(fact, sort_keys=True)
+        if key not in self._assignment_keys:
+            self._assignment_keys.add(key)
+            self.assignments.append(fact)
 
     def _record_subscripts(self, levels: list[ast.Subscript], array: str) -> None:
         """Every read of a named array (Load context), with its index or slice bounds as expressions (ticket 12)."""

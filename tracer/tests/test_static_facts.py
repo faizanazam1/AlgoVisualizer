@@ -8,7 +8,10 @@ run cleanly. The empty-shape tests call static_hints directly.
 from algoviz_tracer import run
 from algoviz_tracer.static_facts import static_hints
 
-EMPTY = {"indexBindings": [], "subscripts": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
+EMPTY = {
+    "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
+    "anyFunctionCalled": False,
+}
 
 
 def hints(code: str) -> dict:
@@ -24,6 +27,87 @@ def usage_of(code: str, func: str, var: str) -> list[str]:
         if entry["func"] == func and entry["var"] == var:
             return entry["ops"]
     raise AssertionError(f"no usage for {func}.{var}")
+
+
+# Assignments to plain names (ticket 14; D57). TypeScript derives Index bindings from them.
+
+def assignments_of(code: str) -> list[dict]:
+    return hints(code)["assignments"]
+
+
+def test_assignment_records_the_names_its_value_uses_and_skips_the_array_call_targets_and_attributes():
+    code = (
+        "def f(nums, lo, hi, self):\n"
+        "    mid = (lo + hi) // 2\n"
+        "    x = nums[mid]\n"
+        "    y = min(lo, len(nums))\n"
+        "    z = self.lo + 1\n"
+        "    return mid, x, y, z\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "f", "target": "mid", "line": 2, "names": ["lo", "hi"]},
+        {"func": "f", "target": "x", "line": 3, "names": ["mid"]},
+        {"func": "f", "target": "y", "line": 4, "names": ["lo", "nums"]},
+        {"func": "f", "target": "z", "line": 5, "names": []},
+    ]
+
+
+def test_augmented_annotated_and_walrus_assignments_are_recorded_and_bare_annotations_are_not():
+    code = (
+        "def f(nums, step, i):\n"
+        "    i += step\n"
+        "    j: int = i - 1\n"
+        "    k: int\n"
+        "    if (m := i + 2) < len(nums):\n"
+        "        return m\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "f", "target": "i", "line": 2, "names": ["step"]},
+        {"func": "f", "target": "j", "line": 3, "names": ["i"]},
+        {"func": "f", "target": "m", "line": 5, "names": ["i"]},
+    ]
+
+
+def test_tuple_unpacking_pairs_only_equal_length_tuples():
+    code = (
+        "def f(a, b, c):\n"
+        "    lo, hi = a, b + c\n"
+        "    p, q = divmod(a, b)\n"
+        "    r, *s = a, b, c\n"
+        "    return lo, hi, p, q, r, s\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "f", "target": "lo", "line": 2, "names": ["a"]},
+        {"func": "f", "target": "hi", "line": 2, "names": ["b", "c"]},
+    ]
+
+
+def test_chained_assignment_records_each_target_and_repeated_names_appear_once():
+    code = (
+        "def f(a, b):\n"
+        "    x = y = a + a + b\n"
+        "    x = y = a + a + b\n"
+        "    return x\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "f", "target": "x", "line": 2, "names": ["a", "b"]},
+        {"func": "f", "target": "y", "line": 2, "names": ["a", "b"]},
+        {"func": "f", "target": "x", "line": 3, "names": ["a", "b"]},
+        {"func": "f", "target": "y", "line": 3, "names": ["a", "b"]},
+    ]
+
+
+def test_assignments_belong_to_their_function_and_module_level_code_has_its_own_scope():
+    code = (
+        "lo = 0\n"
+        "def f(n):\n"
+        "    lo = n\n"
+        "    return lo\n"
+    )
+    assert assignments_of(code) == [
+        {"func": "<module>", "target": "lo", "line": 1, "names": []},
+        {"func": "f", "target": "lo", "line": 3, "names": ["n"]},
+    ]
 
 
 # Index bindings

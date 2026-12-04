@@ -2,6 +2,14 @@
  "code": "nums = [1, 1, 1, 1]\nfor i in range(1, len(nums)):\n    nums[i] = nums[i - 1] + 1\nprint(nums)\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

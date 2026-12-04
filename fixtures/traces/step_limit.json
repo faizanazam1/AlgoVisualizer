@@ -7,6 +7,20 @@
  },
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 2,
+    "names": [],
+    "target": "total"
+   },
+   {
+    "func": "<module>",
+    "line": 4,
+    "names": [],
+    "target": "total"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

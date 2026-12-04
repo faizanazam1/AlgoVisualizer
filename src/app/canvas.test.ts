@@ -66,8 +66,9 @@ describe('grouping and merging (ADR-0001)', () => {
     const grid = cardByKey(scene, '<module>::grid')
     // One row: the outer list. Its inner lists are drawn inline inside the cells.
     expect(grid.body.kind === 'array' && rowsOf(grid.body)).toEqual([{ id: 1, cells: ['[0, 0]', '[5, 0]'] }])
+    // The defaultdict is a hash map whose value cell holds the list inline as a mini View (ticket 14).
     const groups = cardByKey(scene, '<module>::groups')
-    expect(groups.body.kind === 'raw' && groups.body.blocks.map((b) => b.id)).toEqual([4, 5])
+    expect(groups.body.kind === 'hashMap' && groups.body.maps.map((m) => m.id)).toEqual([4])
   })
 
   it('a container owned by a node is part of the node Card (an n-ary tree is one Card)', () => {
@@ -171,9 +172,9 @@ describe('Candidates (D9, D34)', () => {
     expect(card.views.map((v) => v.label)).toEqual(['Array', 'Raw value'])
   })
 
-  it('an instance and a dict offer only the raw-value View', () => {
+  it('an instance offers only the raw-value View, and a dict offers the hash map first (ticket 14)', () => {
     expect(sceneAtEnd('structures_merge').canvas.cards[0].views.map((v) => v.view)).toEqual(['raw'])
-    expect(cardByKey(sceneAtEnd('structures_nested'), '<module>::groups').views.map((v) => v.view)).toEqual(['raw'])
+    expect(cardByKey(sceneAtEnd('structures_nested'), '<module>::groups').views.map((v) => v.view)).toEqual(['hashMap', 'raw'])
   })
 
   it('a Candidate that fails at any Step of the lifetime is not offered, even at Steps where it holds', () => {

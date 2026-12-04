@@ -2,6 +2,23 @@
  "code": "def window_sum(arr, i, j):\n    part = arr[i:j]\n    return sum(part)\n\n\nnums = [4, 1, 3, 9, 2]\nprint(window_sum(nums, 1, 4))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "window_sum",
+    "line": 2,
+    "names": [
+     "i",
+     "j"
+    ],
+    "target": "part"
+   },
+   {
+    "func": "<module>",
+    "line": 6,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

@@ -122,6 +122,11 @@ interface StaticHints {
   //   "insert(0)" (literal 0 first argument), "insert" (any other)
   //   "read[-k]" (a load of a constant negative subscript, k >= 1: stack[-1] gives "read[-1]")
   //   "subscript" (any other subscript, read or write)
+  // Assignments to plain names (ticket 14; D57), one per (func, target, line): the plain names the value uses, in
+  //   first-seen order. Call targets, attributes and subscript bases are not names; `a, b = x, y` pairs a with x and
+  //   b with y when both sides are equal-length tuples, and other unpacking records nothing. Augmented, annotated and
+  //   `:=` assignments count. TypeScript derives Index bindings from these (section 6).
+  assignments: { func: string; target: string; line: number; names: string[] }[];
   magic: { var: string; view: string; line: number }[];
   // From `# viz: <var> as <view>` comments, found with tokenize (so they can trail code). Whitespace is tolerant.
   //   view keeps the author's words, with runs of whitespace collapsed ("hash map"). TypeScript validates it.
@@ -189,6 +194,7 @@ Priority: **`# viz:` comment > static usage evidence > runtime shape > name hint
 - `i == len(arr)` → a **ghost cell** just past the end. Further out of range → Label at the edge with an "→ 12" marker. Negative index → drawn at the real cell, labelled `i=-1`.
 - `arr[i:j]` → a band over cells i…j−1, only on Steps where that line runs.
 - `grid[r][c]` → `r` labels the row on the left, `c` labels the column on top, the cell is outlined.
+- **Derived bindings (D57).** An index computed from other names labels those names too, on the same array in the same function: `mid = (lo + hi) // 2` with `nums[mid]` makes `lo` and `hi` Labels on `nums`, and `k = lo` with `nums[k]` makes `lo` one. Applied transitively to a fixed point, using the assignment facts (section 4); a derived binding keeps the dimension and kind of its source and takes the line of the assignment. The derivation is TypeScript (`src/structures/indexBindings.ts`); a name that is not an int is never drawn, as before.
 
 ### Read highlights (D18, extended by D37)
 
@@ -391,6 +397,7 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - D54: Frames are delta-encoded like Heap objects: each Step lists its stack's Frame ids and carries only new or changed Frames; `TraceStore` rebuilds full stacks (ticket 29).
 - D55: A one-line endless loop (`while True: pass`) is stopped by the 5 s watchdog (status `timeout`), not the Step cap: same-line merging folds it into one Step, so a partial Trace would show nothing more. No extra limit is added (ticket 07).
 - D56: The Call stub is offered when no user-defined function ran during the run (a runtime fact from the Trace's Frames, `TraceStore.userFunctionCalled`), not from the static `anyFunctionCalled` hint, which counts calls inside bodies that never run (ticket 10).
+- D57: Derived Index bindings. When a function assigns a plain name from an expression and that name indexes an array, every other plain name in the expression becomes an Index binding for the same array in the same function, applied to a fixed point (section 6). The tracer records the assignments (`StaticHints.assignments`); the rule is TypeScript (ticket 14).
 
 ## 18. Open items
 
@@ -442,3 +449,17 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
   - **Loading runs it.** Choosing an example replaces the editor through the same replacement the Call stub uses, and starts the run with the example text. The menu is a native select, disabled while a run is in progress.
   - **Expectations.** Each program's test asserts Card titles, and the View only where it is the final one for that Structure today (array for lists of numbers). Other Views and Labels are `it.todo` naming the ticket that builds them. Views that are placeholders today (for example a stack drawn as an array, or a linked list drawn as raw) are not asserted.
   - **Observed, not changed.** Constructor frames show `self` as a Card title while `__init__` runs (the ticket 11 keying item), and in the merge program `first` and `second` share one Card title from the Step they are linked, because Structures are worked out over the whole Trace (ADR-0001).
+- **Ticket 14 (stacks, queues, hash maps and sets; D57 derived Index bindings): decided.**
+  - **Views and ids.** `stack`, `queue`, `hashMap` and `set` join `array` and `raw` (labels Stack, Queue, Hash map, Set). A `# viz:` comment may name them too (`stack`, `queue`, `hash map`, `set`).
+  - **Shape and evidence.** A detector has two checks (`src/structures/detect.ts`). Its shape check runs at every Step over the Structure's members and roots, so it is the lifetime rule of D25. Its evidence is worked out once per Structure: the static usage of the (function, variable) pairs its Labels name, the variables themselves (name hints), and whether a deque is a member (runtime shape). A Candidate needs both.
+  - **Stack.** Static usage only `append`, `pop()`, `len(...)` and constant negative reads, and it must contain a `pop`, so a list that is only appended to (a result list) stays an array. Members may be lists or deques.
+  - **Queue.** Static usage `pop(0)`, `popleft` or `insert(0)`. A deque is a queue by its runtime shape when no usage says otherwise (static beats runtime: a deque used only with append and pop is a stack). Members may be lists or deques.
+  - **Name hints** (`stack`/`stk`/`st`, `queue`/`q`) apply only when static usage gives no View. Usage wins over the name: a list named `stack` that is only popped from its front is a queue, with the stack as the next choice in "View as".
+  - **Hash map.** Every dict (`Counter`, `defaultdict` included) is a hash map by default, in insertion order. The hash map's shape check is on the roots: a dict's values may be any container, but an instance in it is not allowed (it would be a Chip, ticket 17). The offer of an array for int-only keys (D35) is not built; it needs the grid work of ticket 21.
+  - **Inline containers (D28).** A container inside a stack, queue, set or hash map is drawn as a mini View up to two levels below the Card's own container. A level-three container is text (`[…]`, `{…}`, `deque([…])`). Instances show as `<Class>` text until Chips (ticket 17).
+  - **Sets.** The tracer already keeps the first-appearance order of a set's items (`_set_order`), so the View draws them as sent. A removed item that is added again is a new item and is appended at the end; it does not return to its old place. The set View has no index Labels.
+  - **Sizes.** Items are fixed boxes (`src/structures/containers.ts`): a stack column is 160 px wide with 40 px items and 6 px gaps; a queue or set cell is 72 px; a hash map row is 120 px of key and 200 px of value. A nested container inside one box is a single row that scrolls, so a Card's size does not depend on what it nests.
+  - **Usage through attributes.** `self.stack` is not matched to usage (the tracer's usage facts are per local variable); a Structure reached only through an attribute keeps its default View. Open.
+  - **Derived Index bindings (D57).** The tracer records `StaticHints.assignments` (one per function, target and line, with the plain names the value uses). `src/structures/indexBindings.ts` derives the bindings to a fixed point, keeping each derived binding's dimension and kind. Tuple unpacking pairs only equal-length tuples. Augmented and annotated assignments and `:=` count; for-loop targets do not (open).
+  - **Fixtures.** `containers_queue`, `containers_stack`, `containers_hash`, `containers_sets` and `containers_priority` (fixtures/programs), plus `labels_derived` for D57. The size_limit fixture now stops one Step earlier, because the hints count towards its 3000-byte limit.
+  - **Open after ticket 14.** Gallery binary search Labels in `gallery.test.ts` stay `it.todo` (ticket 12; covered by `indexLabels.test.ts`). The chips in the gallery BFS queue wait for ticket 17. The int-key array offer for dicts waits for ticket 21.

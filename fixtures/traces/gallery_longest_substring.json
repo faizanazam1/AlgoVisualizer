@@ -2,6 +2,52 @@
  "code": "# gallery: 3 | Longest Substring Without Repeating Characters | Indexed string and hash map\ndef length_of_longest(s):\n    last_seen = {}\n    start = 0\n    best = 0\n    for end in range(len(s)):\n        ch = s[end]\n        if ch in last_seen and last_seen[ch] >= start:\n            start = last_seen[ch] + 1\n        last_seen[ch] = end\n        best = max(best, end - start + 1)\n    return best\n\n\nprint(length_of_longest(\"abcab\"))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "length_of_longest",
+    "line": 3,
+    "names": [],
+    "target": "last_seen"
+   },
+   {
+    "func": "length_of_longest",
+    "line": 4,
+    "names": [],
+    "target": "start"
+   },
+   {
+    "func": "length_of_longest",
+    "line": 5,
+    "names": [],
+    "target": "best"
+   },
+   {
+    "func": "length_of_longest",
+    "line": 7,
+    "names": [
+     "end"
+    ],
+    "target": "ch"
+   },
+   {
+    "func": "length_of_longest",
+    "line": 9,
+    "names": [
+     "ch"
+    ],
+    "target": "start"
+   },
+   {
+    "func": "length_of_longest",
+    "line": 11,
+    "names": [
+     "best",
+     "end",
+     "start"
+    ],
+    "target": "best"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

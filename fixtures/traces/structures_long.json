@@ -2,6 +2,14 @@
  "code": "nums = list(range(200))\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

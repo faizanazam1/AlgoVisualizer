@@ -2,6 +2,14 @@
  "code": "# viz: nums as raw value\nnums = [3, 1, 2]\nnums.append(4)\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 2,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [

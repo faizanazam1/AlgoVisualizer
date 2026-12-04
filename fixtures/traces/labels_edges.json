@@ -2,6 +2,14 @@
  "code": "def at(nums, k):\n    if -len(nums) <= k < len(nums):\n        return nums[k]\n    return None\n\n\nnums = [10, 20, 30]\nat(nums, 3)\nat(nums, 7)\nat(nums, -1)\nat(nums, -9)\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

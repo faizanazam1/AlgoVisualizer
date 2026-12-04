@@ -255,7 +255,7 @@ function validateIndexExpr(x: unknown, path: string, out: string[]): void {
 
 function validateHints(x: unknown, path: string, out: string[]): void {
   if (!expectObj(x, path, 'StaticHints', out)) return
-  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'magic', 'entry', 'anyFunctionCalled'], [], out)
+  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'assignments', 'magic', 'entry', 'anyFunctionCalled'], [], out)
 
   if ('indexBindings' in x && expectArray(x.indexBindings, `${path}.indexBindings`, out)) {
     x.indexBindings.forEach((b, i) => {
@@ -284,6 +284,19 @@ function validateHints(x: unknown, path: string, out: string[]): void {
       if ('lower' in f) validateIndexExpr(f.lower, `${at}.lower`, out)
       if ('upper' in f) validateIndexExpr(f.upper, `${at}.upper`, out)
       if ('stepped' in f && f.stepped !== true) out.push(`${at}.stepped: expected the literal true`)
+    })
+  }
+  if ('assignments' in x && expectArray(x.assignments, `${path}.assignments`, out)) {
+    x.assignments.forEach((a, i) => {
+      const at = `${path}.assignments[${i}]`
+      if (!expectObj(a, at, 'an assignment fact', out)) return
+      checkKeys(a, at, ['func', 'target', 'line', 'names'], [], out)
+      expectString(a.func, `${at}.func`, out)
+      expectString(a.target, `${at}.target`, out)
+      expectInt(a.line, `${at}.line`, 1, out)
+      if ('names' in a && expectArray(a.names, `${at}.names`, out)) {
+        a.names.forEach((name, j) => expectString(name, `${at}.names[${j}]`, out))
+      }
     })
   }
   if ('usage' in x && expectArray(x.usage, `${path}.usage`, out)) {

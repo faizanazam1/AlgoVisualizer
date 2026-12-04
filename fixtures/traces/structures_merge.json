@@ -2,6 +2,30 @@
  "code": "class ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ntail = ListNode(3)\nhead_a = ListNode(1, ListNode(2, tail))\nhead_b = ListNode(9, tail)\nprint(\"done\")\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "tail"
+   },
+   {
+    "func": "<module>",
+    "line": 8,
+    "names": [
+     "tail"
+    ],
+    "target": "head_a"
+   },
+   {
+    "func": "<module>",
+    "line": 9,
+    "names": [
+     "tail"
+    ],
+    "target": "head_b"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

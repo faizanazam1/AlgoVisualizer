@@ -137,6 +137,7 @@ FULL_EMPTY_HINTS = {
     "indexBindings": [],
     "subscripts": [],
     "usage": [],
+    "assignments": [],
     "magic": [],
     "entry": [],
     "anyFunctionCalled": False,

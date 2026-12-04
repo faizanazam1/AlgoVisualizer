@@ -2,6 +2,20 @@
  "code": "class Holder:\n    def __init__(self):\n        self.items = None\n\n\narr = [1, 2]\nh = Holder()\nh.items = arr\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 6,
+    "names": [],
+    "target": "arr"
+   },
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "h"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

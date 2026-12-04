@@ -1,0 +1,572 @@
+{
+ "code": "def drain(items):\n    queue = list(items)  # viz: queue as array\n    while queue:\n        queue.pop(0)\n    return items\n\n\ndef drain_plain(items):\n    line = list(items)\n    while line:\n        line.pop(0)\n    return line\n\n\nprint(drain([1, 2]))\nprint(drain_plain([3]))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "drain",
+    "line": 2,
+    "names": [
+     "items"
+    ],
+    "target": "queue"
+   },
+   {
+    "func": "drain_plain",
+    "line": 9,
+    "names": [
+     "items"
+    ],
+    "target": "line"
+   }
+  ],
+  "entry": [],
+  "indexBindings": [],
+  "magic": [
+   {
+    "line": 2,
+    "var": "queue",
+    "view": "array"
+   }
+  ],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "drain",
+    "ops": [
+     "pop(0)"
+    ],
+    "var": "queue"
+   },
+   {
+    "func": "drain_plain",
+    "ops": [
+     "pop(0)"
+    ],
+    "var": "line"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 15,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 15,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 2,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "drain",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "queue": {
+       "id": 2,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 5,
+   "returnValue": {
+    "id": 1,
+    "k": "ref"
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 16,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 16,
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "[1, 2]\n"
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "drain_plain",
+     "id": 3,
+     "line": 9,
+     "locals": {
+      "items": {
+       "id": 3,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "3": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 9,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "drain_plain",
+     "id": 3,
+     "line": 10,
+     "locals": {
+      "items": {
+       "id": 3,
+       "k": "ref"
+      },
+      "line": {
+       "id": 4,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "drain_plain",
+     "id": 3,
+     "line": 11,
+     "locals": {
+      "items": {
+       "id": 3,
+       "k": "ref"
+      },
+      "line": {
+       "id": 4,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 11,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "drain_plain",
+     "id": 3,
+     "line": 10,
+     "locals": {
+      "items": {
+       "id": 3,
+       "k": "ref"
+      },
+      "line": {
+       "id": 4,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {
+    "4": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "3": {
+     "func": "drain_plain",
+     "id": 3,
+     "line": 12,
+     "locals": {
+      "items": {
+       "id": 3,
+       "k": "ref"
+      },
+      "line": {
+       "id": 4,
+       "k": "ref"
+      }
+     },
+     "params": [
+      "items"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 12,
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 12,
+   "returnValue": {
+    "id": 4,
+    "k": "ref"
+   },
+   "stack": [
+    1,
+    3
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 16,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "[]\n"
+  }
+ ]
+}

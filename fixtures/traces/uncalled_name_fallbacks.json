@@ -2,6 +2,24 @@
  "code": "def max_window(nums, k):\n    best = 0\n    for i in range(len(nums) - k + 1):\n        best = max(best, sum(nums[i:i + k]))\n    return best\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "max_window",
+    "line": 2,
+    "names": [],
+    "target": "best"
+   },
+   {
+    "func": "max_window",
+    "line": 4,
+    "names": [
+     "best",
+     "i",
+     "k"
+    ],
+    "target": "best"
+   }
+  ],
   "entry": [
    {
     "func": "max_window",

@@ -2,6 +2,22 @@
  "code": "from collections import defaultdict\n\ngrid = [[0, 0], [0, 0]]\ngrid[1][0] = 5\ngroups = defaultdict(list)\ngroups[\"a\"].append(1)\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 3,
+    "names": [],
+    "target": "grid"
+   },
+   {
+    "func": "<module>",
+    "line": 5,
+    "names": [
+     "list"
+    ],
+    "target": "groups"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

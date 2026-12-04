@@ -2,6 +2,7 @@
  "code": "def count_islands(matrix):\n    return len(matrix)\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [],
   "entry": [
    {
     "func": "count_islands",

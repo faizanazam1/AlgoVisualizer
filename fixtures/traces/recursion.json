@@ -2,6 +2,22 @@
  "code": "def depth_sum(items, index, total=0):\n    if index == len(items):\n        return total\n    return depth_sum(items, index + 1, total + items[index])\n\n\ndef fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\n\nvalues = [3, 1, 4]\nresult = depth_sum(values, 0)\nprint(\"sum\", result)\nprint(\"fact\", fact(4))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 13,
+    "names": [],
+    "target": "values"
+   },
+   {
+    "func": "<module>",
+    "line": 14,
+    "names": [
+     "values"
+    ],
+    "target": "result"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

@@ -69,11 +69,10 @@ describe('gallery 2: Binary search (ghost cell)', () => {
 })
 
 describe('gallery 3: Longest substring without repeating characters (indexed string and hash map)', () => {
-  it('last_seen is a Card (its hash map View is ticket 14)', () => {
-    expect(cardsAt('gallery_longest_substring', 3).map((c) => c.title)).toEqual(['last_seen'])
+  it('last_seen is a Card, drawn as a hash map (ticket 14)', () => {
+    expect(cardsAt('gallery_longest_substring', 3).map((c) => [c.title, c.view])).toEqual([['last_seen', 'hashMap']])
   })
   it.todo('s is an indexed string with an array-View Card (ticket 13)')
-  it.todo('last_seen is drawn as a hash map (ticket 14)')
 })
 
 describe('gallery 4: Valid parentheses (stack)', () => {
@@ -81,8 +80,12 @@ describe('gallery 4: Valid parentheses (stack)', () => {
     expect(cardsAt('gallery_valid_parentheses', 4).map((c) => c.title)).toEqual(['pairs', 'stack'])
     expect(cardsAt('gallery_valid_parentheses', 25).every((c) => c.greyed)).toBe(true)
   })
-  it.todo('stack is drawn as a stack View (ticket 14)')
-  it.todo('pairs is drawn as a hash map (ticket 14)')
+  it('stack is drawn as a stack View (ticket 14)', () => {
+    expect(cardsAt('gallery_valid_parentheses', 4).find((c) => c.title === 'stack')?.view).toBe('stack')
+  })
+  it('pairs is drawn as a hash map (ticket 14)', () => {
+    expect(cardsAt('gallery_valid_parentheses', 4).find((c) => c.title === 'pairs')?.view).toBe('hashMap')
+  })
 })
 
 describe('gallery 5: Daily temperatures (monotonic stack)', () => {
@@ -92,10 +95,13 @@ describe('gallery 5: Daily temperatures (monotonic stack)', () => {
       { title: 'answer', view: 'array', greyed: false },
     ])
   })
-  it('stack appears as a Card with the indices it holds (its stack View is ticket 14)', () => {
-    expect(cardsAt('gallery_daily_temperatures', 4).map((c) => c.title)).toEqual(['temps', 'answer', 'stack'])
+  it('stack appears as a Card with the indices it holds, drawn as a stack View (ticket 14)', () => {
+    expect(cardsAt('gallery_daily_temperatures', 4).map((c) => [c.title, c.view])).toEqual([
+      ['temps', 'array'],
+      ['answer', 'array'],
+      ['stack', 'stack'],
+    ])
   })
-  it.todo('stack is drawn as a stack View (ticket 14)')
 })
 
 describe('gallery 6: Reverse linked list', () => {
@@ -134,7 +140,10 @@ describe('gallery 10: Level-order BFS (queue of Chips)', () => {
   it('root and levels are Cards while the queue fills', () => {
     expect(cardsAt('gallery_level_order_bfs', 26).map((c) => c.title)).toEqual(['root', 'levels'])
   })
-  it.todo('queue is drawn as a queue of Chips (tickets 14 and 17)')
+  it('queue is drawn as a queue View (ticket 14)', () => {
+    expect(cardsAt('gallery_level_order_bfs', 73).find((c) => c.title === 'queue')?.view).toBe('queue')
+  })
+  it.todo('the nodes in the queue are drawn as Chips (ticket 17)')
   it.todo('the tree is drawn as a binary tree (ticket 16)')
 })
 

@@ -90,6 +90,9 @@ export interface StaticHints {
     stepped?: true
   }[]
   usage: { func: string; var: string; ops: string[] }[]
+  // Assignments to plain names, one per (function, target, line): the names the value uses, in first-seen order
+  // (ticket 14; DESIGN.md section 6, D57). `a, b = x, y` pairs each target with its own value.
+  assignments: { func: string; target: string; line: number; names: string[] }[]
   magic: { var: string; view: string; line: number }[]
   entry: {
     func: string

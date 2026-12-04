@@ -55,7 +55,7 @@ A small drawing inside one Card that stands for a node belonging to a different 
 _Avoid_: Reference, link, token
 
 **Index binding**:
-The pairing of an index variable with an array it subscripts in a given function, such as `i` with `nums` because the code reads `nums[i]`; it decides which Card an index's Label appears on.
+The pairing of an index variable with an array it subscripts in a given function, such as `i` with `nums` because the code reads `nums[i]`; it decides which Card an index's Label appears on. A name an index is computed from, such as `lo` and `hi` in `mid = (lo + hi) // 2`, is bound to the same array too.
 _Avoid_: Pointer binding, index link
 
 **Candidate**:

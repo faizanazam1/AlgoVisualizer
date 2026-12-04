@@ -2,6 +2,20 @@
  "code": "a = b = []\na.append(1)\nb.append(2)\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "a"
+   },
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "b"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

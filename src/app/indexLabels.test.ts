@@ -204,11 +204,54 @@ describe('gallery programs as Scene tests', () => {
     const card = cardByKey(sceneAt(state, probe).canvas, 'search::nums')
     expect(card.title).toBe('nums')
     expect(rowOf(card).count).toBe(4)
-    expect(rowOf(card).labels).toEqual([{ name: 'mid', value: 2, cell: 2, text: 'mid' }])
+    // lo and hi index nums too, because mid is computed from them (D57): both are Labels on this Card.
+    expect(rowOf(card).labels).toEqual([
+      { name: 'mid', value: 2, cell: 2, text: 'mid' },
+      { name: 'lo', value: 0, cell: 0, text: 'lo' },
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+    ])
     expect(rowOf(card).reads).toEqual([2])
+    expect(sceneAt(state, probe).values.items.map((item) => item.name)).not.toEqual(expect.arrayContaining(['lo', 'hi', 'mid']))
   })
 
-  it.todo('binary search: lo and hi are Labels (hi on the ghost cell) through derived Index bindings (D57)')
+  it('binary search (D57): hi = len(nums) is a Label on the ghost cell before any probe, and lo on cell 0', () => {
+    const state = openTrace(loadFixture('gallery_binary_search'))
+    const start = stepWhere(state, (frame) => frame.func === 'search' && frame.line === 5)
+    const row = rowOf(cardByKey(sceneAt(state, start).canvas, 'search::nums'))
+    expect(row.count).toBe(4)
+    expect(row.labels).toEqual([
+      { name: 'lo', value: 0, cell: 0, text: 'lo' },
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+    ])
+  })
+
+  it('binary search (D57): at the return, lo is 4 and sits on the ghost cell, with hi beside it', () => {
+    const state = openTrace(loadFixture('gallery_binary_search'))
+    const end = stepWhere(state, (frame) => frame.func === 'search' && frame.line === 11)
+    const row = rowOf(cardByKey(sceneAt(state, end).canvas, 'search::nums'))
+    expect(row.labels).toEqual([
+      { name: 'mid', value: 3, cell: 3, text: 'mid' },
+      { name: 'lo', value: 4, cell: 4, text: 'lo' },
+      { name: 'hi', value: 4, cell: 4, text: 'hi' },
+    ])
+    expect(sceneAt(state, end).values.items.map((item) => item.name)).toEqual(['target'])
+  })
+
+  it('two-pointer scan (D57): labels reach a pointer through `k = lo` and `lo = start`, and a step through `k += step`', () => {
+    const state = openTrace(loadFixture('labels_derived'))
+    const k2 = stepWhere(state, (frame) => frame.func === 'scan' && frame.line === 5 && intOf(frame, 'k') === 2)
+    const scene = sceneAt(state, k2)
+    const row = rowOf(cardByKey(scene.canvas, 'scan::nums'))
+    const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
+    expect([...row.labels].sort(byName)).toEqual([
+      { name: 'k', value: 2, cell: 2, text: 'k' },
+      { name: 'lo', value: 0, cell: 0, text: 'lo' },
+      { name: 'start', value: 0, cell: 0, text: 'start' },
+      { name: 'step', value: 2, cell: 2, text: 'step' },
+    ])
+    expect(row.reads).toEqual([2])
+    expect(scene.values.items.map((item) => item.name)).toEqual([])
+  })
 })
 
 describe('identity keys skip self and cls (ticket 11 open item, ticket 12)', () => {

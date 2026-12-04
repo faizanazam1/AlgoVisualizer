@@ -2,6 +2,56 @@
  "code": "count = 3\nratio = 2.5\nname = \"algo\"\nflags = (True, None)\nbig = 2 ** 60\ninfinite = float(\"inf\")\nitems = [1, 2, 3]\nlookup = {\"a\": 1}\nprint(\"count is\", count)\nitems.append(count)\nlookup[\"b\"] = 2\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "count"
+   },
+   {
+    "func": "<module>",
+    "line": 2,
+    "names": [],
+    "target": "ratio"
+   },
+   {
+    "func": "<module>",
+    "line": 3,
+    "names": [],
+    "target": "name"
+   },
+   {
+    "func": "<module>",
+    "line": 4,
+    "names": [],
+    "target": "flags"
+   },
+   {
+    "func": "<module>",
+    "line": 5,
+    "names": [],
+    "target": "big"
+   },
+   {
+    "func": "<module>",
+    "line": 6,
+    "names": [],
+    "target": "infinite"
+   },
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "items"
+   },
+   {
+    "func": "<module>",
+    "line": 8,
+    "names": [],
+    "target": "lookup"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

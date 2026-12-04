@@ -6,6 +6,7 @@ import type { TraceStore } from '../trace/traceStore'
 import { VIEW_LABEL, type ViewId } from './detect'
 import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
+import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowMarks } from './labels'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
@@ -46,6 +47,35 @@ export interface RawBody {
   readonly blocks: readonly RawBlock[]
 }
 
+// A value drawn inside a container View (ticket 14; D28): plain text, or a container drawn as a mini View. Level 1 is an
+// item of the Card's own container, level 2 an item of that item, and deeper containers collapse to text.
+export type Inline =
+  | { readonly kind: 'text'; readonly text: string }
+  | { readonly kind: 'seq'; readonly type: 'list' | 'deque' | 'set'; readonly items: readonly Inline[]; readonly more: number }
+  | { readonly kind: 'map'; readonly entries: readonly HashEntry[]; readonly more: number }
+
+export interface HashEntry {
+  readonly key: string
+  readonly value: Inline
+}
+
+// One stack, queue or set row per root container, in order. `more` counts the items dropped by the cap (DESIGN.md section 9).
+export interface SeqRow {
+  readonly id: number
+  readonly items: readonly Inline[]
+  readonly more: number
+}
+
+export interface SeqBody {
+  readonly kind: 'stack' | 'queue' | 'set'
+  readonly rows: readonly SeqRow[]
+}
+
+export interface HashMapBody {
+  readonly kind: 'hashMap'
+  readonly maps: readonly { readonly id: number; readonly entries: readonly HashEntry[]; readonly more: number }[]
+}
+
 export interface CardScene {
   readonly key: string
   readonly index: number
@@ -58,7 +88,7 @@ export interface CardScene {
   readonly pinned: boolean
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | RawBody
+  readonly body: ArrayBody | RawBody | SeqBody | HashMapBody
 }
 
 export interface CanvasScene {
@@ -101,13 +131,53 @@ export function inlineText(value: Value, heap: ReadonlyMap<number, HeapObj>, dep
   return obj ? objectText(obj, heap, depth) : '<not recorded>'
 }
 
+// Containers nest inline up to this level below the Card's own container (ticket 14; D28).
+const MAX_NESTED_LEVEL = 2
+
+// A Value drawn at `level` (the Card's own container is level 0): a container at a level up to MAX_NESTED_LEVEL is a
+// mini View, deeper ones are text. Instances are never inlined; they show their class (Chips are ticket 17).
+export function inlineAt(value: Value, heap: ReadonlyMap<number, HeapObj>, level: number): Inline {
+  if (value.k !== 'ref') return { kind: 'text', text: formatValue(value) }
+  const obj = heap.get(value.id)
+  if (!obj) return { kind: 'text', text: '<not recorded>' }
+  if (obj.t === 'instance') return { kind: 'text', text: `<${obj.cls}>` }
+  if (level > MAX_NESTED_LEVEL) return { kind: 'text', text: objectText(obj, heap, MAX_INLINE_DEPTH) }
+  const more = obj.truncated ?? 0
+  if (obj.t === 'dict') {
+    const entries = obj.entries.map(([k, v]) => ({
+      key: inlineText(k, heap, MAX_INLINE_DEPTH),
+      value: inlineAt(v, heap, level + 1),
+    }))
+    return { kind: 'map', entries, more }
+  }
+  return { kind: 'seq', type: obj.t, items: obj.items.map((v) => inlineAt(v, heap, level + 1)), more }
+}
+
 function bodyAt(
   view: ViewId,
   members: readonly number[],
   roots: readonly number[],
   heap: ReadonlyMap<number, HeapObj>,
   marks: ReadonlyMap<number, RowMarks>,
-): ArrayBody | RawBody {
+): ArrayBody | RawBody | SeqBody | HashMapBody {
+  if (view === 'stack' || view === 'queue' || view === 'set') {
+    const rows = roots.flatMap((id): SeqRow[] => {
+      const obj = heap.get(id)!
+      const holds = view === 'set' ? obj.t === 'set' : isSequence(obj)
+      if (!holds || obj.t === 'instance' || obj.t === 'dict') return []
+      return [{ id, items: obj.items.map((v) => inlineAt(v, heap, 1)), more: obj.truncated ?? 0 }]
+    })
+    return { kind: view, rows }
+  }
+  if (view === 'hashMap') {
+    const maps = roots.flatMap((id) => {
+      const obj = heap.get(id)!
+      if (obj.t !== 'dict') return []
+      const entries = obj.entries.map(([k, v]) => ({ key: inlineText(k, heap, MAX_INLINE_DEPTH), value: inlineAt(v, heap, 1) }))
+      return [{ id, entries, more: obj.truncated ?? 0 }]
+    })
+    return { kind: 'hashMap', maps }
+  }
   if (view === 'array') {
     const rows: ArrayRow[] = []
     for (const id of roots) {

@@ -5,7 +5,29 @@ import type { CanvasScene, CardScene } from '../structures/cards'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
 import { ArrayView } from '../views/ArrayView'
+import { HashMapView } from '../views/HashMapView'
+import { QueueView } from '../views/QueueView'
 import { RawView } from '../views/RawView'
+import { SetView } from '../views/SetView'
+import { StackView } from '../views/StackView'
+
+// The body of a Card, drawn in its View (DESIGN.md section 7).
+function BodyView({ body }: { body: CardScene['body'] }) {
+  switch (body.kind) {
+    case 'array':
+      return <ArrayView body={body} />
+    case 'stack':
+      return <StackView body={body} />
+    case 'queue':
+      return <QueueView body={body} />
+    case 'set':
+      return <SetView body={body} />
+    case 'hashMap':
+      return <HashMapView body={body} />
+    case 'raw':
+      return <RawView body={body} />
+  }
+}
 
 function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Action> }) {
   return (
@@ -64,7 +86,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
         className="overflow-auto p-2"
         style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
       >
-        {card.body.kind === 'array' ? <ArrayView body={card.body} /> : <RawView body={card.body} />}
+        <BodyView body={card.body} />
       </div>
     </section>
   )

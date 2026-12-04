@@ -20,7 +20,15 @@ function naiveReplay(trace: Trace) {
   })
 }
 
-const EMPTY_HINTS: StaticHints = { indexBindings: [], subscripts: [], usage: [], magic: [], entry: [], anyFunctionCalled: false }
+const EMPTY_HINTS: StaticHints = {
+  indexBindings: [],
+  subscripts: [],
+  usage: [],
+  assignments: [],
+  magic: [],
+  entry: [],
+  anyFunctionCalled: false,
+}
 
 function syntheticTrace(length: number): Trace {
   const steps: Step[] = []

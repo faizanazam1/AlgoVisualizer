@@ -2,6 +2,14 @@
  "code": "class TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.children = []\n\n\nroot = TreeNode(1)\nroot.children.append(TreeNode(2))\nroot.children.append(TreeNode(3))\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "root"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

@@ -2,6 +2,30 @@
  "code": "def pick(nums, i):\n    a = nums[i * 2 // 3]\n    b = nums[min(i, 3)]\n    return a + b\n\n\nnums = [10, 20, 30, 40, 50]\nprint(pick(nums, 4))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "pick",
+    "line": 2,
+    "names": [
+     "i"
+    ],
+    "target": "a"
+   },
+   {
+    "func": "pick",
+    "line": 3,
+    "names": [
+     "i"
+    ],
+    "target": "b"
+   },
+   {
+    "func": "<module>",
+    "line": 7,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

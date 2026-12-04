@@ -2,6 +2,7 @@
  "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n\n\nNode(1)\nprint(\"done\")\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [],
   "entry": [],
   "indexBindings": [],
   "magic": [],

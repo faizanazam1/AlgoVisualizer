@@ -2,6 +2,38 @@
  "code": "# gallery: 10 | Binary Tree Level Order Traversal | Queue\nfrom collections import deque\n\n\nclass TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\n\ndef level_order(root):\n    levels = []\n    queue = deque()\n    if root is not None:\n        queue.append(root)\n    while queue:\n        level = []\n        for _ in range(len(queue)):\n            node = queue.popleft()\n            level.append(node.val)\n            if node.left is not None:\n                queue.append(node.left)\n            if node.right is not None:\n                queue.append(node.right)\n        levels.append(level)\n    return levels\n\n\nroot = TreeNode(3, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))\nprint(level_order(root))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "level_order",
+    "line": 13,
+    "names": [],
+    "target": "levels"
+   },
+   {
+    "func": "level_order",
+    "line": 14,
+    "names": [],
+    "target": "queue"
+   },
+   {
+    "func": "level_order",
+    "line": 18,
+    "names": [],
+    "target": "level"
+   },
+   {
+    "func": "level_order",
+    "line": 20,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "<module>",
+    "line": 30,
+    "names": [],
+    "target": "root"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

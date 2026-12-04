@@ -2,6 +2,28 @@
  "code": "# gallery: 5 | Daily Temperatures | Monotonic stack\ndef daily_temperatures(temps):\n    answer = [0] * len(temps)\n    stack = []\n    for day, temp in enumerate(temps):\n        while stack and temps[stack[-1]] < temp:\n            prev = stack.pop()\n            answer[prev] = day - prev\n        stack.append(day)\n    return answer\n\n\nprint(daily_temperatures([73, 74, 75, 71, 69, 72]))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "daily_temperatures",
+    "line": 3,
+    "names": [
+     "temps"
+    ],
+    "target": "answer"
+   },
+   {
+    "func": "daily_temperatures",
+    "line": 4,
+    "names": [],
+    "target": "stack"
+   },
+   {
+    "func": "daily_temperatures",
+    "line": 7,
+    "names": [],
+    "target": "prev"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

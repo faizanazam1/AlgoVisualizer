@@ -2,6 +2,14 @@
  "code": "nums = [3, 1, 2]\nnums[0] = 5\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "nums"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

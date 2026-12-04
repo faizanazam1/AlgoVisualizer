@@ -1,12 +1,20 @@
 {
  "code": "# fixture-limits: max_trace_bytes=3000\nitems = []\nfor i in range(100):\n    items.append(i)\n",
  "error": {
-  "line": 4,
+  "line": 3,
   "msg": "Stopped: the Trace went past 3000 bytes.",
   "type": "TraceSizeLimit"
  },
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 2,
+    "names": [],
+    "target": "items"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],
@@ -413,32 +421,6 @@
     }
    },
    "line": 3,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {
-      "i": {
-       "k": "prim",
-       "v": 5
-      },
-      "items": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 4,
    "stack": [
     1
    ]

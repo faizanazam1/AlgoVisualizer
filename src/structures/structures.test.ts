@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { loadFixture } from '../testing/fixtures'
 import { groupHeap } from './grouping'
-import { DETECTORS, rankCandidates, viewNamed } from './detect'
+import { DETECTORS, rankCandidates, viewNamed, type ViewId } from './detect'
 import { arraySize, clampContent, orderCards, rawLineCount, rawSize, CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from './layout'
 
 function groupOf(name: string, id: number): number[] | undefined {
@@ -31,20 +31,33 @@ describe('grouping over the whole Trace (ADR-0001)', () => {
 })
 
 describe('Candidates (D34)', () => {
+  const none = { ops: new Set<string>(), names: new Set<string>(), deque: false }
+  // The shape results, one per detector in DETECTORS order, for the Views named.
+  const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view))
+
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['array', 'raw'])
-    expect(rankCandidates([true, true], new Set())).toEqual([
+    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'raw'])
+    expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
     ])
-    expect(rankCandidates([false, true], new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
-    expect(rankCandidates([true, true], new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
+    expect(rankCandidates(fits('raw'), none, new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
+    expect(rankCandidates(fits('array', 'raw'), none, new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
   })
 
-  it('reads the view words of a magic comment and ignores views this app does not have yet', () => {
+  it('a Candidate needs its evidence as well as its shape, and a magic comment needs only its shape', () => {
+    const stackUsage = { ...none, ops: new Set(['append', 'pop']) }
+    expect(rankCandidates(fits('stack', 'array'), stackUsage, new Set())[0]).toEqual({ view: 'stack', tier: 'static' })
+    expect(rankCandidates(fits('array'), stackUsage, new Set())).toEqual([{ view: 'array', tier: 'default' }])
+    expect(rankCandidates(fits('array', 'stack'), none, new Set(['stack']))[0]).toEqual({ view: 'stack', tier: 'magic' })
+  })
+
+  it('reads the view words of a magic comment and ignores words this app does not know', () => {
     expect(viewNamed('array')).toBe('array')
     expect(viewNamed('  Raw   Value ')).toBe('raw')
-    expect(viewNamed('hash map')).toBeNull()
+    expect(viewNamed('hash   map')).toBe('hashMap')
+    expect(viewNamed('stack')).toBe('stack')
+    expect(viewNamed('grid')).toBeNull()
   })
 })
 

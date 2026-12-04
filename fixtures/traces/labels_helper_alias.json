@@ -2,6 +2,20 @@
  "code": "def both(a, b, i):\n    return a[i] + b[i]\n\n\ndef helper(arr, j):\n    return arr[j]\n\n\nxs = [5, 6, 7]\nys = [1, 2, 3]\nprint(both(xs, ys, 1))\nprint(helper(xs, 2))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 9,
+    "names": [],
+    "target": "xs"
+   },
+   {
+    "func": "<module>",
+    "line": 10,
+    "names": [],
+    "target": "ys"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

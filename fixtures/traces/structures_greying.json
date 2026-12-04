@@ -2,6 +2,26 @@
  "code": "xs = [1]\nxs.append(2)\nxs.append(3)\nxs = [7, 8]\nys = [9]\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 1,
+    "names": [],
+    "target": "xs"
+   },
+   {
+    "func": "<module>",
+    "line": 4,
+    "names": [],
+    "target": "xs"
+   },
+   {
+    "func": "<module>",
+    "line": 5,
+    "names": [],
+    "target": "ys"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

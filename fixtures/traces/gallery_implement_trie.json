@@ -2,6 +2,42 @@
  "code": "# gallery: 11 | Implement Trie | Trie\nclass TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.is_word = False\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_word = True\n\n    def search(self, word):\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                return False\n            node = node.children[ch]\n        return node.is_word\n\n\ntrie = Trie()\ntrie.insert(\"cat\")\ntrie.insert(\"car\")\nprint(trie.search(\"car\"), trie.search(\"ca\"))\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "Trie.insert",
+    "line": 13,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "Trie.insert",
+    "line": 17,
+    "names": [
+     "ch"
+    ],
+    "target": "node"
+   },
+   {
+    "func": "Trie.search",
+    "line": 21,
+    "names": [],
+    "target": "node"
+   },
+   {
+    "func": "Trie.search",
+    "line": 25,
+    "names": [
+     "ch"
+    ],
+    "target": "node"
+   },
+   {
+    "func": "<module>",
+    "line": 29,
+    "names": [],
+    "target": "trie"
+   }
+  ],
   "entry": [],
   "indexBindings": [
    {

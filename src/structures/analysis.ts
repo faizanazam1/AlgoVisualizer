@@ -4,9 +4,10 @@
 // so nothing here is worked out per Step while the user scrubs.
 import type { Frame, HeapObj, Trace } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
-import { DETECTORS, rankCandidates, viewNamed, type Candidate, type ViewId } from './detect'
+import { DETECTORS, rankCandidates, viewNamed, type Candidate, type Evidence, type ViewId } from './detect'
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
+import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -95,19 +96,54 @@ interface Working {
   rootLabel?: LabelRef
   fallbackLabel?: LabelRef
   labels: Set<string>
+  // The (function, variable) pairs of the locals that point straight at a member (ticket 14: usage is per variable).
+  refs: Map<string, LabelRef>
+  // The Heap object types among the members, over the lifetime (a deque is a runtime shape, ticket 14).
+  kinds: Set<string>
   alive: boolean[]
   size: Record<ViewId, Size>
+}
+
+const NO_SIZES: Record<ViewId, Size> = {
+  array: NO_SIZE,
+  stack: NO_SIZE,
+  queue: NO_SIZE,
+  hashMap: NO_SIZE,
+  set: NO_SIZE,
+  raw: NO_SIZE,
+}
+
+// The key of a (function, variable) pair, as the tracer's usage facts are keyed.
+function refKey(func: string, name: string): string {
+  return `${func}\u0000${name}`
+}
+
+// The static usage ops of every (function, variable) pair (tracer section 4).
+function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
+  const out = new Map<string, ReadonlySet<string>>()
+  for (const fact of trace.hints.usage) out.set(refKey(fact.func, fact.var), new Set(fact.ops))
+  return out
+}
+
+// What the code does with a Structure over its lifetime: the usage of the variables that name it (ticket 14).
+function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>): Evidence {
+  const ops = new Set<string>()
+  for (const ref of w.refs.values()) for (const op of usage.get(refKey(ref.func, ref.name)) ?? []) ops.add(op)
+  return { ops, names: w.labels, deque: w.kinds.has('deque') }
 }
 
 function analyse(trace: Trace): Analysis {
   const { structureOf, members } = groupHeap(trace.steps)
   // An array Card reserves one cell past its last item for a ghost cell (D37), when the program has Index bindings.
   const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
+  const usage = usageByVariable(trace)
   const work: Working[] = members.map(() => ({
     appearsAt: -1,
     labels: new Set<string>(),
+    refs: new Map<string, LabelRef>(),
+    kinds: new Set<string>(),
     alive: DETECTORS.map(() => true),
-    size: { array: NO_SIZE, raw: NO_SIZE },
+    size: NO_SIZES,
   }))
   const active: number[] = []
   const heap = new Map<number, HeapObj>()
@@ -148,12 +184,20 @@ function analyse(trace: Trace): Analysis {
       const { present, roots } = presentRoots(members[s], heap)
       rootsOf.set(s, new Set(roots))
       const objs = present.map((id) => heap.get(id)!)
+      const rootObjs = roots.map((id) => heap.get(id)!)
+      const shape = { members: objs, roots: rootObjs }
       DETECTORS.forEach((detector, d) => {
-        w.alive[d] = w.alive[d] && detector.holds(objs)
+        w.alive[d] = w.alive[d] && detector.fits(shape)
       })
-      const lists = roots.map((id) => heap.get(id)!).filter((obj) => obj.t === 'list')
+      for (const obj of objs) w.kinds.add(obj.t)
+      const lists = rootObjs.filter((obj) => obj.t === 'list')
+      const sequences = rootObjs.filter(isSequence)
       w.size = {
         array: maxSize(w.size.array, arraySize(lists.map((obj) => arrayCellCount(obj) + ghostCells))),
+        stack: maxSize(w.size.stack, stackSize(sequences.map((obj) => itemCount(obj)))),
+        queue: maxSize(w.size.queue, rowsSize(sequences.map((obj) => itemCount(obj)))),
+        hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
+        set: maxSize(w.size.set, rowsSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
       }
     }
@@ -167,6 +211,7 @@ function analyse(trace: Trace): Analysis {
         if (s === undefined || !rootsOf.has(s)) continue
         const w = work[s]
         w.labels.add(name)
+        w.refs.set(refKey(frame.func, name), { func: frame.func, name })
         if (!w.rootLabel && !KEY_SKIPPED.has(name) && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
       }
     }
@@ -200,7 +245,7 @@ function analyse(trace: Trace): Analysis {
       appearsAt: w.appearsAt,
       key,
       keyVar,
-      candidates: rankCandidates(w.alive, magicViews),
+      candidates: rankCandidates(w.alive, evidenceOf(w, usage), magicViews),
       size: w.size,
     }
   })

@@ -7,6 +7,7 @@
  },
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [],
   "entry": [],
   "indexBindings": [],
   "magic": [],

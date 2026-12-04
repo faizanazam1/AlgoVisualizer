@@ -2,6 +2,14 @@
  "code": "def parse(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n\n\nvalue = parse(\"x\")\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "<module>",
+    "line": 8,
+    "names": [],
+    "target": "value"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

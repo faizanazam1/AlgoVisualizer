@@ -2,6 +2,50 @@
  "code": "# gallery: 6 | Reverse Linked List | Linked list\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse_list(head):\n    prev = None\n    while head is not None:\n        following = head.next\n        head.next = prev\n        prev = head\n        head = following\n    return prev\n\n\nhead = ListNode(1, ListNode(2, ListNode(3)))\nreversed_head = reverse_list(head)\nprint(reversed_head.val)\n",
  "hints": {
   "anyFunctionCalled": true,
+  "assignments": [
+   {
+    "func": "reverse_list",
+    "line": 9,
+    "names": [],
+    "target": "prev"
+   },
+   {
+    "func": "reverse_list",
+    "line": 11,
+    "names": [],
+    "target": "following"
+   },
+   {
+    "func": "reverse_list",
+    "line": 13,
+    "names": [
+     "head"
+    ],
+    "target": "prev"
+   },
+   {
+    "func": "reverse_list",
+    "line": 14,
+    "names": [
+     "following"
+    ],
+    "target": "head"
+   },
+   {
+    "func": "<module>",
+    "line": 18,
+    "names": [],
+    "target": "head"
+   },
+   {
+    "func": "<module>",
+    "line": 19,
+    "names": [
+     "head"
+    ],
+    "target": "reversed_head"
+   }
+  ],
   "entry": [],
   "indexBindings": [],
   "magic": [],

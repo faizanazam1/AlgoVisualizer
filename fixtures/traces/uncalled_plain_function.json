@@ -2,6 +2,14 @@
  "code": "from __future__ import annotations\n\n\ndef two_sum(nums: List[int], target: int) -> List[int]:\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n",
  "hints": {
   "anyFunctionCalled": false,
+  "assignments": [
+   {
+    "func": "two_sum",
+    "line": 5,
+    "names": [],
+    "target": "seen"
+   }
+  ],
   "entry": [
    {
     "func": "two_sum",
