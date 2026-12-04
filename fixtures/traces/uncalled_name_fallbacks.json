@@ -114,9 +114,12 @@
       "name": "k"
      }
     ],
+    "kinds": [
+     "positional",
+     "positional"
+    ],
     "line": 1
    }
-  ],
-  "anyFunctionCalled": false
+  ]
  }
 }

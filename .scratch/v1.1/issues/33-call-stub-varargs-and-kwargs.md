@@ -1,6 +1,6 @@
 # 33: Call stub calls `*args` and `**kwargs` like ordinary parameters
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

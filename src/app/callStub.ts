@@ -1,9 +1,11 @@
 // Call stub choice logic (ticket 10, D11, D23, ADR-0003).
-// The tracer records static facts only (StaticHints.entry, anyFunctionCalled).
+// The tracer records static facts only (StaticHints.entry).
 // Everything here is pure: which Entry function to call, which sample to use
 // for each argument, and the text of the stub line. No Python runs here.
 
-/** Placeholder token for an argument with no sample. Run is blocked while it remains. */
+import type { ParamKind } from '../trace/types'
+
+/** Placeholder token for an argument with no sample. Run is blocked while any remains in the code. */
 export const PLACEHOLDER = '___'
 
 export interface EntryParam {
@@ -16,6 +18,8 @@ export interface EntryCandidate {
   func: string
   cls?: string
   params: EntryParam[]
+  /** One per param, in the same order (ticket 33). */
+  kinds: ParamKind[]
   line: number
 }
 
@@ -86,8 +90,8 @@ export function entryCandidates(hints: CallStubHints): EntryCandidate[] {
 
 /**
  * The Entry candidates to offer for the code in the editor, or [] when no Call stub is offered. Offered only for
- * the run that matches the current code (not stale) when no user-defined function ran (a runtime fact: the static
- * anyFunctionCalled counts calls inside bodies that never run, so it cannot decide this).
+ * the run that matches the current code (not stale) when no user-defined function ran. That is a runtime fact
+ * (Frames), not a static one: static facts also count calls inside bodies that never run.
  */
 export function offeredEntries(run: CallStubRun | null, code: string): EntryCandidate[] {
   if (run === null || run.length === 0 || run.trace.code !== code || run.userFunctionCalled) return []
@@ -106,12 +110,21 @@ export interface CallLine {
   unknown: string[]
 }
 
+/**
+ * The stub's call. `*args` and `**kwargs` get no argument (Python fills them from nothing); a keyword-only
+ * parameter is passed by keyword, because it cannot be passed by position.
+ */
 export function callLine(entry: EntryCandidate): CallLine {
   const callee = entry.cls === undefined
     ? entry.func
     : `${entry.cls}().${entry.func.slice(entry.cls.length + 1)}`
-  const args = entry.params.map(argumentSample)
-  const unknown = entry.params.filter((_, i) => args[i] === PLACEHOLDER).map((p) => p.name)
+  const passed = entry.params.flatMap((param, i) => {
+    const kind = entry.kinds[i] ?? 'positional'
+    if (kind === 'varargs' || kind === 'varkw') return []
+    return [{ name: param.name, kind, sample: argumentSample(param) }]
+  })
+  const args = passed.map(({ name, kind, sample }) => (kind === 'kwonly' ? `${name}=${sample}` : sample))
+  const unknown = passed.filter(({ sample }) => sample === PLACEHOLDER).map(({ name }) => name)
   return { text: `print(${callee}(${args.join(', ')}))`, unknown }
 }
 
@@ -129,11 +142,6 @@ export function appendCallStub(code: string, entry: EntryCandidate): AppendedCal
   const head = base === '' ? '' : `${base}\n\n`
   const line = (head.match(/\n/g)?.length ?? 0) + 1
   return { code: head + text, line, unknown }
-}
-
-/** True while the stub's line still has a placeholder, so Run must stay disabled. */
-export function stubNeedsArguments(code: string, line: number): boolean {
-  return code.split('\n')[line - 1]?.includes(PLACEHOLDER) ?? false
 }
 
 export const FILL_IN_MESSAGE = 'Fill in the highlighted arguments'

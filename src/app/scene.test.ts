@@ -19,7 +19,6 @@ const NO_HINTS: StaticHints = {
   assignments: [],
   magic: [],
   entry: [],
-  anyFunctionCalled: false,
 }
 
 // A one-Step Trace with the given Frame and heap object, to test the call stack for refs.

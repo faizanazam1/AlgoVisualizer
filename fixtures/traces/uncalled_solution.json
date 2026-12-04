@@ -144,9 +144,12 @@
       "hint": "int"
      }
     ],
+    "kinds": [
+     "positional",
+     "positional"
+    ],
     "line": 8
    }
-  ],
-  "anyFunctionCalled": true
+  ]
  }
 }

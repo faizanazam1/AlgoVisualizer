@@ -27,7 +27,6 @@ const EMPTY_HINTS: StaticHints = {
   assignments: [],
   magic: [],
   entry: [],
-  anyFunctionCalled: false,
 }
 
 function syntheticTrace(length: number): Trace {

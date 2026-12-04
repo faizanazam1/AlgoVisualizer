@@ -255,7 +255,7 @@ function validateIndexExpr(x: unknown, path: string, out: string[]): void {
 
 function validateHints(x: unknown, path: string, out: string[]): void {
   if (!expectObj(x, path, 'StaticHints', out)) return
-  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'assignments', 'magic', 'entry', 'anyFunctionCalled'], [], out)
+  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'assignments', 'magic', 'entry'], [], out)
 
   if ('indexBindings' in x && expectArray(x.indexBindings, `${path}.indexBindings`, out)) {
     x.indexBindings.forEach((b, i) => {
@@ -326,7 +326,7 @@ function validateHints(x: unknown, path: string, out: string[]): void {
     x.entry.forEach((e, i) => {
       const at = `${path}.entry[${i}]`
       if (!expectObj(e, at, 'an entry candidate', out)) return
-      checkKeys(e, at, ['func', 'params', 'line'], ['cls'], out)
+      checkKeys(e, at, ['func', 'params', 'kinds', 'line'], ['cls'], out)
       expectString(e.func, `${at}.func`, out)
       if ('cls' in e) expectString(e.cls, `${at}.cls`, out)
       expectInt(e.line, `${at}.line`, 1, out)
@@ -339,10 +339,21 @@ function validateHints(x: unknown, path: string, out: string[]): void {
           if ('hint' in param) expectString(param.hint, `${pat}.hint`, out)
         })
       }
+      if ('kinds' in e && expectArray(e.kinds, `${at}.kinds`, out)) {
+        e.kinds.forEach((kind, j) => {
+          if (!PARAM_KINDS.includes(kind as string)) {
+            out.push(`${at}.kinds[${j}]: expected positional, varargs, kwonly or varkw`)
+          }
+        })
+        if ('params' in e && Array.isArray(e.params) && e.params.length !== e.kinds.length) {
+          out.push(`${at}.kinds: expected one kind per parameter (${e.params.length})`)
+        }
+      }
     })
   }
-  if ('anyFunctionCalled' in x) expectBool(x.anyFunctionCalled, `${path}.anyFunctionCalled`, out)
 }
+
+const PARAM_KINDS: readonly string[] = ['positional', 'varargs', 'kwonly', 'varkw']
 
 // Returns every problem in x as a message with its path, or [] when x is a valid Trace.
 export function validateTrace(x: unknown): string[] {
