@@ -153,7 +153,8 @@ class HeapTable:
                 return {"k": "float", "v": "nan"}
             if math.isinf(obj):
                 return {"k": "float", "v": "inf" if obj > 0 else "-inf"}
-            return _prim(obj)
+            # Every float is tagged, so the UI can show 2.0 as "2.0" (JSON loses the ".0"). Ints stay prims.
+            return {"k": "float", "v": obj}
         if issubclass(obj_type, tuple):
             items = [self.value(x) for x in itertools.islice(tuple.__iter__(obj), self._max_items)]
             return _capped("tuple", items, _cap_count(len(obj), self._max_items))

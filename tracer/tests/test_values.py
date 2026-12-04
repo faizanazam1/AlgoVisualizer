@@ -12,7 +12,7 @@ def local_values(code):
 def test_primitives_are_inline_prims():
     _, v = local_values("a = 3\nb = 2.5\nc = 'hi'\nd = True\ne = None\n")
     assert v["a"] == {"k": "prim", "v": 3}
-    assert v["b"] == {"k": "prim", "v": 2.5}
+    assert v["b"] == {"k": "float", "v": 2.5}
     assert v["c"] == {"k": "prim", "v": "hi"}
     assert v["d"] == {"k": "prim", "v": True}
     assert v["e"] == {"k": "prim", "v": None}
@@ -35,6 +35,15 @@ def test_nan_and_infinities_are_tagged_floats():
     assert v["n"] == {"k": "float", "v": "nan"}
     assert v["i"] == {"k": "float", "v": "inf"}
     assert v["j"] == {"k": "float", "v": "-inf"}
+
+
+def test_finite_floats_are_tagged_floats_so_2_0_keeps_its_point_zero():
+    _, v = local_values("x = 2.0\ny = 2.5\nz = -0.0\nw = 1e300\nk = 7\n")
+    assert v["x"] == {"k": "float", "v": 2.0}
+    assert v["y"] == {"k": "float", "v": 2.5}
+    assert v["z"] == {"k": "float", "v": -0.0}
+    assert v["w"] == {"k": "float", "v": 1e300}
+    assert v["k"] == {"k": "prim", "v": 7}
 
 
 def test_tuples_are_inline_and_may_hold_references():

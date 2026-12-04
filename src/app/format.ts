@@ -17,6 +17,23 @@ export function pyString(text: string): string {
   return quote + out + quote
 }
 
+// A Python float repr: the shortest digits that round-trip, a ".0" on whole numbers, and exponent form
+// (1e+16, 1e-05) outside 1e-4 <= |x| < 1e16, as Python's repr does (ticket 08).
+export function pyFloat(v: number): string {
+  if (Number.isNaN(v)) return 'nan'
+  if (v === Infinity) return 'inf'
+  if (v === -Infinity) return '-inf'
+  if (v === 0) return Object.is(v, -0) ? '-0.0' : '0.0'
+  const abs = Math.abs(v)
+  if (abs >= 1e16 || abs < 1e-4) {
+    const [mantissa, exponent = '0'] = v.toExponential().split('e')
+    const e = Number(exponent)
+    return `${mantissa}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`
+  }
+  const text = String(v)
+  return Number.isInteger(v) ? `${text}.0` : text
+}
+
 function primText(v: Prim): string {
   if (v === null) return 'None'
   if (v === true) return 'True'
@@ -42,7 +59,7 @@ export function formatValue(value: Value): string {
     case 'big':
       return value.v
     case 'float':
-      return value.v
+      return typeof value.v === 'number' ? pyFloat(value.v) : value.v
     case 'tuple': {
       const items = value.items.map(formatValue)
       if (value.truncated !== undefined) items.push(more(value.truncated))

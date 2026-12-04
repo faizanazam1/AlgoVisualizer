@@ -67,6 +67,7 @@ describe('starter fixtures', () => {
     // 2**60 exactly, as decimal text (a JS number would round it).
     expect(locals.big).toEqual({ k: 'big', v: '1152921504606846976' })
     expect(locals.infinite).toEqual({ k: 'float', v: 'inf' })
+    expect(locals.ratio).toEqual({ k: 'float', v: 2.5 })
     expect(locals.name).toEqual({ k: 'prim', v: 'algo' })
     expect(trace.steps.some((step) => step.stdoutDelta === 'count is 3\n')).toBe(true)
   })

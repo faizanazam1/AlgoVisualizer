@@ -76,7 +76,7 @@
        "v": 3
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -106,7 +106,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -149,7 +149,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -196,7 +196,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -247,7 +247,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -302,7 +302,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -379,7 +379,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -454,7 +454,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },
@@ -514,7 +514,7 @@
        "v": "algo"
       },
       "ratio": {
-       "k": "prim",
+       "k": "float",
        "v": 2.5
       }
      },

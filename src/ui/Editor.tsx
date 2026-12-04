@@ -1,38 +1,51 @@
 // The code editor: CodeMirror 6 with Python highlighting and line numbers (DESIGN.md sections 8 and 10; ticket 08).
 //
-// Line marks (current line, caught and uncaught exception lines, syntax error) are CSS classes on the rendered
-// .cm-line elements. They are painted after every editor update, so they follow scrolling and re-renders. This
-// avoids importing @codemirror/view and @codemirror/state directly, which are not dependencies of this project.
+// The line marks (current line, caught and uncaught exception lines, syntax error) are real CodeMirror line
+// decorations: a StateField holds them, and the Scene's marks arrive through a StateEffect. Decorations are mapped
+// through edits and redrawn by CodeMirror, so they survive re-rendering and scrolling.
 import { useEffect, useRef } from 'react'
 import { python } from '@codemirror/lang-python'
-import { EditorView, basicSetup } from 'codemirror'
+import { StateEffect, StateField, type Text } from '@codemirror/state'
+import { Decoration, type DecorationSet, EditorView } from '@codemirror/view'
+import { basicSetup } from 'codemirror'
 import type { EditorMark, EditorMarkKind } from '../app/scene'
 
+// The class names the CSS in src/index.css styles.
 const MARK_CLASS: Record<EditorMarkKind, string> = {
   current: 'algoviz-current',
   caught: 'algoviz-caught',
   uncaught: 'algoviz-uncaught',
   syntax: 'algoviz-syntax',
 }
-const ALL_MARK_CLASSES = Object.values(MARK_CLASS)
 
-function paint(view: EditorView, marks: readonly EditorMark[]): void {
-  for (const el of view.contentDOM.querySelectorAll<HTMLElement>('.cm-line')) {
-    el.classList.remove(...ALL_MARK_CLASSES)
-    el.removeAttribute('title')
-  }
+const setMarks = StateEffect.define<readonly EditorMark[]>()
+
+function buildMarks(doc: Text, marks: readonly EditorMark[]): DecorationSet {
+  const ranges = []
   for (const mark of marks) {
-    if (mark.line < 1 || mark.line > view.state.doc.lines) continue
-    const pos = view.state.doc.line(mark.line).from
-    if (!view.visibleRanges.some((range) => pos >= range.from && pos <= range.to)) continue
-    const { node } = view.domAtPos(pos)
-    const base = node instanceof HTMLElement ? node : node.parentElement
-    const el = base?.closest<HTMLElement>('.cm-line')
-    if (!el) continue
-    el.classList.add(MARK_CLASS[mark.kind])
-    if (mark.message) el.title = mark.message
+    if (mark.line < 1 || mark.line > doc.lines) continue
+    const line = doc.line(mark.line)
+    ranges.push(
+      Decoration.line({
+        class: MARK_CLASS[mark.kind],
+        attributes: mark.message ? { title: mark.message } : undefined,
+      }).range(line.from),
+    )
   }
+  return Decoration.set(ranges, true)
 }
+
+const marksField = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(decorations, transaction) {
+    let next = decorations.map(transaction.changes)
+    for (const effect of transaction.effects) {
+      if (effect.is(setMarks)) next = buildMarks(transaction.state.doc, effect.value)
+    }
+    return next
+  },
+  provide: (field) => EditorView.decorations.from(field),
+})
 
 export function Editor({
   initialCode,
@@ -45,7 +58,6 @@ export function Editor({
 }) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
-  const marksRef = useRef<readonly EditorMark[]>(marks)
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
 
@@ -56,10 +68,10 @@ export function Editor({
       extensions: [
         basicSetup,
         python(),
+        marksField,
         EditorView.contentAttributes.of({ 'aria-label': 'Python code', 'data-testid': 'editor' }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChangeRef.current(update.state.doc.toString())
-          paint(update.view, marksRef.current)
         }),
       ],
     })
@@ -74,20 +86,16 @@ export function Editor({
   // Keyed on the content of the marks, not their identity: a new Scene after each keystroke must not re-scroll.
   const marksKey = JSON.stringify(marks)
   useEffect(() => {
-    marksRef.current = marks
     const editor = view.current
     if (!editor) return
+    const effects: StateEffect<unknown>[] = [setMarks.of(marks)]
     const current = marks.find((mark) => mark.kind !== 'syntax') ?? marks[0]
     if (current && current.line >= 1 && current.line <= editor.state.doc.lines) {
       const pos = editor.state.doc.line(current.line).from
       const visible = editor.visibleRanges.some((range) => pos >= range.from && pos <= range.to)
-      if (!visible) {
-        // Scrolling re-renders the lines; the update listener paints the marks.
-        editor.dispatch({ effects: EditorView.scrollIntoView(pos, { y: 'center' }) })
-        return
-      }
+      if (!visible) effects.push(EditorView.scrollIntoView(pos, { y: 'center' }))
     }
-    paint(editor, marks)
+    editor.dispatch({ effects })
   }, [marksKey])
 
   return <div ref={host} className="algoviz-editor min-w-0 rounded border border-neutral-300 dark:border-neutral-700" />

@@ -97,7 +97,11 @@ export function validateValue(x: unknown, path: string, out: string[] = []): str
       break
     case 'float':
       checkKeys(x, path, ['k', 'v'], [], out)
-      expectOneOf(x.v, `${path}.v`, FLOAT_TAGS, out)
+      if (typeof x.v === 'number') {
+        if (!Number.isFinite(x.v)) out.push(`${path}.v: a finite float is a number; nan and infinities are tags`)
+      } else {
+        expectOneOf(x.v, `${path}.v`, FLOAT_TAGS, out)
+      }
       break
     case 'tuple':
     case 'frozenset':

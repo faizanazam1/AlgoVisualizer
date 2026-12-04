@@ -13,7 +13,7 @@ export type Prim = number | string | boolean | null
 export type Value =
   | { k: 'prim'; v: Prim; truncated?: number }          // truncated: characters dropped from a long string
   | { k: 'big'; v: string }                             // int beyond ±2^53, as decimal text
-  | { k: 'float'; v: 'nan' | 'inf' | '-inf' }
+  | { k: 'float'; v: number | 'nan' | 'inf' | '-inf' }  // every Python float; finite ones are numbers (ticket 08)
   | { k: 'tuple'; items: Value[]; truncated?: number }  // first 200 items kept; truncated: items dropped
   | { k: 'frozenset'; items: Value[]; truncated?: number }
   | { k: 'opaque'; repr: string; truncated?: number }   // bytes, functions, anything unsupported; repr capped at 200 chars

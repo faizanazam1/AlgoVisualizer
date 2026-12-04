@@ -37,7 +37,7 @@ Constraints: $0 budget (static site on Cloudflare Workers Static Assets, free pl
 
 ### Values (D29)
 
-Immutable values are always inline, never Heap objects: primitives, tuples, frozensets. Tuples can hold references, so `(dist, node)` works. Ints above 2⁵³ are stored as text and marked `big`; NaN and ±inf are tagged; bytes and anything else unsupported (functions, modules, generators) are stored as their `repr`. Objects used as dict keys are references. Self-referencing structures work because references are by ID. Tuple aliasing is not shown (harmless, since tuples can't change).
+Immutable values are always inline, never Heap objects: primitives, tuples, frozensets. Tuples can hold references, so `(dist, node)` works. Ints above 2⁵³ are stored as text and marked `big`; every float is tagged `float` (ticket 08), finite ones carrying their number, so `2.0` is sent and shown as `2.0` (JSON itself would read it as `2`), and `prim` holds only ints, strings, booleans and None; NaN and ±inf are tagged by name; bytes and anything else unsupported (functions, modules, generators) are stored as their `repr`. Objects used as dict keys are references. Self-referencing structures work because references are by ID. Tuple aliasing is not shown (harmless, since tuples can't change).
 
 ### Implemented types (ticket 05)
 
@@ -51,7 +51,7 @@ type Prim = number | string | boolean | null;
 type Value =
   | { k: "prim"; v: Prim; truncated?: number }      // truncated: chars dropped from a long string
   | { k: "big"; v: string }                         // int beyond ±2^53, as decimal text
-  | { k: "float"; v: "nan" | "inf" | "-inf" }
+  | { k: "float"; v: number | "nan" | "inf" | "-inf" }  // every float; finite ones carry their number (ticket 08)
   | { k: "tuple"; items: Value[]; truncated?: number }      // first 200 items kept; truncated: items dropped
   | { k: "frozenset"; items: Value[]; truncated?: number }  // sorted for display; first 200 kept
   | { k: "opaque"; repr: string; truncated?: number }       // bytes, functions, anything unsupported; repr cut at 200 chars
@@ -380,4 +380,4 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).
 - Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID.
 - Graph Views, "+ Add view" and the LLM feature: after v1.
-- **Ticket 08 open items.** (a) A float with an integral value shows without `.0`: `x = 2.0` shows `x = 2`, because the Trace carries the JSON number and not the float type. Fixing it needs a tagged float in the tracer's format. (b) Not built yet: run-to-line from the gutter, Frame selection in the call stack and hover preview of a Frame (the Value strip shows the innermost Frame), play/pause (Space is a no-op), the canvas (ticket 11), and object references in the Value strip, which it counts instead of drawing. (c) Editor line marks are CSS classes painted on the rendered lines, because `@codemirror/view` and `@codemirror/state` are not direct dependencies (only `codemirror` and `@codemirror/lang-python` were approved). Real line decorations need those two packages approved. (d) The production build warns that a chunk is over 500 kB (CodeMirror and the app); there is no code splitting yet.
+- **Ticket 08 open items.** (a) Not built yet: run-to-line from the gutter, Frame selection in the call stack and hover preview of a Frame (the Value strip shows the innermost Frame), play/pause (Space is a no-op), the canvas (ticket 11), and object references in the Value strip, which it counts instead of drawing. (b) The production build warns that a chunk is over 500 kB (CodeMirror and the app); there is no code splitting yet.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Value } from '../trace/types'
-import { formatValue, pyString } from './format'
+import { formatValue, pyFloat, pyString } from './format'
 
 const prim = (v: string | number | boolean | null, truncated?: number): Value =>
   truncated === undefined ? { k: 'prim', v } : { k: 'prim', v, truncated }
@@ -16,7 +16,40 @@ describe('pyString', () => {
   })
 })
 
+describe('pyFloat', () => {
+  it('keeps the point zero on whole numbers, as Python does', () => {
+    expect(pyFloat(2)).toBe('2.0')
+    expect(pyFloat(-3)).toBe('-3.0')
+    expect(pyFloat(1e15)).toBe('1000000000000000.0')
+    expect(pyFloat(0)).toBe('0.0')
+    expect(pyFloat(-0)).toBe('-0.0')
+  })
+  it('uses the shortest round-trip digits', () => {
+    expect(pyFloat(2.5)).toBe('2.5')
+    expect(pyFloat(0.1)).toBe('0.1')
+    expect(pyFloat(1 / 3)).toBe('0.3333333333333333')
+  })
+  it('switches to exponent form outside 1e-4 <= |x| < 1e16, with a signed two-digit exponent', () => {
+    expect(pyFloat(1e16)).toBe('1e+16')
+    expect(pyFloat(1.5e16)).toBe('1.5e+16')
+    expect(pyFloat(1e300)).toBe('1e+300')
+    expect(pyFloat(0.0001)).toBe('0.0001')
+    expect(pyFloat(0.00001)).toBe('1e-05')
+    expect(pyFloat(1.5e-7)).toBe('1.5e-07')
+  })
+  it('nan and infinities by name', () => {
+    expect(pyFloat(NaN)).toBe('nan')
+    expect(pyFloat(Infinity)).toBe('inf')
+    expect(pyFloat(-Infinity)).toBe('-inf')
+  })
+})
+
 describe('formatValue', () => {
+  it('shows a float with its point zero, even though the JSON number is 2', () => {
+    expect(formatValue({ k: 'float', v: 2 })).toBe('2.0')
+    expect(formatValue({ k: 'float', v: 2.5 })).toBe('2.5')
+  })
+
   it('shows primitives the way Python does', () => {
     expect(formatValue(prim(2.5))).toBe('2.5')
     expect(formatValue(prim(3))).toBe('3')
