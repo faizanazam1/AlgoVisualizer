@@ -1,6 +1,6 @@
 # 50: Which grid a visited overlay is drawn on
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

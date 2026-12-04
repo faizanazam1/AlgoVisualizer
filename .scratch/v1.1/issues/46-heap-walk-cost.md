@@ -1,6 +1,6 @@
 # 46: The heap walk costs Steps × reachable objects
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

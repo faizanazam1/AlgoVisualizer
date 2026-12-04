@@ -1,6 +1,6 @@
 # AlgoVisualizer: Design
 
-Status: design complete, build not started (2026-12-04). Vocabulary follows [GLOSSARY.md](GLOSSARY.md); the decisions behind the architecture are in [docs/adr/](docs/adr/). Decision numbers (D1–D52) refer to the log at the end.
+Status: design complete, build not started (2026-12-04). Vocabulary follows [GLOSSARY.md](GLOSSARY.md); the decisions behind the architecture are in [docs/adr/](docs/adr/). Decision numbers (D1–D72) refer to the log at the end.
 
 ## 1. Project
 
@@ -83,6 +83,7 @@ interface Trace {
   steps: Step[];
   status: "ok" | "error" | "step_limit" | "timeout" | "size_limit" | "code_too_large";
   error?: { type: string; msg: string; line: number };   // blocked imports, input(), and limit stops (section 9)
+  notice?: { type: "TracingStopped"; line: number };    // tracing switched off before the end (ticket 47, D69)
   hints: StaticHints;
 }
 
@@ -188,6 +189,16 @@ Priority: **`# viz:` comment > static usage evidence > runtime shape > name hint
 - **Cycles:** a linked list with a cycle is drawn with an arrow back. A "tree" with a cycle falls back to the record View.
 - **Everything else** (dataclasses, `__slots__` classes, a `Graph` or `LRUCache` class): **record View**, a table of attributes; attributes pointing at nodes become Chips, containers are drawn inline.
 
+### Graphs (ticket 44, D68)
+
+A tested rule in `src/structures/graph.ts`, not yet a detector: no Candidate, Card or View exists until the graph drawing ticket registers it. Three shapes, each checked at every Step of the Structure's lifetime (D25):
+
+- **Adjacency dict.** A dict (not `Counter`) whose values are lists, sets or deques of neighbours, or dicts keyed by neighbours (weighted). A neighbour is an int or a str (not bool or float), or a tuple whose first item is one. It needs a link: at some Step a neighbour equals a key. So `defaultdict(list)` grouping anagrams is not a graph.
+- **Adjacency list.** A list of lists, sets or deques of ints (or tuples led by an int), each a valid index of the outer list at that Step, with some inner container non-empty at some Step.
+- **Node graph.** User-class nodes (with the containers they own) that either hold instances in a `neighbors`, `neighbours`, `adj`, `adjacent` or `edges` attribute, or link to their own class where the tree shape fails at some Step by a shared child, a second parent or a cycle. A Structure that is a linked list at every Step is not one.
+
+Tiers: an adjacency dict or list is at the name tier when a Label is `graph`, `adj`, `adj_list`, `adjacency`, `g`, `neighbors`, `neighbours` or `edges`, and at the fallback tier otherwise, so the hash map and the grid (runtime tier, D59) stay the defaults. A node graph is at the runtime tier, after the tree and linked list Views where those hold and before the record. Not caught: edge lists, sets of pairs (the overlay), a `Graph` class holding its adjacency dict as an attribute (D65), 0/1 matrices read as matrices.
+
 ### Index Labels (D37)
 
 - The AST pass records Index bindings per function; at runtime the array variable is resolved through the Selected Frame's locals, so a helper's `arr` that aliases the caller's `nums` puts the Label on the right Card. An index used on several arrays gets a Label on each.
@@ -202,7 +213,7 @@ On the current line, find subscripts of every array/grid Card's variable and eva
 
 ## 7. Views (D10, updated)
 
-array (also for indexed strings), stack (vertical), queue (horizontal), hash map, grid (DP table = grid + read/write highlights; visited overlay), linked list (singly, doubly, `random` arrows, cycles), binary tree, n-ary tree, trie, heap (array + mirrored tree), record, raw-value fallback. Plus the call stack panel and the recursion tree. **Graph View: not in v1.**
+array (also for indexed strings), stack (vertical), queue (horizontal), hash map, grid (DP table = grid + read/write highlights; visited overlay), linked list (singly, doubly, `random` arrows, cycles), binary tree, n-ary tree, trie, heap (array + mirrored tree), record, raw-value fallback. Plus the call stack panel and the recursion tree. **Graph View: not in v1.** Its detection rule exists (§6, ticket 44); the drawing is a later ticket.
 
 Layout: trees are hand-written (binary: x = in-order position, y = depth; n-ary/trie: leaf order); recomputed per Step, nodes animate by heap ID (D16, tree part).
 
@@ -256,7 +267,7 @@ How the limits are enforced (ticket 04). All values come from one frozen `Limits
 - **Step cap** counts Steps after same-line merging. The Step that would be number 20,001 is not recorded; the Trace keeps the first 20,000 and `error.type` is `StepLimit`.
 - **Trace size** is a running total of the JSON of each Step (plus its trailing comma), the code and the hints. A Step that would take the total past 20 MB is not recorded. The `status` and `error` fields add a few hundred bytes on top.
 - **Heap objects per Step.** Objects past the cap are left out and not marked as sent, so a later Step carries them if they are still reachable and changed. Collections are walked only up to 200 items, so objects inside items past the cap are never sent.
-- **Recursion.** The cap counts shown Frames on the Recorder's shadow stack (`<module>` included). The call that would exceed it records a `RecursionError` Step at the caller, then raises it, because raising from a trace function turns tracing off. The interpreter's own limit is set above the user limit with headroom for the tracer's callbacks, and restored after the run. If user code catches that `RecursionError`, tracing has already stopped: the run ends `ok` with the caught exception Step (`caught: true`) as its last recorded Step. Recording stops for good when the Step cap or the size cap is hit, even if user code catches `StepLimit` or `TraceSizeLimit` (both are `BaseException`s, so `except Exception` cannot catch them); the status is the limit either way.
+- **Recursion.** The cap counts shown Frames on the Recorder's shadow stack (`<module>` included). The call that would exceed it records a `RecursionError` Step at the caller, then raises it, because raising from a trace function turns tracing off. The interpreter's own limit is set above the user limit with headroom for the tracer's callbacks, and restored after the run. If user code catches that `RecursionError`, tracing has already stopped: the run ends `ok` with the caught exception Step (`caught: true`) as its last recorded Step, and the Trace carries `notice: { type: "TracingStopped", line }` naming the last recorded line, shown as a warning banner (ticket 47, D69). The same notice covers a `RecursionError` raised in hidden Frames (lambdas) and caught: the interpreter's limit is reached inside the tracer's callback, which also switches tracing off. Recording stops for good when the Step cap or the size cap is hit, even if user code catches `StepLimit` or `TraceSizeLimit` (both are `BaseException`s, so `except Exception` cannot catch them); the status is the limit either way.
 - **Limit stops** carry `error: { type: "StepLimit" | "TraceSizeLimit", msg, line }` so the banner can say why the run stopped.
 
 No warm spare worker (it would double memory use). Pyodide's interrupt buffer is not used (ADR-0004).
@@ -313,7 +324,9 @@ Each program doubles as a test asserting the expected Structures, Views and Labe
 14. Climbing stairs (1D DP) and longest common subsequence (2D DP with read highlights)
 15. Number of islands (visited overlay)
 
-Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
+16. Fibonacci with `lru_cache` (recursion tree without cache hits; ticket 49).
+
+Stretch, not added: an LRU cache. It would be drawn as one record Card with its nodes inside (ticket 40), not as a doubly linked list next to a record (ticket 49).
 
 ## 15. Stages and build process
 
@@ -409,6 +422,12 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - D64: a `# viz:` comment applies only in its enclosing function (the tracer records `func` on the magic fact, null at module level or in a class body); a module-level comment applies to the whole run (ticket 37).
 - D65: Views, Cards, Labels and `# viz:` comments follow local names only. A container reached through an attribute is part of its instance's Structure (D36, ADR-0001) and drawn in the record table, so attribute usage (`self.stack.append`) chooses no View; the tracer still records it as a dotted usage fact (ticket 39).
 - D66: a `for` target over `range(lo, hi[, step])` derives an Index binding from the names in `lo` only; the upper bound is a length (ticket 42, extends D57).
+- D67: The heap walk still checks every reachable Heap object at every Step (CPython gives Python code no notice of writes to lists, dicts, sets or attributes, so a walk of changed objects only is not possible). An object whose type, length and item objects are the same as at its last full serialisation reuses that serialisation and its child ids; sets, `__slots__` classes and objects holding an opaque Value are always serialised in full. Traces are byte-identical (ticket 46).
+- D68: Graph detection rule (§6): adjacency dicts, adjacency lists and node graphs, with the tiers there. Built as a tested rule only; the graph drawing ticket makes it a detector. "+ Add view" (ticket 43) waits for that drawing (ticket 44).
+- D69: When tracing is switched off before the code finishes (a caught `RecursionError`), the Trace carries `notice: { type: "TracingStopped", line }` and the UI shows a warning banner; `status` and `error` keep their meaning (ticket 47).
+- D70: The Value strip names the Selected Frame's variables that refer to Heap objects, "On the canvas: …" and "On hidden Cards: …", instead of counting them (ticket 48).
+- D71: A visited overlay goes on the first grid Structure that holds every pair at every Step; with two same-size grids that is the one that appeared first. Kept and pinned; `# viz:` or "View as" corrects a wrong guess (ticket 50).
+- D72: Gallery entry 16 is `lru_cache` Fibonacci; the LRU cache stretch entry is not added (ticket 49).
 
 ## 18. Open items
 
@@ -420,10 +439,10 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - `StaticHints` shape: resolved in ticket 03 (§4). The type-hint → sample table is final (§8, ticket 10).
 - **Ticket 10 open items.** (a) `StaticHints.anyFunctionCalled` (ticket 03) is still recorded but no longer decides the Call stub: a `Solution` method calling a helper sets it even when nothing runs. Decide whether to redefine or drop the field. (b) Placeholder blocking covers every `___` in the code, not only the stub's line, because the stub's line is not tracked once the user edits the code. (c) `*args` and `**kwargs` are treated as ordinary parameters: the Call stub passes one sample (or a placeholder) for each, which is not how they are called.
 - **Trace size with deep recursion: resolved in ticket 29 (D54).** Frames are delta-encoded like the heap, so `f(900)` is about 4 MB of JSON (it was 64 MB with full stacks), under the 20 MB cap. The recursion limit and Trace size still need checking against real Pyodide in the browser (the first item above).
-- The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
+- The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Made cheaper per object in ticket 46 (D67); the cost is still Steps × reachable objects (see the v1.1 tickets 43 to 51 entry below).
 - Mobile breakpoint: decided at the end of this section (ticket 28, 768 px).
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20): decided in ticket 18 (D62).
-- Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID.
+- Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID. Done: `main` is deployed by CI.
 - Graph Views, "+ Add view" and the LLM feature: after v1.
 - **Ticket 08 open items.** (a) Not built yet (Frame selection and hover preview were built in ticket 18, D61): run-to-line from the gutter, play/pause (Space is a no-op), the canvas (ticket 11), and object references in the Value strip, which it counts instead of drawing. (b) The production build warned that a chunk was over 500 kB; resolved by the code-splitting entry at the end of this section.
 
@@ -613,5 +632,15 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
   - **Ticket 39 (D65).** Not built as first decided: attribute-held containers are never Structure roots, so attribute usage has nothing to choose. Closes the attribute items of tickets 13, 14, 16 and 23 as "local names only". Reopen only with an ADR-0001 change that gives attribute-held containers Cards of their own.
   - **Tickets 40 and 41.** Kept: a record that holds a node draws it in the record's Card (pinned in `src/app/chips.test.ts`), and a heap over 200 items draws a tree as wide as its kept items, scrolling in its Card (pinned in `src/structures/heap.test.ts`). Closes ticket 17's record item and ticket 19 open items (a) and (b).
   - **Ticket 42 (D66).** For-loop targets over `range` derive bindings from the lower bound. Fixture `labels_for_range`. Closes ticket 14's for-loop item.
-  - **Open (found in ticket 36).** A list nested 2,000 deep (`t = [t]` in a loop) is traced in time that grows with the square of the depth (2.2 s on CPython for 2,000 levels, before and after v1.1), so in Pyodide it hits the 5 s timeout. Lists are Heap refs and are not cut by the depth bound; the cost is the per-Step walk of the reachable chain. Not a §9 limit, so it has a pytest (status ok on CPython) but no limits test. A fix would make the heap walk incremental.
-  - **Still open, for the user (tickets 43 to 45):** an Add view picker, graph Views, and an optional LLM explanation feature with the user's own key.
+  - **Open (found in ticket 36; made cheaper in ticket 46, still open).** A list nested 2,000 deep (`t = [t]` in a loop) is traced in time that grows with the square of the depth (2.2 s on CPython for 2,000 levels, before and after v1.1), so in Pyodide it hits the 5 s timeout. Lists are Heap refs and are not cut by the depth bound; the cost is the per-Step walk of the reachable chain. Not a §9 limit, so it has a pytest (status ok on CPython) but no limits test. A fix would make the heap walk incremental.
+  - **Tickets 43 to 45:** decided in the v1.1 tickets 43 to 51 entry below.
+- **v1.1 tickets 43 to 51 (decided with the user, 2026-12-04).** Tickets 46 to 51 triage the §18 items that no ticket had closed.
+  - **Ticket 43 (+ Add view).** Waits for graph drawing, so the picker offers graphs too. Blocked by ticket 44 and the drawing ticket after it.
+  - **Ticket 44 (D68).** Detection rule and fixtures only (`graphs_adjacency_dict`, `graphs_adjacency_list`, `graphs_clone_node`, `graphs_shared_child`); `src/structures/graph.test.ts` pins every fixture's result. Known limit for the drawing ticket to settle: a list of lists of in-range ints (a DP table, a 0/1 grid) is also an adjacency list at the fallback tier, so it would list a graph in "View as" after the grid (pinned: `gallery_longest_common_subsequence`, `grids_overlay_bfs`, `grids_overlay_outside`, `grids_overlay_two_grids`, `magic_overlay`). `structures_tree_cycle` (a binary class with a cycle) becomes a node graph at the runtime tier. `analysis.ts` gained `lifetimeOf`, a helper that sweeps one Structure's lifetime.
+  - **Ticket 45 (LLM explanation).** Set aside by the user, who may build it separately. The Claude API's TypeScript client is `@anthropic-ai/sdk` (browser use needs `dangerouslyAllowBrowser`); either it or a raw request is a new dependency or network call that needs the user's approval.
+  - **Ticket 46 (D67).** Measured on CPython 3.14.10 on the development machine, full path → fast path: `for i in range(2000): t = [t]` on one line 3.9 → 3.1 s, on two lines 6.2 → 3.9 s; a 1,000-node linked list built and walked 13.8 → 10.6 s; `f(900)` with a 2,000-item global list 0.47 → 0.31 s. A pytest counts serialisations on the linked list (the fast path must save at least 90%). The quadratic shape remains, so the deep-list and 1,000-node cases still time out in Pyodide; the gallery's small inputs are unaffected.
+  - **Ticket 47 (D69).** Closes the ticket 04 item on recursion through hidden lambdas: an uncaught one was already a `RecursionError` Step; a caught one now gets the notice. Fixture `recursion_caught_lambda`; `e2e/tracing_stopped.spec.ts`.
+  - **Ticket 48 (D70).** Closes ticket 08 item (a)'s Value strip references. Hidden means the user hid the Structure's Card; greyed Cards and Chips count as on the canvas.
+  - **Ticket 49 (D72)** and **ticket 50 (D71).** Fixtures `gallery_lru_fibonacci` and `grids_overlay_two_grids`. Close the ticket 27 stretch note and ticket 22 open item (b).
+  - **Ticket 51 (drawing overlaps: Labels under curved arrows, `random` arrows, trie edge labels).** Deferred: the user will do front-end polish separately.
+  - **Playwright port.** `playwright.config.ts` reads `PW_PORT` (default 4173), so parallel worktrees do not reuse one another's preview server.

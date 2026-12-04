@@ -1,6 +1,6 @@
 # 48: Object references in the Value strip
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 
