@@ -1,4 +1,4 @@
-# fixture-limits: max_steps=1000
+# fixture-limits: max_steps=3000
 def fib(n):
     if n < 2:
         return n

@@ -218,8 +218,9 @@ describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
     const tree = scene.recursion
     expect(tree.nodes).toHaveLength(tree.calls)
     expect(tree.nodes.filter((node) => node.onPath)).toHaveLength(scene.callStack.length - 1)
-    // The root call is the highest max_depth node: the tree's roots also include the TreeNode constructor calls, and
-    // max_depth is recursive, so its text repeats further down.
+    // Only max_depth calls are nodes: the TreeNode constructor calls are not calls (D62), so none is drawn.
+    expect(tree.nodes.every((node) => node.text.startsWith('max_depth('))).toBe(true)
+    // The root call is the highest max_depth node, and max_depth is recursive, so its text repeats further down.
     const rootOf = (drawn: Scene['recursion']) => {
       const calls = drawn.nodes.filter((node) => node.text.startsWith('max_depth('))
       return calls.find((node) => node.y === Math.min(...calls.map((n) => n.y)))!
@@ -228,6 +229,8 @@ describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
     // At the end the root call has returned the depth, 3, and the whole tree still fits.
     const last = sceneAt(trace.steps.length - 1)
     expect(rootOf(last.recursion)).toMatchObject({ text: 'max_depth(root=<TreeNode>)', status: 'returned', result: '→ 3', open: true, hidden: 0 })
+    // Its 11 calls are the whole recursion: the 15 constructor calls that built the tree are not among them.
+    expect(last.recursion.calls).toBe(11)
   })
 })
 

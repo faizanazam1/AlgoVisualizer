@@ -17,7 +17,7 @@ export function GalleryMenu({ gallery, onPick }: { gallery: Scene['gallery']; on
         if (gallery.dirty && !window.confirm(DISCARD_MESSAGE)) return
         onPick(id)
       }}
-      className="rounded border border-neutral-400 bg-white px-2 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-600 dark:bg-neutral-900"
+      className="min-h-10 min-w-0 max-w-full rounded border border-neutral-400 bg-white px-2 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 dark:border-neutral-600 dark:bg-neutral-900"
     >
       <option value="">Examples…</option>
       {gallery.options.map((option) => (

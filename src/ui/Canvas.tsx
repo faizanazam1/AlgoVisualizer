@@ -125,6 +125,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
       ))}
       <div
         data-testid="card-body"
+        data-no-swipe
         className="overflow-auto p-2"
         style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
       >

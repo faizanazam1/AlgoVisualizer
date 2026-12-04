@@ -51,6 +51,8 @@ describe('step over and step out on a hand-made Trace', () => {
 // Properties every real fixture must satisfy, in both directions (D22).
 describe.each(fixtureNames())('navigation on %s', (name) => {
   const depths = loadFixture(name).steps.map((step) => step.stack.length)
+  // Built once: rebuilding the stacks for every Step walked took seconds on a 3,000-Step fixture (ticket 18; DESIGN.md section 18).
+  const walkable = steps(depths)
   const samples = depths.map((_, k) => k)
   const last = depths.length - 1
 
@@ -61,7 +63,9 @@ describe.each(fixtureNames())('navigation on %s', (name) => {
     const passed = forward
       ? Array.from({ length: Math.max(0, t - k - 1) }, (_, i) => k + 1 + i)
       : Array.from({ length: Math.max(0, k - t - 1) }, (_, i) => t + 1 + i)
-    for (const j of passed) expect(target(depths[j])).toBe(false)
+    // One assertion for the whole walk: a 3,000-Step walk passes over millions of Steps, and an expect per Step alone took
+    // longer than Vitest's timeout (ticket 18; DESIGN.md section 18).
+    expect(passed.filter((j) => target(depths[j]))).toEqual([])
     const atEnd = t === (forward ? last : 0)
     expect(atEnd || target(depths[t])).toBe(true)
   }
@@ -69,7 +73,7 @@ describe.each(fixtureNames())('navigation on %s', (name) => {
   it('step over lands on the next Step at the same or shallower depth, or the end', () => {
     for (const k of samples) {
       for (const direction of ['forward', 'back'] as const) {
-        const t = stepOver(steps(depths), k, direction)
+        const t = stepOver(walkable, k, direction)
         checkWalk(k, t, direction, (d) => d <= depths[k])
       }
     }
@@ -78,7 +82,7 @@ describe.each(fixtureNames())('navigation on %s', (name) => {
   it('step out lands on the next Step at a shallower depth, or the end', () => {
     for (const k of samples) {
       for (const direction of ['forward', 'back'] as const) {
-        const t = stepOut(steps(depths), k, direction)
+        const t = stepOut(walkable, k, direction)
         checkWalk(k, t, direction, (d) => d < depths[k])
       }
     }

@@ -10,7 +10,7 @@ import { TRANSITION_MS } from '../structures/layout'
 const TRANSITION = `transform ${TRANSITION_MS}ms`
 
 const EDGE_STYLE: Readonly<Record<LinkKind, { stroke: string; dash?: string }>> = {
-  next: { stroke: '#404040' },
+  next: { stroke: 'currentColor' },
   prev: { stroke: '#2563eb', dash: '5 3' },
   random: { stroke: '#7c3aed', dash: '2 3' },
   other: { stroke: '#7c3aed', dash: '2 3' },
@@ -25,10 +25,10 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
       className="relative"
       style={{ width: body.width, height: body.height }}
     >
-      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible">
+      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible text-neutral-600 dark:text-neutral-400">
         <defs>
           <marker id="linked-arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="#404040" />
+            <path d="M0,0 L8,4 L0,8 z" fill="currentColor" />
           </marker>
         </defs>
         {body.edges.map((edge) => (

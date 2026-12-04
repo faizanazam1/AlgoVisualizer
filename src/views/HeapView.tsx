@@ -26,14 +26,14 @@ function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
     <div data-testid="heap" data-id={row.id} className="flex flex-col" style={{ gap: HEAP_GAP }}>
       <ArrayRowView row={row} hovered={hovered} onHover={setHovered} />
       <div data-testid="heap-tree" className="relative" style={{ width: tree.width, height: tree.height }}>
-        <svg aria-hidden="true" width={tree.width} height={tree.height} className="absolute left-0 top-0 overflow-visible">
+        <svg aria-hidden="true" width={tree.width} height={tree.height} className="absolute left-0 top-0 overflow-visible text-neutral-600 dark:text-neutral-400">
           {tree.edges.map((edge) => (
             <path
               key={`${edge.from}-${edge.to}`}
               data-testid="heap-edge"
               d={edge.d}
               fill="none"
-              stroke="#404040"
+              stroke="currentColor"
               strokeWidth={1.5}
             />
           ))}
@@ -45,8 +45,13 @@ function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
             data-index={node.index}
             data-hover={hovered === node.index ? 'true' : undefined}
             title={node.text}
+            role="button"
+            aria-label={`Heap item ${node.index}: ${node.text}`}
+            tabIndex={0}
             onMouseEnter={() => setHovered(node.index)}
             onMouseLeave={() => setHovered(null)}
+            onFocus={() => setHovered(node.index)}
+            onBlur={() => setHovered(null)}
             className="absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{
               width: HEAP_NODE_WIDTH,

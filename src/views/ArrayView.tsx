@@ -103,6 +103,12 @@ export function ArrayRowView({
                 data-hover={hovered === i ? 'true' : undefined}
                 onMouseEnter={onHover && isItem ? () => onHover(i) : undefined}
                 onMouseLeave={onHover && isItem ? () => onHover(null) : undefined}
+                // A tap or the keyboard does what hover does (ticket 28): the cell takes focus.
+                tabIndex={onHover && isItem ? 0 : undefined}
+                role={onHover && isItem ? 'button' : undefined}
+                aria-label={onHover && isItem ? `Item ${i}: ${text}` : undefined}
+                onFocus={onHover && isItem ? () => onHover(i) : undefined}
+                onBlur={onHover && isItem ? () => onHover(null) : undefined}
                 data-from={isItem && row.previous !== null ? row.from[i] : undefined}
                 data-read={read ? 'true' : undefined}
                 data-written={written ? 'true' : undefined}

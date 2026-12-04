@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Dark mode follows the system (DESIGN.md sections 10 and 18, ticket 28): native controls and scrollbars take the dark
+   scheme too. Tailwind's dark: variant is also prefers-color-scheme, so both agree. */
+:root {
+  color-scheme: light dark;
+}
+
+/* CodeMirror's own theme and highlight colours are light and fixed (basicSetup, no dark theme is bundled, and a
+   highlight style package would be a new dependency). In the dark scheme the editor is painted light and inverted; the
+   hue rotation keeps each colour's hue, so the syntax colours stay readable. */
+@media (prefers-color-scheme: dark) {
+  .algoviz-editor .cm-editor {
+    background-color: #ffffff;
+    color: #111111;
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
 /* Editor line marks (ticket 08): painted by src/ui/Editor.tsx on the rendered .cm-line elements. */
 .algoviz-editor .cm-editor {
   height: 22rem;

@@ -2,6 +2,7 @@
 // ticket 16). Nodes are keyed by Heap object id and slide to their new place in 250 ms. A trie's edges carry their key as a
 // label. A node's `parent` is not drawn; it shows on hover (the node's title). The Labels of the Selected Frame sit above
 // the node they point at, as for linked lists (ticket 15).
+import { useState } from 'react'
 import type { TreeBody } from '../structures/cards'
 import { TREE_NODE_HEIGHT, TREE_NODE_WIDTH } from '../structures/tree'
 import { TRANSITION_MS } from '../structures/layout'
@@ -10,6 +11,9 @@ const TRANSITION = `transform ${TRANSITION_MS}ms`
 
 // `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): it is drawn with a thick outline.
 export function TreeView({ body, highlight }: { body: TreeBody; highlight: number | null }) {
+  // The node a tap or the keyboard has reached: its `parent` shows as text, since a tap has no hover (ticket 28).
+  const [focused, setFocused] = useState<number | null>(null)
+  const focusedNode = body.nodes.find((node) => node.id === focused) ?? null
   return (
     <div
       data-testid="tree"
@@ -17,7 +21,7 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
       className="relative"
       style={{ width: body.width, height: body.height }}
     >
-      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible">
+      <svg aria-hidden="true" width={body.width} height={body.height} className="absolute left-0 top-0 overflow-visible text-neutral-600 dark:text-neutral-400">
         {body.edges.map((edge) => (
           <path
             key={`${edge.from}-${edge.to}`}
@@ -25,7 +29,7 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
             data-label={edge.label ?? undefined}
             d={edge.d}
             fill="none"
-            stroke="#404040"
+            stroke="currentColor"
             strokeWidth={1.5}
           />
         ))}
@@ -65,11 +69,24 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
             className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}
             title={node.title}
+            tabIndex={0}
+            role="button"
+            aria-label={node.title}
+            onFocus={() => setFocused(node.id)}
+            onBlur={() => setFocused(null)}
           >
             <span className="truncate">{node.text}</span>
           </div>
         </div>
       ))}
+      {focusedNode !== null && (
+        <p
+          data-testid="tree-detail"
+          className="absolute right-0 top-0 max-w-48 rounded border border-neutral-400 bg-white/95 px-2 py-1 text-xs dark:border-neutral-600 dark:bg-neutral-900/95"
+        >
+          {focusedNode.title}
+        </p>
+      )}
       {body.caption !== null && (
         <span data-testid="tree-caption" className="absolute left-0 top-0 whitespace-nowrap text-xs leading-4 text-neutral-600 dark:text-neutral-400">
           {body.caption}

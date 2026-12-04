@@ -158,3 +158,36 @@ describe('the drawing: the tree at a Step', () => {
     expect(tree.nodes.length).toBeLessThan(120)
   })
 })
+
+describe('constructor calls are not calls (D62)', () => {
+  // make(2) builds a Box, whose __init__ calls total(2); total recurses down to total(0).
+  const boxes = () => store('recursion_constructor')
+
+  it('a constructor is no node, and no call in the model is an __init__', () => {
+    const trace = boxes()
+    const calls = [...callsAt(trace, trace.length - 1).values()]
+    expect(calls.map((call) => call.func)).toEqual(['make', 'total', 'total', 'total'])
+    expect(recursionTreeAt(trace, trace.length - 1, null).nodes.some((node) => node.text.startsWith('Box'))).toBe(false)
+  })
+
+  it('a call made inside a constructor attaches to the nearest shown call below the constructor', () => {
+    const trace = boxes()
+    const calls = callsAt(trace, trace.length - 1)
+    const make = [...calls.values()].find((call) => call.func === 'make')!
+    const outer = calls.get(make.children[0])!
+    expect(make.parent).toBeNull()
+    expect(outer).toMatchObject({ func: 'total', parent: make.id })
+    expect(outer.children).toHaveLength(1)
+  })
+
+  it('the drawing and the count leave the constructor out', () => {
+    const trace = boxes()
+    const tree = recursionTreeAt(trace, trace.length - 1, null)
+    expect(tree.calls).toBe(4)
+    expect(tree.edges.length).toBe(3)
+    // The only root of the drawing is make(...): total is drawn below it, not below the constructor.
+    const roots = tree.nodes.filter((node) => !tree.edges.some((edge) => edge.to === node.id))
+    expect(roots.map((node) => node.text.split('(')[0])).toEqual(['make'])
+  })
+})
+

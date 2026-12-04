@@ -68,6 +68,8 @@ export interface CallStubScene {
 export interface Scene {
   editor: { marks: EditorMark[]; replacement: { code: string; seq: number } | null }
   status: string
+  // True while Pyodide or the tracer is loading (ticket 28): the page shows a progress bar for it.
+  loading: boolean
   run: { enabled: boolean; label: string }
   banners: Banner[]
   stale: boolean
@@ -234,6 +236,7 @@ export function selectScene(state: AppState): Scene {
   return {
     editor: { marks, replacement: state.codeReplacement },
     status: statusLabel(state.runner),
+    loading: state.runner.phase === 'loading-pyodide' || state.runner.phase === 'loading-tracer',
     run: {
       enabled: limit === null && placeholder === null && !state.busy,
       label: state.busy ? busyLabel : 'Run',

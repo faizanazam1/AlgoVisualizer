@@ -2,7 +2,8 @@
 // runs user code.
 //
 // A call is a user Frame (`call` events are not Steps). One call per Frame id, in call order. A cache hit under `lru_cache`
-// is never a Frame, so it is no call at all, which is what the Trace records. `<module>` is not a call.
+// is never a Frame, so it is no call at all, which is what the Trace records. `<module>` is not a call, and neither is a
+// constructor (`__init__`, D62): its calls attach to the nearest shown call below it.
 //
 // The model (`callsAt`) holds every call made up to a Step: its parent (the call below it on the stack when it was first
 // seen), its arguments (its locals at its first Step), its status and, once it has returned, its return value. A call is
@@ -47,10 +48,17 @@ interface CallFact {
 
 const indexes = new WeakMap<TraceStore, CallFact[]>()
 
+// A constructor call, by the qualified name the tracer records (`TreeNode.__init__`) or the bare one.
+export function isConstructor(func: string): boolean {
+  return func === '__init__' || func.endsWith('.__init__')
+}
+
 function buildIndex(store: TraceStore): CallFact[] {
   const calls: CallFact[] = []
   const byId = new Map<number, CallFact>()
   const modules = new Set<number>()
+  // Frame ids of constructor calls: they are not calls, so they never get a CallFact.
+  const constructors = new Set<number>()
   // Frame id -> the Step its current run on the stack began.
   const open = new Map<number, number>()
   const steps = store.trace.steps
@@ -63,16 +71,22 @@ function buildIndex(store: TraceStore): CallFact[] {
     }
     step.stack.forEach((id, depth) => {
       if (!open.has(id)) open.set(id, k)
-      if (byId.has(id) || modules.has(id)) return
+      if (byId.has(id) || modules.has(id) || constructors.has(id)) return
       const frame = step.frameDelta[id]
       if (!frame) return
       if (frame.func === '<module>') {
         modules.add(id)
         return
       }
-      // The call below this one is its parent, unless that is <module>, which is not a call.
-      const below = depth > 0 ? step.stack[depth - 1] : undefined
-      const parent = below !== undefined && byId.has(below) ? below : null
+      if (isConstructor(frame.func)) {
+        constructors.add(id)
+        return
+      }
+      // The parent is the nearest shown call below this one on the stack: <module> and constructors are skipped (D62).
+      let parent: number | null = null
+      for (let d = depth - 1; d >= 0 && parent === null; d--) {
+        if (byId.has(step.stack[d])) parent = step.stack[d]
+      }
       const fact: CallFact = {
         id,
         func: frame.func,

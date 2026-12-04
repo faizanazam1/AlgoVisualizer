@@ -93,7 +93,7 @@ export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene
 // The panel under the canvas: the calls so far, scrolled inside its box when the tree is wider or taller than it.
 export function RecursionTreePanel({ tree, dispatch }: { tree: RecursionTreeScene; dispatch: Dispatch<Action> }) {
   return (
-    <section aria-label="Recursion tree" className="min-w-0 rounded border border-neutral-300 p-3 dark:border-neutral-700">
+    <section aria-label="Recursion tree" data-no-swipe className="min-w-0 rounded border border-neutral-300 p-3 dark:border-neutral-700">
       <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
         Recursion tree{tree.calls > 0 ? ` (${tree.calls.toLocaleString('en-US')} calls so far)` : ''}
       </h2>
