@@ -69,7 +69,7 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
       className="flex flex-col gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-neutral-300 max-md:bg-white max-md:px-3 max-md:pt-2 max-md:pb-3 max-md:shadow-lg dark:max-md:border-neutral-700 dark:max-md:bg-neutral-950"
     >
       <div className="flex flex-wrap items-center gap-1 md:gap-2">
-        {button('step-out-back', '◀ Out', 'Step out, back (Shift+←)', controls.outBack, { type: 'stepOut', direction: 'back' })}
+        {button('step-out-back', '◀ Out', 'Step out, back', controls.outBack, { type: 'stepOut', direction: 'back' })}
         {button('step-over-back', '◀ Over', 'Step over, back (Shift+←)', controls.overBack, { type: 'stepOver', direction: 'back' })}
         {button('step-back', '◀ Step', 'Step back (←)', controls.back, { type: 'stepBy', direction: 'back' })}
         <span data-testid="step-label" className="min-w-0 text-center text-xs tabular-nums text-neutral-600 md:min-w-28 md:text-sm dark:text-neutral-400">
@@ -77,7 +77,7 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
         </span>
         {button('step-forward', 'Step ▶', 'Step forward (→)', controls.forward, { type: 'stepBy', direction: 'forward' })}
         {button('step-over-forward', 'Over ▶', 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
-        {button('step-out-forward', 'Out ▶', 'Step out (Shift+→)', controls.outForward, { type: 'stepOut', direction: 'forward' })}
+        {button('step-out-forward', 'Out ▶', 'Step out', controls.outForward, { type: 'stepOut', direction: 'forward' })}
         <button
           type="button"
           data-testid="play"
