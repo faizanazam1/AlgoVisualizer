@@ -49,7 +49,8 @@ def _syntax_error_trace(code, err):
     }
 
 
-def run(code: str, limits: "Limits | None" = None) -> dict:
+def run(code: str, limits: "Limits | None" = None, on_progress=None) -> dict:
+    """Trace `code`. `on_progress(steps)` is called every 1,000 committed Steps (used by the worker)."""
     if limits is None:
         limits = Limits()
     too_large = _code_too_large(code, limits)
@@ -61,4 +62,4 @@ def run(code: str, limits: "Limits | None" = None) -> dict:
     except (SyntaxError, ValueError) as err:
         return _syntax_error_trace(code, err)
     hints = static_hints(code)
-    return Recorder(limits).run(code, compiled, make_user_globals(), hints)
+    return Recorder(limits, on_progress).run(code, compiled, make_user_globals(), hints)

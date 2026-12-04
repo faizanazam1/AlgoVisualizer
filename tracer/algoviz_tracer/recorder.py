@@ -49,6 +49,8 @@ _HIDDEN_CODE_NAMES = frozenset({"<lambda>", "<genexpr>"})
 _NORMAL_EXIT_OPS = frozenset(dis.opmap[name] for name in ("RETURN_VALUE", "RETURN_CONST") if name in dis.opmap)
 _YIELD_OP = dis.opmap["YIELD_VALUE"]
 _UNSET = object()
+# on_progress is called with the committed Step count at every multiple of this (ticket 07).
+PROGRESS_EVERY = 1000
 
 
 def _frame_delta(previous, frames):
@@ -142,8 +144,9 @@ class _FrameRecord:
 
 
 class Recorder:
-    def __init__(self, limits: Limits | None = None):
+    def __init__(self, limits: Limits | None = None, on_progress=None):
         self.limits = limits if limits is not None else Limits()
+        self._on_progress = on_progress  # called with the committed Step count, never raises (ticket 07)
         self.heap = HeapTable(self.limits)
         self.stdout = CapturedStdout(self.limits.max_stdout_bytes)
         self.steps = []
@@ -401,6 +404,8 @@ class Recorder:
         self._open_line = line_key
         self._open_base = self._prev
         self._prev = frames
+        if self._on_progress is not None and len(self.steps) % PROGRESS_EVERY == 0:
+            self._on_progress(len(self.steps))
 
     def _merge_into_last(self, step, frames, text):
         """Fold a same-line event into the last Step. Built as a copy, so a refused merge changes nothing."""
