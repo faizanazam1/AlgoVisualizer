@@ -21,7 +21,7 @@ export function StackView({ body }: { body: SeqBody }) {
           {row.items.length === 0 && (
             <div
               data-testid="stack-empty"
-              className="flex items-center justify-center rounded border border-dashed border-neutral-400 text-sm text-neutral-500"
+              className="flex items-center justify-center rounded-md border border-dashed border-neutral-400 text-sm text-neutral-500"
               style={{ height: ITEM_HEIGHT }}
             >
               empty
@@ -35,7 +35,7 @@ export function StackView({ body }: { body: SeqBody }) {
                   data-testid="stack-item"
                   data-index={i}
                   data-top={top ? 'true' : undefined}
-                  className="flex h-full min-w-0 flex-1 items-center overflow-x-auto rounded border border-neutral-400 bg-white px-2 dark:border-neutral-600 dark:bg-neutral-900"
+                  className="flex h-full min-w-0 flex-1 items-center overflow-x-auto rounded-md border border-neutral-400 bg-white px-2 dark:border-neutral-600 dark:bg-neutral-900"
                   style={{ outline: top ? '2px solid #2563eb' : undefined, outlineOffset: 2 }}
                 >
                   <InlineView value={item} />

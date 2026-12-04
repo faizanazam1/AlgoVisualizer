@@ -14,7 +14,7 @@ export function QueueView({ body }: { body: SeqBody }) {
         <div key={row.id} data-testid="queue" data-id={row.id} className="flex items-start" style={{ transition: TRANSITION }}>
           {row.items.length === 0 && (
             <div
-              className="flex items-center justify-center rounded border border-dashed border-neutral-400 text-sm text-neutral-500"
+              className="flex items-center justify-center rounded-md border border-dashed border-neutral-400 text-sm text-neutral-500"
               style={{ width: QUEUE_CELL_WIDTH - 8, height: ITEM_HEIGHT }}
             >
               empty
@@ -32,7 +32,7 @@ export function QueueView({ body }: { body: SeqBody }) {
                 style={{ width: QUEUE_CELL_WIDTH }}
               >
                 <div
-                  className="flex items-center justify-center overflow-x-auto rounded border border-neutral-400 bg-white px-1 dark:border-neutral-600 dark:bg-neutral-900"
+                  className="flex items-center justify-center overflow-x-auto rounded-md border border-neutral-400 bg-white px-1 dark:border-neutral-600 dark:bg-neutral-900"
                   style={{ width: QUEUE_CELL_WIDTH - 8, height: ITEM_HEIGHT }}
                 >
                   <InlineView value={item} />

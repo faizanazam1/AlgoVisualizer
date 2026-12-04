@@ -79,10 +79,10 @@ describe('Candidates (D34)', () => {
 })
 
 describe('layout (DESIGN.md section 10)', () => {
-  it('an array is 56 px a cell, wrapping after 11 cells, and an empty list is one cell', () => {
+  it('an array is 56 px a cell, wrapping after 14 cells, and an empty list is one cell', () => {
     // A cell is 64 px tall with its Index Label line (layout.ts).
     expect(arraySize([3])).toEqual({ width: 168, height: 64 })
-    expect(arraySize([30])).toEqual({ width: 616, height: 192 })
+    expect(arraySize([30])).toEqual({ width: 784, height: 192 })
     expect(arraySize([0])).toEqual({ width: 56, height: 64 })
     expect(arraySize([])).toEqual({ width: 0, height: 0 })
   })

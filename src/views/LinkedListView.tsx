@@ -66,7 +66,7 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
             </span>
           )}
           <div
-            className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            className="flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{ width: NODE_WIDTH, height: NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}
             title={node.text}
           >

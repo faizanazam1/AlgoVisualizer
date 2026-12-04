@@ -9,6 +9,7 @@ import { StateEffect, StateField, type Text } from '@codemirror/state'
 import { Decoration, type DecorationSet, EditorView, MatchDecorator, ViewPlugin, type ViewUpdate } from '@codemirror/view'
 import { basicSetup } from 'codemirror'
 import type { EditorMark, EditorMarkKind } from '../app/scene'
+import { editorTheme } from './editorTheme'
 
 // The class names the CSS in src/index.css styles.
 const MARK_CLASS: Record<EditorMarkKind, string> = {
@@ -92,6 +93,7 @@ export function Editor({
       extensions: [
         basicSetup,
         python(),
+        editorTheme,
         marksField,
         placeholders,
         EditorView.contentAttributes.of({ 'aria-label': 'Python code', 'data-testid': 'editor' }),
@@ -147,5 +149,5 @@ export function Editor({
     editor.dispatch({ effects })
   }, [marksKey])
 
-  return <div ref={host} className="algoviz-editor min-w-0 rounded border border-neutral-300 dark:border-neutral-700" />
+  return <div ref={host} className="algoviz-editor min-w-0" />
 }

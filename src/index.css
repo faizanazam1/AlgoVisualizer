@@ -1,49 +1,118 @@
 @import "tailwindcss";
 
-/* Dark mode follows the system (DESIGN.md sections 10 and 18, ticket 28): native controls and scrollbars take the dark
-   scheme too. Tailwind's dark: variant is also prefers-color-scheme, so both agree. */
+/* The page is dark only (ticket 58, D79; replaces D45's "follows the system"). Every `dark:` style in the Views always
+   applies: the `dark` class is set on <html> in index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens (ticket 58). Surfaces step up from the page to panels to raised controls; one sky-blue accent marks what
+   is current (the line, the selected Frame, the scrubber, Play and Run). The meaning colours of the drawings (read, write,
+   band, sorted, visited) stay as the Views set them (D18). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-page: #09090b;
+  --color-panel: #111114;
+  --color-sunken: #0c0c0e;
+  --color-raised: #1a1a1e;
+  --color-line: #27272a;
+  --color-line-soft: #1e1e22;
+  --color-accent: #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-accent-ink: #04121c;
+}
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
-/* CodeMirror's own theme and highlight colours are light and fixed (basicSetup, no dark theme is bundled, and a
-   highlight style package would be a new dependency). In the dark scheme the editor is painted light and inverted; the
-   hue rotation keeps each colour's hue, so the syntax colours stay readable. */
-@media (prefers-color-scheme: dark) {
-  .algoviz-editor .cm-editor {
-    background-color: #ffffff;
-    color: #111111;
-    filter: invert(1) hue-rotate(180deg);
-  }
+body {
+  background-color: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
 }
 
-/* Editor line marks (ticket 08): painted by src/ui/Editor.tsx on the rendered .cm-line elements. */
+/* Thin, dark scrollbars inside panels and Cards. */
+* {
+  scrollbar-color: #3f3f46 transparent;
+}
+
+/* The editor (ticket 58): CodeMirror's own dark theme and highlight style live in src/ui/Editor.tsx; the height is set
+   here so the Suspense fallback can match it. */
 .algoviz-editor .cm-editor {
-  height: 22rem;
-  font-size: 14px;
+  height: var(--algoviz-editor-height, 22rem);
+  font-size: 13.5px;
 }
 .algoviz-editor .cm-scroller {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
+  line-height: 1.65;
+}
+/* JetBrains Mono draws `==`, `>=` and `!=` as single glyphs; code here is read by learners, so every character shows. */
+.font-mono,
+.algoviz-editor .cm-scroller {
+  font-variant-ligatures: none;
 }
 /* Unfilled Call stub argument (ticket 10). */
 .algoviz-placeholder {
-  background-color: rgb(245 158 11 / 0.35);
+  background-color: rgb(245 158 11 / 0.3);
   border-radius: 2px;
-  outline: 1px dashed rgb(217 119 6);
+  outline: 1px dashed rgb(251 191 36);
 }
 .cm-line.algoviz-current {
-  background-color: rgb(59 130 246 / 0.18);
+  background-color: rgb(56 189 248 / 0.13);
+  box-shadow: inset 2px 0 0 var(--color-accent);
 }
 .cm-line.algoviz-caught {
-  background-color: rgb(245 158 11 / 0.25);
+  background-color: rgb(245 158 11 / 0.18);
+  box-shadow: inset 2px 0 0 rgb(251 191 36);
 }
 .cm-line.algoviz-uncaught,
 .cm-line.algoviz-syntax {
-  text-decoration: underline wavy rgb(220 38 38);
+  text-decoration: underline wavy rgb(248 113 113);
   text-decoration-skip-ink: none;
 }
 .cm-line.algoviz-syntax {
-  background-color: rgb(220 38 38 / 0.12);
+  background-color: rgb(220 38 38 / 0.14);
+}
+
+/* The scrubber: a thin track filled up to the thumb with the accent (the fill is the --fill custom property). */
+.algoviz-scrubber {
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent-strong), var(--color-accent)) 0 / var(--fill, 0%) 100% no-repeat,
+    var(--color-line);
+  cursor: pointer;
+}
+.algoviz-scrubber:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.algoviz-scrubber::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(56 189 248 / 0.3);
+}
+.algoviz-scrubber::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(56 189 248 / 0.3);
+}
+.algoviz-scrubber:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+/* A faint dot grid behind each drawing, like a whiteboard. */
+.algoviz-dots {
+  background-color: var(--color-sunken);
+  background-image: radial-gradient(circle at 1px 1px, #232328 1px, transparent 0);
+  background-size: 22px 22px;
 }
 
 /* Card animations (ticket 24; DESIGN.md section 10). The canvas sets --algoviz-ms for the current Step: 250 ms for a

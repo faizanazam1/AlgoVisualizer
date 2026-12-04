@@ -56,17 +56,25 @@ test('every gallery program: each Card body fits its content at the first, middl
   expect(checked).toBeGreaterThan(0)
 })
 
-test('a real scrollbar is measured, and the Trie Card scrolls on its height only, with room for the vertical scrollbar (ticket 57)', async ({ page }) => {
+test('a real scrollbar is measured, and a Card over the height limit scrolls on its height only, with room for the vertical scrollbar (ticket 57)', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 900 })
   await openRunner(page)
-  const total = await pickExample(page, 'gallery_implement_trie')
+  // 100 cells wrap at 14 a row: 8 rows of 64 px, taller than the 480 px maximum and narrower than 800 px (D80). The
+  // gallery Trie served here while the limit was 320 px.
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('Control+A')
+  await page.keyboard.insertText('nums = list(range(100))\nprint(len(nums))\n')
+  await page.getByTestId('run').click()
+  const label = page.getByTestId('step-label')
+  await expect(label).toHaveText(/^Step 1 of \d+$/)
+  const total = Number((await label.textContent())?.match(/of (\d+)$/)?.[1])
   await goToStep(page, total, total)
 
   // Real scrollbars take room here: the probe is 0 only where they overlay, and this run is meant to have them.
   const scrollbar = await measureScrollbarSize(page)
   expect(scrollbar).toBeGreaterThan(0)
 
-  // The Trie is taller than the 320 px maximum, and no wider than it: it scrolls on the height only.
+  // The list is taller than the maximum, and no wider than it: it scrolls on the height only.
   const body = page.getByTestId('card-body').first()
   await expect(body).toHaveAttribute('data-clamped-height', 'true')
   await expect(body).toHaveAttribute('data-clamped-width', 'false')

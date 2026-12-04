@@ -52,7 +52,7 @@ function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
             onMouseLeave={() => setHovered(null)}
             onFocus={() => setHovered(node.index)}
             onBlur={() => setHovered(null)}
-            className="absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            className="absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{
               width: HEAP_NODE_WIDTH,
               height: HEAP_NODE_HEIGHT,

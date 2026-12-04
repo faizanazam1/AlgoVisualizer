@@ -77,7 +77,7 @@ export function GridView({ body }: { body: GridBody }) {
                 data-visited={visited ? 'true' : undefined}
                 data-queued={queued ? String(queued.order) : undefined}
                 title={text}
-                className="absolute flex items-center justify-center overflow-hidden rounded border border-neutral-400 bg-white px-1 font-mono text-sm dark:border-neutral-600 dark:bg-neutral-900"
+                className="absolute flex items-center justify-center overflow-hidden rounded-md border border-neutral-400 bg-white px-1 font-mono text-sm dark:border-neutral-600 dark:bg-neutral-900"
                 style={{
                   left: GRID_GUTTER + c * PITCH,
                   top: GRID_LABEL_LINE + r * PITCH,

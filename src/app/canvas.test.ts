@@ -168,22 +168,22 @@ describe('sizing (D26)', () => {
     expect([...sizes.get('<module>::ys')!]).toEqual(['56x64'])
   })
 
-  it('a Card is at most 640 px wide and 320 px tall of content, then scrolls inside', () => {
+  it('a Card is at most 800 px wide and 480 px tall of content, then scrolls inside (ticket 58, D80)', () => {
     const card = cardByKey(sceneAtEnd('structures_long'), '<module>::nums')
-    expect(CARD_MAX_WIDTH).toBe(640)
-    expect(CARD_MAX_HEIGHT).toBe(320)
-    // 200 cells wrap at 11 per row: 19 rows of 64 px, far taller than the maximum.
-    expect(card.size).toEqual({ width: 616, height: 320 })
+    expect(CARD_MAX_WIDTH).toBe(800)
+    expect(CARD_MAX_HEIGHT).toBe(480)
+    // 200 cells wrap at 14 per row: 15 rows of 64 px, far taller than the maximum.
+    expect(card.size).toEqual({ width: 784, height: 480 })
     expect(card.body.kind === 'array' && card.body.rows[0].cells).toHaveLength(200)
   })
 
   it('a Card is clamped on the axis it is over the maximum on, so its body scrolls there only (ticket 57, D78)', () => {
-    // The gallery Trie is taller than 320 px and no wider than 640 px: clamped on the height only.
-    const trie = onlyCardOf(sceneAtEnd('gallery_implement_trie'))
-    expect(trie.clamped).toEqual({ width: false, height: true })
-    expect(trie.size.height).toBe(CARD_MAX_HEIGHT)
-    // 200 cells: clamped on the height (the rows) and not the width, which is 616 px.
-    expect(cardByKey(sceneAtEnd('structures_long'), '<module>::nums').clamped).toEqual({ width: false, height: true })
+    // 200 cells: clamped on the height (the rows) and not the width, which is 784 px.
+    const long = cardByKey(sceneAtEnd('structures_long'), '<module>::nums')
+    expect(long.clamped).toEqual({ width: false, height: true })
+    expect(long.size.height).toBe(CARD_MAX_HEIGHT)
+    // The gallery Trie was over the old 320 px limit; it fits under 480 px, so it is clamped on neither axis.
+    expect(onlyCardOf(sceneAtEnd('gallery_implement_trie')).clamped).toEqual({ width: false, height: false })
     // A Card under both limits is clamped on neither axis.
     const small = cardByKey(sceneAtEnd('structures_greying'), '<module>::xs')
     expect(small.clamped).toEqual({ width: false, height: false })

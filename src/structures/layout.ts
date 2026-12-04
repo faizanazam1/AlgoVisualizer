@@ -3,8 +3,8 @@
 import type { HeapObj } from '../trace/types'
 
 // Decided in ticket 11 (DESIGN.md section 18): the content of a Card is at most this big, then it scrolls inside.
-export const CARD_MAX_WIDTH = 640
-export const CARD_MAX_HEIGHT = 320
+export const CARD_MAX_WIDTH = 800
+export const CARD_MAX_HEIGHT = 480
 
 export const CELL_WIDTH = 56 // one array cell with its gap
 export const CELL_BOX_HEIGHT = 40 // the cell itself

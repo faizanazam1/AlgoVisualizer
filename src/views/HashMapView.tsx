@@ -17,7 +17,7 @@ export function HashMapView({ body }: { body: HashMapBody }) {
           style={{ gap: ITEM_GAP, width: HASH_KEY_WIDTH + HASH_GAP + HASH_VALUE_WIDTH }}
         >
           {map.entries.length === 0 && (
-            <div className="flex items-center justify-center rounded border border-dashed border-neutral-400 text-sm text-neutral-500" style={{ height: ITEM_HEIGHT }}>
+            <div className="flex items-center justify-center rounded-md border border-dashed border-neutral-400 text-sm text-neutral-500" style={{ height: ITEM_HEIGHT }}>
               empty
             </div>
           )}
@@ -25,14 +25,14 @@ export function HashMapView({ body }: { body: HashMapBody }) {
             <div key={i} data-testid="hash-row" className="flex items-center" style={{ gap: HASH_GAP }}>
               <span
                 data-testid="hash-key"
-                className="flex items-center justify-center overflow-hidden rounded border border-neutral-400 bg-neutral-100 px-1 font-mono text-sm dark:border-neutral-600 dark:bg-neutral-800"
+                className="flex items-center justify-center overflow-hidden rounded-md border border-neutral-400 bg-neutral-100 px-1 font-mono text-sm dark:border-neutral-600 dark:bg-neutral-800"
                 style={{ width: HASH_KEY_WIDTH, height: ITEM_HEIGHT }}
               >
                 <span className="truncate">{entry.key}</span>
               </span>
               <span
                 data-testid="hash-value"
-                className="flex items-center overflow-x-auto rounded border border-neutral-400 bg-white px-2 dark:border-neutral-600 dark:bg-neutral-900"
+                className="flex items-center overflow-x-auto rounded-md border border-neutral-400 bg-white px-2 dark:border-neutral-600 dark:bg-neutral-900"
                 style={{ width: HASH_VALUE_WIDTH, height: ITEM_HEIGHT }}
               >
                 <InlineView value={entry.value} />

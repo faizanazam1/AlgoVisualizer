@@ -24,8 +24,8 @@ test('hovering a queue Chip highlights its node on the tree Card, and leaving cl
   await expect(highlighted).toHaveAttribute('data-id', nodeId!)
   await expect(highlighted).toContainText(text!)
 
-  // No arrows between Cards: the queue draws no SVG edges of its own.
-  await expect(queue.locator('svg path')).toHaveCount(0)
+  // No arrows between Cards: the queue's drawing has no SVG edges of its own (its header's icons are not drawings).
+  await expect(queue.getByTestId('card-body').locator('svg path')).toHaveCount(0)
 
   await page.mouse.move(0, 0)
   await expect(tree.locator('[data-testid="tree-node"][data-highlight="true"]')).toHaveCount(0)

@@ -30,16 +30,16 @@ const canvasStyle = (page: import('@playwright/test').Page) => page.getByTestId(
 
 test('Play advances Steps, Pause stops them, and the speed menu offers 0.5×, 1×, 2× and 4×', async ({ page }) => {
   await runProgram(page)
-  await expect(page.getByTestId('speed').locator('option')).toHaveText(['0.5×', '1×', '2×', '4×'])
+  await expect(page.getByTestId('speed').getByRole('radio')).toHaveText(['0.5×', '1×', '2×', '4×'])
 
   await page.getByTestId('play').click()
-  await expect(page.getByTestId('play')).toHaveText('❚❚ Pause')
+  await expect(page.getByTestId('play')).toHaveAccessibleName('Pause')
   await expect(page.getByTestId('step-label')).not.toHaveText('Step 1 of ' + (await stepCount(page)))
   // Played Steps animate for 80% of the Step interval (400 ms at 1×).
   await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 400ms')
 
   await page.getByTestId('play').click()
-  await expect(page.getByTestId('play')).toHaveText('▶ Play')
+  await expect(page.getByTestId('play')).toHaveAccessibleName('Play')
   const paused = await page.getByTestId('step-label').textContent()
   await page.waitForTimeout(700)
   await expect(page.getByTestId('step-label')).toHaveText(paused!)
@@ -47,21 +47,21 @@ test('Play advances Steps, Pause stops them, and the speed menu offers 0.5×, 1�
 
 test('Space toggles play when the page has focus, and playing to the end stops there', async ({ page }) => {
   await runProgram(page)
-  await page.getByTestId('speed').selectOption('4')
+  await page.getByTestId('speed').getByRole('radio', { name: '4×' }).click()
   await focusPage(page)
   await page.keyboard.press(' ')
-  await expect(page.getByTestId('play')).toHaveText('❚❚ Pause')
-  await expect(page.getByTestId('play')).toHaveText('▶ Play', { timeout: 15_000 })
+  await expect(page.getByTestId('play')).toHaveAccessibleName('Pause')
+  await expect(page.getByTestId('play')).toHaveAccessibleName('Play', { timeout: 15_000 })
   const count = await stepCount(page)
   await expect(page.getByTestId('step-label')).toHaveText(`Step ${count} of ${count}`)
 })
 
 test('a click on a line number plays to that line and stops on it', async ({ page }) => {
   await runProgram(page)
-  await page.getByTestId('speed').selectOption('4')
+  await page.getByTestId('speed').getByRole('radio', { name: '4×' }).click()
   await page.locator('.cm-lineNumbers .cm-gutterElement', { hasText: /^5$/ }).click()
   await expect(page.locator('.cm-line.algoviz-current')).toHaveText('nums.append(9)', { timeout: 15_000 })
-  await expect(page.getByTestId('play')).toHaveText('▶ Play')
+  await expect(page.getByTestId('play')).toHaveAccessibleName('Play')
 })
 
 test('dragging the scrubber jumps without animating; a step animates for 250 ms', async ({ page }) => {

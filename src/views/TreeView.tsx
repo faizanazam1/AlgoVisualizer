@@ -66,7 +66,7 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
             </span>
           )}
           <div
-            className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            className="flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}
             title={node.title}
             tabIndex={0}
@@ -82,7 +82,7 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
       {focusedNode !== null && (
         <p
           data-testid="tree-detail"
-          className="absolute right-0 top-0 max-w-48 rounded border border-neutral-400 bg-white/95 px-2 py-1 text-xs dark:border-neutral-600 dark:bg-neutral-900/95"
+          className="absolute right-0 top-0 max-w-48 rounded-md border border-neutral-400 bg-white/95 px-2 py-1 text-xs dark:border-neutral-600 dark:bg-neutral-900/95"
         >
           {focusedNode.title}
         </p>

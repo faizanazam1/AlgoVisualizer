@@ -1,56 +1,92 @@
-// Run button, step buttons, scrubber, playback and the Share button (DESIGN.md sections 10 and 11; tickets 08, 24 and 26; ticket 28).
-// Draws the Scene and dispatches actions.
+// Run button, step bar (step buttons, Play, scrubber, speed) and the Share button (DESIGN.md sections 10 and 11; tickets
+// 08, 24, 26, 28 and 58). Draws the Scene and dispatches actions.
 //
-// On a phone (below the md breakpoint, 768 px; DESIGN.md section 18) the step bar is fixed to the bottom of the screen: the
-// step buttons, Play and the scrubber. Above that breakpoint it is the top of the right-hand column, as before. The same
-// elements serve both layouts, so there is one set of controls and one set of test IDs.
-import { useState } from 'react'
+// On a phone (below the md breakpoint, 768 px; DESIGN.md section 18) the step bar is fixed to the bottom of the screen.
+// Above that breakpoint it is the top of the visualization column. The same elements serve both layouts, so there is one
+// set of controls and one set of test IDs.
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Link2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import type { Scene } from '../app/scene'
 import type { Action } from '../app/store'
 import { SPEEDS } from '../app/timeline'
 import { publishShareLink, SHARE_NOTE, type ShareOutcome } from './shareUrl'
+import { BUTTON, ICON, PRIMARY } from './buttons'
 
 // Writes the share link into the address bar and onto the clipboard, and says which happened.
 export function ShareButton({ share }: { share: Scene['share'] }) {
   const [outcome, setOutcome] = useState<ShareOutcome | null>(null)
   return (
-    <>
+    <span className="relative inline-flex items-center">
       <button
         type="button"
         data-testid="share"
         title="Put this code, its View choices and the current Step into the address bar as a link"
         onClick={() => void publishShareLink(share.hash).then(setOutcome)}
-        className="min-w-24 rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800"
+        className={`${BUTTON} h-9`}
       >
+        <Link2 aria-hidden="true" size={16} />
         Share
       </button>
       {outcome !== null && (
-        <span data-testid="share-note" role="status" className="text-sm text-neutral-600 dark:text-neutral-400">
+        <span
+          data-testid="share-note"
+          role="status"
+          className="absolute right-0 top-full z-40 mt-2 whitespace-nowrap rounded-lg border border-line bg-raised px-3 py-1.5 text-xs text-neutral-200 shadow-lg"
+        >
           {SHARE_NOTE[outcome]}
         </span>
       )}
-    </>
+    </span>
   )
 }
 
 export function RunButton({ run, onRun }: { run: Scene['run']; onRun: () => void }) {
   return (
-    <button
-      type="button"
-      data-testid="run"
-      disabled={!run.enabled}
-      onClick={onRun}
-      className="rounded bg-emerald-600 px-4 py-1.5 font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-neutral-400 dark:disabled:bg-neutral-600"
-    >
+    <button type="button" data-testid="run" disabled={!run.enabled} onClick={onRun} className={`${PRIMARY} h-9 shrink-0`}>
+      <Play aria-hidden="true" size={15} fill="currentColor" />
       {run.label}
     </button>
   )
 }
 
-// The step bar: step buttons, Play, the step label and the scrubber. Every button is labelled by its title (aria-label).
+// Speed as a segmented control: one radio per speed (ticket 58).
+function SpeedControl({ scene, dispatch }: { scene: Scene; dispatch: (action: Action) => void }) {
+  const disabled = !scene.play.canPlay && !scene.play.playing
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Speed"
+      data-testid="speed"
+      aria-disabled={disabled || undefined}
+      className={`flex shrink-0 rounded-lg border border-line bg-raised p-0.5 text-xs ${disabled ? 'opacity-50' : ''}`}
+    >
+      {SPEEDS.map((speed) => {
+        const chosen = scene.play.speed === speed
+        return (
+          <button
+            key={speed}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            disabled={disabled}
+            onClick={() => dispatch({ type: 'speedChosen', speed })}
+            className={`min-h-8 rounded-md px-2 tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed md:min-h-7 ${
+              chosen ? 'bg-neutral-700/70 text-neutral-50' : 'text-neutral-400 hover:text-neutral-100'
+            }`}
+          >
+            {speed}×
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// The step bar: step buttons around Play, the step label, the scrubber and the speed. Every button is labelled by its
+// title (aria-label).
 export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action: Action) => void }) {
   const { controls, step } = scene
-  const button = (testId: string, label: string, title: string, enabled: boolean, action: Action) => (
+  const button = (testId: string, icon: ReactNode, title: string, enabled: boolean, action: Action) => (
     <button
       type="button"
       data-testid={testId}
@@ -58,26 +94,22 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
       aria-label={title}
       disabled={!enabled}
       onClick={() => dispatch(action)}
-      className="min-h-10 rounded border border-neutral-300 px-1.5 py-1 text-xs hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0 md:px-2 md:text-sm dark:border-neutral-600 dark:hover:bg-neutral-800"
+      className={`${ICON} h-10 w-10 md:h-9 md:w-9`}
     >
-      {label}
+      {icon}
     </button>
   )
+  const max = Math.max(0, step.count - 1)
+  const fill = max === 0 ? 0 : (step.index / max) * 100
   return (
     <div
       data-testid="step-bar"
-      className="flex flex-col gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-neutral-300 max-md:bg-white max-md:px-3 max-md:pt-2 max-md:pb-3 max-md:shadow-lg dark:max-md:border-neutral-700 dark:max-md:bg-neutral-950"
+      className="flex flex-col gap-2 p-3 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-line max-md:bg-panel/95 max-md:pb-4 max-md:shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.7)] max-md:backdrop-blur"
     >
-      <div className="flex flex-wrap items-center gap-1 md:gap-2">
-        {button('step-out-back', '◀ Out', 'Step out, back', controls.outBack, { type: 'stepOut', direction: 'back' })}
-        {button('step-over-back', '◀ Over', 'Step over, back (Shift+←)', controls.overBack, { type: 'stepOver', direction: 'back' })}
-        {button('step-back', '◀ Step', 'Step back (←)', controls.back, { type: 'stepBy', direction: 'back' })}
-        <span data-testid="step-label" className="min-w-0 text-center text-xs tabular-nums text-neutral-600 md:min-w-28 md:text-sm dark:text-neutral-400">
-          {step.label}
-        </span>
-        {button('step-forward', 'Step ▶', 'Step forward (→)', controls.forward, { type: 'stepBy', direction: 'forward' })}
-        {button('step-over-forward', 'Over ▶', 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
-        {button('step-out-forward', 'Out ▶', 'Step out', controls.outForward, { type: 'stepOut', direction: 'forward' })}
+      <div className="flex items-center justify-between gap-0.5 rounded-xl border border-line bg-raised p-1 md:justify-start">
+        {button('step-out-back', <SkipBack aria-hidden="true" size={17} />, 'Step out, back', controls.outBack, { type: 'stepOut', direction: 'back' })}
+        {button('step-over-back', <ChevronsLeft aria-hidden="true" size={19} />, 'Step over, back (Shift+←)', controls.overBack, { type: 'stepOver', direction: 'back' })}
+        {button('step-back', <ChevronLeft aria-hidden="true" size={19} />, 'Step back (←)', controls.back, { type: 'stepBy', direction: 'back' })}
         <button
           type="button"
           data-testid="play"
@@ -86,47 +118,36 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
           aria-pressed={scene.play.playing}
           disabled={!scene.play.canPlay}
           onClick={() => dispatch({ type: 'playToggled' })}
-          className="min-h-10 min-w-20 rounded border border-neutral-300 px-1.5 py-1 text-xs hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0 md:px-2 md:text-sm dark:border-neutral-600 dark:hover:bg-neutral-800"
+          className="mx-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_4px_rgb(56_189_248/0.15)] transition-colors hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400 disabled:shadow-none"
         >
-          {scene.play.playing ? '❚❚ Pause' : '▶ Play'}
+          {scene.play.playing ? (
+            <Pause aria-hidden="true" size={18} fill="currentColor" />
+          ) : (
+            <Play aria-hidden="true" size={18} fill="currentColor" className="translate-x-px" />
+          )}
         </button>
+        {button('step-forward', <ChevronRight aria-hidden="true" size={19} />, 'Step forward (→)', controls.forward, { type: 'stepBy', direction: 'forward' })}
+        {button('step-over-forward', <ChevronsRight aria-hidden="true" size={19} />, 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
+        {button('step-out-forward', <SkipForward aria-hidden="true" size={17} />, 'Step out', controls.outForward, { type: 'stepOut', direction: 'forward' })}
       </div>
-      <input
-        type="range"
-        data-testid="scrubber"
-        aria-label="Step scrubber"
-        min={0}
-        max={Math.max(0, step.count - 1)}
-        value={step.index}
-        disabled={step.count === 0}
-        onChange={(event) => dispatch({ type: 'jumpToStep', index: Number(event.target.value) })}
-        className="min-h-8 w-full md:min-h-0"
-      />
-    </div>
-  )
-}
-
-// Speed and Share: in the right-hand column on a desktop, and in the page flow above the canvas on a phone.
-export function PlaybackRow({ scene, dispatch }: { scene: Scene; dispatch: (action: Action) => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label className="flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400">
-        Speed
-        <select
-          data-testid="speed"
-          value={scene.play.speed}
-          disabled={!scene.play.canPlay && !scene.play.playing}
-          onChange={(event) => dispatch({ type: 'speedChosen', speed: Number(event.target.value) })}
-          className="rounded border border-neutral-400 bg-white px-1 text-sm dark:border-neutral-600 dark:bg-neutral-900"
-        >
-          {SPEEDS.map((speed) => (
-            <option key={speed} value={speed}>
-              {speed}×
-            </option>
-          ))}
-        </select>
-      </label>
-      <ShareButton share={scene.share} />
+      <div className="flex min-w-0 flex-1 items-center gap-3 md:min-w-72">
+        <span data-testid="step-label" className="shrink-0 text-xs tabular-nums text-neutral-400 md:min-w-24 md:text-sm">
+          {step.label}
+        </span>
+        <input
+          type="range"
+          data-testid="scrubber"
+          aria-label="Step scrubber"
+          min={0}
+          max={max}
+          value={step.index}
+          disabled={step.count === 0}
+          onChange={(event) => dispatch({ type: 'jumpToStep', index: Number(event.target.value) })}
+          className="algoviz-scrubber min-h-1.5 w-full min-w-0 flex-1"
+          style={{ '--fill': `${fill}%` } as CSSProperties}
+        />
+        <SpeedControl scene={scene} dispatch={dispatch} />
+      </div>
     </div>
   )
 }

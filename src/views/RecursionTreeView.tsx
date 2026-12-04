@@ -5,10 +5,16 @@ import type { Action } from '../app/store'
 import { CALL_HEIGHT, CALL_WIDTH, type CallNodeScene, type RecursionTreeScene } from '../structures/recursionTree'
 
 const TONE: Record<CallNodeScene['status'], string> = {
-  active: 'border-2 border-blue-600 bg-blue-50 dark:bg-blue-950',
-  returned: 'border-neutral-400 bg-white dark:bg-neutral-900',
+  active: 'border-2 border-sky-400/80 bg-sky-500/10 text-sky-50',
+  returned: 'border border-emerald-500/40 bg-emerald-500/[0.07] text-neutral-100',
   // Dashed, and its status line says so: not colour alone.
-  raised: 'border-dashed border-red-600 bg-white dark:bg-neutral-900',
+  raised: 'border border-dashed border-red-500 bg-red-500/10 text-neutral-100',
+}
+
+const STATUS_TEXT: Record<CallNodeScene['status'], string> = {
+  active: 'text-sky-300',
+  returned: 'text-emerald-300',
+  raised: 'text-red-300',
 }
 
 function statusLine(node: CallNodeScene): string {
@@ -35,10 +41,10 @@ function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispa
         aria-label={node.onPath ? `Select ${node.text}` : node.text}
         aria-pressed={node.onPath ? node.selected : undefined}
         onClick={() => dispatch({ type: 'frameSelected', id: node.id })}
-        className={`flex h-full w-full flex-col justify-center overflow-hidden rounded px-2 text-left font-mono text-xs disabled:cursor-default ${TONE[node.status]} ${node.selected ? 'ring-2 ring-indigo-500' : ''}`}
+        className={`flex h-full w-full flex-col justify-center overflow-hidden rounded-lg px-2.5 text-left font-mono text-xs transition-colors enabled:hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default ${TONE[node.status]} ${node.selected ? 'ring-2 ring-accent ring-offset-2 ring-offset-sunken' : ''}`}
       >
         <span className="truncate">{node.selected ? `▸ ${node.text}` : node.text}</span>
-        <span className="truncate text-neutral-600 dark:text-neutral-400">{statusLine(node)}</span>
+        <span className={`truncate font-sans text-[11px] ${STATUS_TEXT[node.status]}`}>{statusLine(node)}</span>
       </button>
       {node.open !== null && (
         <button
@@ -47,7 +53,7 @@ function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispa
           data-open={node.open ? 'true' : 'false'}
           aria-label={node.open ? `Hide the calls below ${node.text}` : `Show the ${node.hidden} calls below ${node.text}`}
           onClick={() => dispatch({ type: 'callToggled', id: node.id })}
-          className="absolute -bottom-3 right-1 rounded border border-neutral-400 bg-white px-1 font-mono text-[11px] hover:bg-neutral-200 dark:bg-neutral-900 dark:hover:bg-neutral-800"
+          className="absolute -bottom-3 right-1.5 rounded-md border border-line bg-raised px-1.5 font-mono text-[11px] text-neutral-300 hover:border-neutral-500 hover:text-neutral-50"
         >
           {node.open ? '−' : `+${node.hidden} calls`}
         </button>
@@ -58,11 +64,11 @@ function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispa
 
 // The calls up to the current Step, drawn as a tree with the active path highlighted (ticket 18).
 export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene; dispatch: Dispatch<Action> }) {
-  if (tree.calls === 0) return <p className="text-sm text-neutral-500">No calls yet.</p>
+  if (tree.calls === 0) return <p className="px-1 py-2 text-sm text-neutral-500">No calls yet.</p>
   const byId = new Map(tree.nodes.map((node) => [node.id, node]))
   return (
     <div data-testid="recursion-tree" className="relative" style={{ width: tree.width, height: tree.height }}>
-      <svg width={tree.width} height={tree.height} aria-hidden="true" className="pointer-events-none absolute inset-0 text-neutral-400">
+      <svg width={tree.width} height={tree.height} aria-hidden="true" className="pointer-events-none absolute inset-0 text-neutral-600">
         {tree.edges.map((edge) => {
           const from = byId.get(edge.from)!
           const to = byId.get(edge.to)!
@@ -78,7 +84,7 @@ export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene
               d={`M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`}
               fill="none"
               stroke="currentColor"
-              strokeWidth={1}
+              strokeWidth={1.5}
             />
           )
         })}
@@ -93,12 +99,15 @@ export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene
 // The panel under the canvas: the calls so far, scrolled inside its box when the tree is wider or taller than it.
 export function RecursionTreePanel({ tree, dispatch }: { tree: RecursionTreeScene; dispatch: Dispatch<Action> }) {
   return (
-    <section aria-label="Recursion tree" data-no-swipe className="min-w-0 rounded border border-neutral-300 p-3 dark:border-neutral-700">
-      <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-        Recursion tree{tree.calls > 0 ? ` (${tree.calls.toLocaleString('en-US')} calls so far)` : ''}
+    <section aria-label="Recursion tree" data-no-swipe className="min-w-0 overflow-hidden rounded-2xl border border-line bg-panel">
+      <h2 className="flex h-10 items-center gap-2.5 border-b border-line-soft px-4">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-neutral-400">Recursion tree</span>
+        {tree.calls > 0 && <span className="text-xs text-neutral-500">{`${tree.calls.toLocaleString('en-US')} ${tree.calls === 1 ? 'call' : 'calls'} so far`}</span>}
       </h2>
-      <div className="max-h-[32rem] overflow-auto">
-        <RecursionTreeView tree={tree} dispatch={dispatch} />
+      <div className="algoviz-dots max-h-[32rem] overflow-auto px-4 py-4">
+        <div className="mx-auto w-fit">
+          <RecursionTreeView tree={tree} dispatch={dispatch} />
+        </div>
       </div>
     </section>
   )

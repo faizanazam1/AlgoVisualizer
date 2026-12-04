@@ -76,7 +76,7 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
             </span>
           )}
           <div
-            className="flex items-center justify-center overflow-hidden rounded-full border border-neutral-500 bg-white px-1 font-mono text-xs dark:bg-neutral-900"
+            className="flex items-center justify-center overflow-hidden rounded-full border border-neutral-600 bg-white px-1 font-mono text-xs dark:bg-neutral-900"
             style={{
               width: GRAPH_VERTEX_SIZE,
               height: GRAPH_VERTEX_SIZE,

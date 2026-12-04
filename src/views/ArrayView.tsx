@@ -115,7 +115,7 @@ export function ArrayRowView({
                 data-band={band ? 'true' : undefined}
                 data-sorted={sorted ? 'true' : undefined}
                 title={text}
-                className={`flex items-center justify-center overflow-hidden rounded border border-neutral-400 px-1 font-mono text-sm dark:border-neutral-600 ${
+                className={`flex items-center justify-center overflow-hidden rounded-md border border-neutral-400 px-1 font-mono text-sm dark:border-neutral-600 ${
                   sorted ? 'bg-emerald-100 dark:bg-emerald-900' : 'bg-white dark:bg-neutral-900'
                 }`}
                 style={{

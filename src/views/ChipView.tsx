@@ -16,7 +16,7 @@ export function ChipView({ id, text }: { id: number; text: string }) {
       onMouseLeave={() => hover(null)}
       onFocus={() => hover(id)}
       onBlur={() => hover(null)}
-      className="inline-flex shrink-0 items-center rounded border border-indigo-500 bg-indigo-50 px-1 font-mono text-xs text-indigo-900 focus:outline-2 focus:outline-indigo-600 dark:border-indigo-400 dark:bg-indigo-950 dark:text-indigo-100"
+      className="inline-flex shrink-0 items-center rounded-md border border-indigo-500 bg-indigo-50 px-1 font-mono text-xs text-indigo-900 focus:outline-2 focus:outline-indigo-600 dark:border-indigo-400 dark:bg-indigo-950 dark:text-indigo-100"
     >
       {text}
     </span>

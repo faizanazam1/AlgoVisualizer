@@ -4,7 +4,7 @@
 import type { Inline } from '../structures/cards'
 import { ChipView } from './ChipView'
 
-const CHIP = 'flex shrink-0 items-center rounded border border-neutral-400 px-1 font-mono text-xs dark:border-neutral-600'
+const CHIP = 'flex shrink-0 items-center rounded-md border border-neutral-400 px-1 font-mono text-xs dark:border-neutral-600'
 const BRACKETS: Record<'list' | 'deque' | 'set', [string, string]> = {
   list: ['[', ']'],
   deque: ['deque([', '])'],

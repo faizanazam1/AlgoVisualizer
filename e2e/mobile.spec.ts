@@ -1,4 +1,4 @@
-// The phone layout, dark mode and accessibility (DESIGN.md sections 10 and 18; ticket 28). The specs run at Playwright's
+// The phone layout, the dark-only theme and accessibility (DESIGN.md sections 10 and 18; ticket 28). The specs run at Playwright's
 // Pixel 7 device (412 px wide, touch, a mobile user agent) with the system in dark mode, inside the one Chromium project.
 import { devices, type Page } from '@playwright/test'
 import { PYODIDE_BASE_URL } from '../src/runner/config'
@@ -145,19 +145,27 @@ test('a tap on a tree node shows its parent, which is otherwise only a hover tit
   await expect(page.getByTestId('tree-detail')).toHaveText('8 (parent 5)')
 })
 
-test('dark mode follows the system: the page, a Card and the editor are dark', async ({ page }) => {
+// The page is dark only (ticket 58, D79): it is dark with the system in light mode too, and the editor has its own dark
+// theme rather than an inverted light one.
+test('the page is dark whatever the system scheme: the page, a Card and the editor are dark', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
   await openExample(page, 'gallery_two_sum_ii')
   await page.getByTestId('scrubber').fill((await page.getByTestId('scrubber').getAttribute('max'))!)
   await expect(page.getByTestId('card').first()).toBeVisible()
-  expect(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches')).toBe(true)
-  expect(await page.evaluate('getComputedStyle(document.documentElement).colorScheme')).toBe('light dark')
-  // Tailwind 4 colours are oklch: lightness near 0 is a dark background.
-  const lightness = (colour: string) => Number(/^oklch\(([\d.]+)/.exec(colour)![1])
-  expect(lightness(await styleOf(page, 'main', 'backgroundColor') as string)).toBeLessThan(0.2)
-  expect(lightness(await styleOf(page, '[data-testid="card"]', 'backgroundColor') as string)).toBeLessThan(0.2)
-  expect(lightness(await styleOf(page, '[data-testid="card-title"]', 'color') as string)).toBeGreaterThan(0.8)
-  // The editor is painted light and inverted, so its code is light on dark.
-  expect(await styleOf(page, '.algoviz-editor .cm-editor', 'filter')).not.toBe('none')
+  expect(await page.evaluate('matchMedia("(prefers-color-scheme: dark)").matches')).toBe(false)
+  expect(await page.evaluate('getComputedStyle(document.documentElement).colorScheme')).toBe('dark')
+  // Relative luminance of a computed colour (rgb or oklch): near 0 is dark, near 1 is light.
+  const luminance = (colour: string) => {
+    const oklch = /^oklch\(([\d.]+)/.exec(colour)
+    if (oklch) return Number(oklch[1]) ** 3
+    const [r, g, b] = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(colour)!.slice(1).map((v) => Number(v) / 255)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  expect(luminance((await styleOf(page, 'body', 'backgroundColor')) as string)).toBeLessThan(0.1)
+  expect(luminance((await styleOf(page, '[data-testid="card"]', 'backgroundColor')) as string)).toBeLessThan(0.1)
+  expect(luminance((await styleOf(page, '[data-testid="card-title"]', 'color')) as string)).toBeGreaterThan(0.6)
+  expect(await styleOf(page, '.algoviz-editor .cm-editor', 'filter')).toBe('none')
+  expect(luminance((await styleOf(page, '.algoviz-editor .cm-content', 'color')) as string)).toBeGreaterThan(0.6)
 })
 
 test('every control has an accessible name, and the step bar works from the keyboard', async ({ page }) => {
@@ -170,7 +178,7 @@ test('every control has an accessible name, and the step bar works from the keyb
   await expect(page.getByRole('button', { name: 'Step out', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
   await expect(page.getByRole('slider', { name: 'Step scrubber' })).toBeVisible()
-  await expect(page.getByRole('combobox', { name: 'Speed' })).toBeVisible()
+  await expect(page.getByRole('radiogroup', { name: 'Speed' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Hide code' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Python code' })).toBeVisible()

@@ -19,7 +19,7 @@ export function SetView({ body }: { body: SeqBody }) {
               key={i}
               data-testid="set-item"
               data-index={i}
-              className="flex items-center justify-center overflow-x-auto rounded border border-neutral-400 bg-white px-1 dark:border-neutral-600 dark:bg-neutral-900"
+              className="flex items-center justify-center overflow-x-auto rounded-md border border-neutral-400 bg-white px-1 dark:border-neutral-600 dark:bg-neutral-900"
               style={{ minWidth: QUEUE_CELL_WIDTH - 8, height: ITEM_HEIGHT }}
             >
               <InlineView value={item} />
