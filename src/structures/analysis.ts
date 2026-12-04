@@ -4,7 +4,7 @@
 // so nothing here is worked out per Step while the user scrubs.
 import type { Frame, HeapObj, Trace } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
-import { DETECTORS, rankCandidates, type Candidate, type Evidence, type ViewId } from './detect'
+import { DETECTORS, rankCandidates, type Candidate, type Evidence, type Shape, type ViewId } from './detect'
 import { appliesTo, labelKey, magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
@@ -428,4 +428,45 @@ export function analysisOf(store: TraceStore): Analysis {
   let analysis = cache.get(store)
   if (!analysis) cache.set(store, (analysis = analyse(store.trace)))
   return analysis
+}
+
+// One Structure over its whole lifetime (D25), for rules that are checked Step by Step outside the detectors (graph.ts):
+// the Shape at every Step where a member is present, and the names of the variables that point into it. Each Shape's
+// Heap holds only the Structure's own members, which is all its rules read (a member refers only to members of its
+// Structure). Nothing here is cached: it is a test and rule helper, not a per-Step path.
+export interface Lifetime {
+  readonly shapes: readonly Shape[]
+  readonly labels: ReadonlySet<string>
+}
+
+export function lifetimeOf(store: TraceStore, index: number): Lifetime {
+  const analysis = analysisOf(store)
+  const info = analysis.structures.find((s) => s.index === index)
+  if (info === undefined) return { shapes: [], labels: new Set<string>() }
+  const memberIds = new Set(info.members)
+  const heap = new Map<number, HeapObj>()
+  const frames = new Map<number, Frame>()
+  const labels = new Set<string>()
+  const shapes: Shape[] = []
+  const facts = { nodeClasses: analysis.linkClasses, classes: analysis.trees.classes, handleClasses: analysis.trees.handleClasses }
+  for (const step of store.trace.steps) {
+    for (const [key, obj] of Object.entries(step.heapDelta)) heap.set(Number(key), obj)
+    for (const [key, frame] of Object.entries(step.frameDelta)) frames.set(Number(key), frame)
+    const stack = step.stack.map((id) => frames.get(id)).filter((f): f is Frame => f !== undefined)
+    for (const frame of stack) {
+      for (const [name, value] of Object.entries(frame.locals)) if (value.k === 'ref' && memberIds.has(value.id)) labels.add(name)
+    }
+    for (const [id, owner] of reachableOwners(heap, stack)) if (memberIds.has(id)) labels.add(owner.name)
+    const present = info.members.filter((id) => heap.has(id))
+    if (present.length === 0) continue
+    const own = new Map(present.map((id) => [id, heap.get(id)!] as const))
+    const { roots } = presentRoots(info.members, own)
+    shapes.push({
+      ids: present,
+      members: present.map((id) => own.get(id)!),
+      roots: roots.map((id) => own.get(id)!),
+      ctx: { heap: own, ...facts },
+    })
+  }
+  return { shapes, labels }
 }
