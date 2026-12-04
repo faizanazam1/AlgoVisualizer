@@ -7,13 +7,13 @@ import { DETECTORS, VIEW_LABEL, type ShapeContext, type ViewId } from './detect'
 import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
 import { clampContent, maxSize, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
-import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
+import { arrayMarks, NO_ROW_MARKS, refIn, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
 import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
 import { gridMarksAt, type GridMarks } from './gridMarks'
 import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './linkedList'
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 import { structureChanges } from './changes'
-import { previewedFrameOf, selectedFrameOf } from './frames'
+import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { indexBindingsOf, type IndexBinding } from './indexBindings'
 import { edgeGeometry, graphEdgesOf, graphStepOf, type GraphPlan } from './graphLayout'
@@ -362,6 +362,7 @@ function graphBodyAt(
   heap: ReadonlyMap<number, HeapObj>,
   facts: TreeFacts,
   labelFrame: Frame | undefined,
+  moduleFrame: Frame | undefined,
   bindings: readonly IndexBinding[],
 ): { body: GraphBody; labelled: string[] } {
   const step = graphStepOf(plan.kind, roots.map((id) => heap.get(id)!), present, heap)
@@ -379,13 +380,16 @@ function graphBodyAt(
       if (value.k === 'ref' && presentSet.has(value.id) && drawn.has(String(value.id))) label(String(value.id), name)
     }
   } else if (labelFrame !== undefined) {
-    // The Selected Frame's names that point at a member of this graph: the ones a subscript may name.
-    const pointing = new Set(locals.filter(([, value]) => value.k === 'ref' && presentSet.has(value.id)).map(([name]) => name))
+    // A binding's array points at this graph when it resolves (local first, then global, D77) to a member of it.
+    const points = (array: string) => {
+      const id = refIn(labelFrame, array, heap, moduleFrame)
+      return id !== null && presentSet.has(id)
+    }
     for (const [name, value] of locals) {
       if (value.k !== 'prim') continue
       const id = inlineText(value, heap, 1)
       if (!drawn.has(id)) continue
-      const subscripts = bindings.some((b) => b.func === labelFrame.func && b.index === name && b.dim === undefined && pointing.has(b.array))
+      const subscripts = bindings.some((b) => b.func === labelFrame.func && b.index === name && b.dim === undefined && points(b.array))
       if (!subscripts) continue
       label(id, name)
       labelled.push(name)
@@ -609,6 +613,7 @@ export function canvasAt(
   const selected = selectedFrameOf(stack, selectedId)
   // The Frame whose Labels are drawn: the Selected Frame, or the one previewed in its place.
   const labelFrame = previewedFrameOf(stack, selected, previewId) ?? selected
+  const moduleFrame = moduleFrameOf(stack)
   const reached = reachableOwners(heap, stack)
 
   // First pass: which Cards are drawn and how (their bodies need the Index Labels of the array rows below).
@@ -776,7 +781,7 @@ export function canvasAt(
     if (drawn === 'graph') {
       const plan = infoOf.get(card.key)?.graph
       if (plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
-      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, bindings)
+      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, moduleFrame, bindings)
       graphLabelled.push(...drawn.labelled)
       return { ...card, body: drawn.body }
     }

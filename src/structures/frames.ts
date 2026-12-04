@@ -12,6 +12,11 @@ export function selectedFrameOf(frames: readonly Frame[], chosen: number | null)
   return found ?? frames[frames.length - 1]
 }
 
+// The module Frame of a stack: the `<module>` Frame, whose locals are the globals (D77). Undefined when it is not on the stack.
+export function moduleFrameOf(frames: readonly Frame[]): Frame | undefined {
+  return frames.find((frame) => frame.func === '<module>')
+}
+
 // The Frame whose Labels are previewed (faded) while the pointer is on it: the hovered Frame, when it is on the stack and is
 // not the Selected Frame. Null when there is nothing to preview.
 export function previewedFrameOf(frames: readonly Frame[], selected: Frame, hovered: number | null): Frame | null {

@@ -51,6 +51,12 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
   graphs_shared_child: {
     'build::shared': 'runtime',
   },
+  // A global adjacency dict named `graph`, indexed by the BFS (ticket 56): the module's dict is the graph, by name.
+  labels_global_graph: {
+    '<module>::graph': 'name',
+    'bfs::seen': null,
+    'bfs::queue': null,
+  },
 }
 
 // Existing fixtures whose Structures get a graph tier, each with its reason. Any other `name` or `runtime` graph tier fails

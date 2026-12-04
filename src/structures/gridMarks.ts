@@ -5,6 +5,7 @@
 // the 1-D reads (labels.ts), so no user code runs again.
 import type { Frame, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
+import { moduleFrameOf } from './frames'
 import { indexBindingsOf } from './indexBindings'
 import { evaluateIndex, placeLabel, refIn, type IndexLabel } from './labels'
 import { inGrid, pairOf, type GridMatrix } from './grid'
@@ -85,14 +86,15 @@ export function gridMarksAt(
   if (!selected || grids.size === 0) return NONE
   const heap = store.heapAt(k)
   const hints = store.trace.hints
+  const moduleFrame = moduleFrameOf(store.stackAt(k))
   const rowLabels = new Map<number, IndexLabel[]>()
   const colLabels = new Map<number, IndexLabel[]>()
   const reads = new Map<number, Set<string>>()
   const labelled = new Set<string>()
 
-  // The grid a dotted name refers to in the Selected Frame, if that grid is drawn at this Step.
+  // The grid a dotted name refers to in the Selected Frame (or a global, D77), if that grid is drawn at this Step.
   const gridOf = (dotted: string): number | null => {
-    const id = refIn(selected, dotted, heap)
+    const id = refIn(selected, dotted, heap, moduleFrame)
     return id !== null && grids.has(id) ? id : null
   }
 

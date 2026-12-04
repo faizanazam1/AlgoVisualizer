@@ -1,0 +1,741 @@
+{
+ "code": "nums = [4, 1, 3]\n\n\ndef total_of():\n    total = 0\n    for i in range(len(nums)):\n        total += nums[i]\n    return total\n\n\ndef shadowed():\n    nums = [7, 8]\n    total = 0\n    for i in range(len(nums)):\n        total += nums[i]\n    return total\n\n\nprint(total_of())\nprint(shadowed())\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 11,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 19,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 0
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 4
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 4
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 5
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 5
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 8
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_of",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "total": {
+       "k": "prim",
+       "v": 8
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 8
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 20,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   },
+   "stdoutDelta": "8\n"
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 12,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 8
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 13,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 15,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 0
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 7
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 15,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 7
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 15
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "shadowed",
+     "params": [],
+     "line": 16,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "total": {
+       "k": "prim",
+       "v": 15
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 15
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 20,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "15\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "total_of",
+    "index": "i",
+    "array": "nums",
+    "line": 7,
+    "kind": "index"
+   },
+   {
+    "func": "shadowed",
+    "index": "i",
+    "array": "nums",
+    "line": 15,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "total_of",
+    "array": "nums",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   },
+   {
+    "func": "shadowed",
+    "array": "nums",
+    "line": 15,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "total_of",
+    "var": "nums",
+    "ops": [
+     "len",
+     "subscript"
+    ]
+   },
+   {
+    "func": "shadowed",
+    "var": "nums",
+    "ops": [
+     "len",
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "nums",
+    "line": 1,
+    "names": []
+   },
+   {
+    "func": "total_of",
+    "target": "total",
+    "line": 5,
+    "names": []
+   },
+   {
+    "func": "total_of",
+    "target": "total",
+    "line": 7,
+    "names": [
+     "i"
+    ]
+   },
+   {
+    "func": "shadowed",
+    "target": "nums",
+    "line": 12,
+    "names": []
+   },
+   {
+    "func": "shadowed",
+    "target": "total",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "shadowed",
+    "target": "total",
+    "line": 15,
+    "names": [
+     "i"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": []
+ }
+}

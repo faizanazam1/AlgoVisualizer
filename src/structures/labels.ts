@@ -7,6 +7,7 @@
 // highlights are the grid View's job (ticket 21).
 import type { Frame, HeapObj, IndexExpr, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
+import { moduleFrameOf } from './frames'
 import { indexBindingsOf } from './indexBindings'
 import { stringRefKey } from './strings'
 
@@ -113,9 +114,11 @@ export function evaluateIndex(expr: IndexExpr, locals: Readonly<Record<string, V
 
 // The Heap object a dotted name refers to in a Frame (`nums`, or `self.arr` through an instance attribute), or null.
 // A parameter that aliases the caller's array resolves to the same object, so its Labels land on the right Card.
-export function refIn(frame: Frame, dotted: string, heap: ReadonlyMap<number, HeapObj>): number | null {
+// The head of the name resolves as Python does (D77): the Frame's own local, else the module Frame's local (the global)
+// when `moduleFrame` is given. The rest of a dotted name follows the attributes as before.
+export function refIn(frame: Frame, dotted: string, heap: ReadonlyMap<number, HeapObj>, moduleFrame?: Frame): number | null {
   const [head, ...attrs] = dotted.split('.')
-  let value: Value | undefined = frame.locals[head]
+  let value: Value | undefined = frame.locals[head] ?? moduleFrame?.locals[head]
   for (const attr of attrs) {
     if (value?.k !== 'ref') return null
     const obj = heap.get(value.id)
@@ -152,13 +155,14 @@ export function arrayMarks(
   if (!selected || rows.size === 0) return NO_MARKS
   const heap = store.heapAt(k)
   const hints = store.trace.hints
+  const moduleFrame = moduleFrameOf(store.stackAt(k))
   const labelled = new Set<string>()
   const labels = new Map<RowId, IndexLabel[]>()
   const bands = new Map<RowId, Band[]>()
   const reads = new Map<RowId, Set<number>>()
 
   const rowOf = (dotted: string): RowId | null => {
-    const id = refIn(selected, dotted, heap)
+    const id = refIn(selected, dotted, heap, moduleFrame)
     if (id !== null) return rows.has(id) ? id : null
     // A plain name that the Selected Frame holds as a string is the row of its indexed-string Card, if one is drawn (ticket 13).
     const value = selected.locals[dotted]
