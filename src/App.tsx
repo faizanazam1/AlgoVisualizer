@@ -1,6 +1,7 @@
 // The page (DESIGN.md section 10; D26, D45, D79–D81; ticket 58). A header bar, then two columns from the lg breakpoint
 // (1024 px): on the left Run and the Examples box, the code panel, the call stack and Output, kept in view while the right
-// column scrolls; on the right the step bar with the Value strip (kept at the top), the Cards and the recursion tree.
+// column scrolls; on the right the step bar with the Value strip (kept at the top), the Cards, the recursion tree and the
+// legend (ticket 62).
 // "Hide code" hides the code panel, and on a desktop narrows the left column so the Cards get the room. Below lg the
 // columns stack (code, visualization, call stack, Output); below md (768 px) the step bar is fixed to the bottom and a
 // swipe steps (ticket 28).
@@ -12,6 +13,7 @@ import { GalleryMenu } from './ui/Gallery'
 import { Canvas } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
 import { RecursionTreePanel } from './views/RecursionTreeView'
+import { Legend } from './ui/Legend'
 import { isButton, isTextEntry, keyboardAction } from './ui/keyboard'
 import { useSwipeSteps } from './ui/useSwipeSteps'
 import { useApp } from './ui/useApp'
@@ -166,6 +168,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
               <Canvas canvas={scene.canvas} dispatch={dispatch} />
             </div>
             <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
+            <Legend marks={scene.legend} />
           </section>
         </div>
       </main>

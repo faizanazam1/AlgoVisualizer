@@ -50,3 +50,8 @@ export function sortedCells(store: TraceStore, id: number, k: number, count: num
   for (let j = 0; j < count; j++) if ((changes[j] ?? Infinity) <= k) sorted.push(j)
   return sorted
 }
+
+// Whether some Step rearranges a list: only then can a cell be shaded sorted (the legend, ticket 62).
+export function anyRearranged(store: TraceStore): boolean {
+  return settledOf(store).sorts.size > 0
+}

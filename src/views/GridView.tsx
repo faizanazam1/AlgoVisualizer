@@ -8,8 +8,8 @@ import { GRID_CELL, GRID_GAP, GRID_GUTTER, GRID_LABEL_LINE, gridSize } from '../
 const PITCH = GRID_CELL + GRID_GAP
 const READ_OUTLINE = '2px solid #2563eb'
 const WRITE_OUTLINE = '2px dashed #dc2626'
-const VISITED_FILL = 'repeating-linear-gradient(45deg, rgba(5, 150, 105, 0.45) 0 4px, transparent 4px 8px)'
-const QUEUED_BORDER = '2px dotted #7c3aed'
+export const VISITED_FILL = 'repeating-linear-gradient(45deg, rgba(5, 150, 105, 0.45) 0 4px, transparent 4px 8px)'
+export const QUEUED_BORDER = '2px dotted #7c3aed'
 
 // The Labels that sit on one row or column, joined where several name it (`r, i`).
 function groupLabels(labels: GridBody['rowLabels']): Map<number, string> {
