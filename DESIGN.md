@@ -346,13 +346,14 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - D51: Name stays "AlgoVisualizer".
 - D52: One vertical slice per session; stage 1 split into three sessions.
 - D53: Host on Cloudflare Workers Static Assets (free plan) instead of GitHub Pages; GitHub Actions deploys with `wrangler deploy` only after all tests pass. The watchdog-only approach from D14 stays, now by choice rather than necessity (ADR-0004).
+- D54: Frames are delta-encoded like Heap objects: each Step lists its stack's Frame ids and carries only new or changed Frames; `TraceStore` rebuilds full stacks (ticket 29).
 
 ## 18. Open items
 
 - Check the recursion limit, timeout and Trace size cap against real Pyodide in the browser (stage 1, sessions 1–2).
 - Confirm empirically which line events Python 3.14 emits inside inlined comprehensions, and that same-line merging behaves as intended. Checked on CPython 3.14.10: `[x*x for x in range(5)]`, a dict comprehension, and `for i in range(5): y = i` on one line each emit six line events for that line (one per iteration plus the loop check) and no comprehension frame, so they merge into one Step as intended. A call between iterations (`for i in range(2): f()`) keeps its Steps separate.
 - `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
-- **Trace size with deep recursion (found in ticket 02).** Every Step stores the full stack, so a 900-deep recursion is ~96 MB of JSON for 2,706 Steps: far over the 20 MB cap, so deep recursion hits `size_limit` before `RecursionError`. Proposed fix: encode Frames like the heap (D5): each Step carries only the Frames whose locals changed plus the list of Frame ids, and `TraceStore` rebuilds full stacks. Decide before ticket 04's recursion-depth test and before the ticket 06 format review.
+- **Trace size with deep recursion (found in ticket 02).** Every Step stores the full stack, so a 900-deep recursion is ~96 MB of JSON for 2,706 Steps: far over the 20 MB cap, so deep recursion hits `size_limit` before `RecursionError`. Decided (D54): Frames are delta-encoded like the heap; ticket 29.
 - The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
 - Maximum Card size before inner scrolling, and the mobile breakpoint.
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).

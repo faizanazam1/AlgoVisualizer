@@ -1,7 +1,7 @@
 # 04: Tracer enforces its limits
 
 Status: ready-for-agent
-Blocked by: 02
+Blocked by: 02, 29
 Stage: 1
 
 ## What to build
