@@ -17,6 +17,7 @@
 import { formatValue } from '../app/format'
 import type { HeapObj, Step, Value } from '../trace/types'
 import { NO_SIZE, type Size } from './layout'
+import { NO_ROOM, stackHeight, TAG_GAP, TAG_HEIGHT, tagWidth, type Box, type LabelRoom } from './tags'
 
 export type TreeKind = 'binary' | 'nary' | 'trie'
 
@@ -85,7 +86,8 @@ function kidOf(value: Value, heap: ReadonlyMap<number, HeapObj>, slot: number, l
   return target.t === 'instance' ? { to: value.id, slot, label } : 'invalid'
 }
 
-function labelOf(key: Value): string {
+// The text of a trie edge's label: its key, a string as itself.
+export function edgeLabelOf(key: Value): string {
   return key.k === 'prim' && typeof key.v === 'string' ? key.v : formatValue(key)
 }
 
@@ -101,7 +103,7 @@ function kidsOf(obj: Instance, slots: NodeSlots, heap: ReadonlyMap<number, HeapO
     if (slots.kind === 'trie') {
       const holder = targetOf(value, heap)
       if (holder?.t !== 'dict') return null
-      pairs = holder.entries.map(([key, item]): [Value, string] => [item, labelOf(key)])
+      pairs = holder.entries.map(([key, item]): [Value, string] => [item, edgeLabelOf(key)])
     } else if (slots.kind === 'nary') {
       const holder = targetOf(value, heap)
       if (holder?.t !== 'list') return null
@@ -237,16 +239,70 @@ export function treeShape(ids: readonly number[], ctx: TreeContext, kind: TreeKi
   return reached.size === nodes.size ? { kind, nodes, roots, handles } : null
 }
 
-// Geometry (ticket 16). A binary node sits at its in-order position; an n-ary or trie node at its leaf order, centred over
-// its children. Depth gives the row.
+// Geometry (tickets 16 and 60). A binary node sits at its in-order position; an n-ary or trie node at its leaf order,
+// centred over its children. Depth gives the row. A node's tags stack beside it, to its right, within its row's strip, so
+// they never meet an edge: edges run only between strips (ticket 60, D83).
 export const TREE_NODE_WIDTH = 56
 export const TREE_NODE_HEIGHT = 40
-const SLOT_WIDTH = 72 // one position across: a node and the gap after it
-const LEVEL_HEIGHT = 88 // one depth down: a node and the room for the edge to its children (trie labels sit there)
+const SLOT_WIDTH = 72 // the least room for one position across: a node and the gap after it
+const EDGE_ZONE = 48 // between one row's strip and the next row: the edges (and a trie's edge labels) run here
 const PAD = 12
-// Room above the top row: the caption of the handle (at the very top) and the Labels of the top row, between them.
-const TOP = 40
+// Room above the top row for the caption of the handle.
+const TOP = 24
 const BOTTOM = 12
+// Between a node and its tags, and the clear room kept after the tags before the next node in the row.
+export const TAG_SIDE_GAP = 4
+const TAG_CLEAR = 8
+// Clear room on each side of a trie edge label.
+const EDGE_LABEL_CLEAR = 4
+export const EDGE_LABEL_HEIGHT = 16
+
+// The room a tree's drawing reserves over the whole Trace (ticket 60, D83): its tags, and its widest trie edge label.
+export interface TreeRoom {
+  readonly labels: LabelRoom
+  readonly edgeLabel: number
+}
+
+export const NO_TREE_ROOM: TreeRoom = { labels: NO_ROOM, edgeLabel: 0 }
+
+interface TreeGeometry {
+  readonly slot: number
+  // The height of a row's strip: the node, or its tag stack when that is taller.
+  readonly strip: number
+  readonly level: number
+}
+
+// The numbers a tree layout with this room uses. A node's tags need the room up to the next node of its row: two slots in
+// a binary tree, where two nodes of one depth are never next to each other in order (forests are spaced apart to keep it
+// so), and one slot in an n-ary tree or trie. Sibling edges' midpoints in a trie are half a slot apart, so a slot is twice
+// the widest edge label (with its clear room).
+function treeGeometry(kind: TreeKind, room: TreeRoom): TreeGeometry {
+  const tags = room.labels.count > 0 ? TREE_NODE_WIDTH + TAG_SIDE_GAP + room.labels.width + TAG_CLEAR : 0
+  const slot = Math.max(
+    SLOT_WIDTH,
+    Math.ceil(kind === 'binary' ? tags / 2 : tags),
+    kind === 'trie' && room.edgeLabel > 0 ? 2 * (room.edgeLabel + 2 * EDGE_LABEL_CLEAR) : 0,
+  )
+  const strip = Math.max(TREE_NODE_HEIGHT, stackHeight(room.labels.count))
+  return { slot, strip, level: strip + EDGE_ZONE }
+}
+
+// The boxes of a node's tags, top first (ticket 60): a stack beside the node, its top level with the node's top.
+export function treeTagBoxes(node: { readonly x: number; readonly y: number }, labels: readonly string[]): Box[] {
+  return labels.map((name, i) => ({
+    x: node.x + TREE_NODE_WIDTH + TAG_SIDE_GAP,
+    y: node.y + i * (TAG_HEIGHT + TAG_GAP),
+    width: tagWidth(name),
+    height: TAG_HEIGHT,
+  }))
+}
+
+// The box of a trie edge's label, centred on its point.
+export function edgeLabelBox(edge: { readonly label: string | null; readonly lx: number; readonly ly: number }): Box | null {
+  if (edge.label === null) return null
+  const width = tagWidth(edge.label)
+  return { x: edge.lx - width / 2, y: edge.ly - EDGE_LABEL_HEIGHT / 2, width, height: EDGE_LABEL_HEIGHT }
+}
 
 export interface TreeNodePos {
   readonly id: number
@@ -261,7 +317,7 @@ export interface TreeEdgePos {
   readonly to: number
   readonly label: string | null
   readonly d: string
-  // The middle of the edge, where a trie's label is drawn.
+  // The middle of the edge's slanted part, where a trie's label is drawn.
   readonly lx: number
   readonly ly: number
 }
@@ -275,10 +331,12 @@ export interface TreeLayout {
   readonly handles: readonly { readonly id: number; readonly nodes: readonly number[] }[]
 }
 
-// The layout of the tree the ids make at this Step, or null when they are not a tree of this kind.
-export function layoutTree(ids: readonly number[], ctx: TreeContext, kind: TreeKind): TreeLayout | null {
+// The layout of the tree the ids make at this Step, in the room reserved over the Trace, or null when they are not a tree
+// of this kind.
+export function layoutTree(ids: readonly number[], ctx: TreeContext, kind: TreeKind, room: TreeRoom = NO_TREE_ROOM): TreeLayout | null {
   const shape = treeShape(ids, ctx, kind)
   if (shape === null) return null
+  const geo = treeGeometry(kind, room)
   const col = new Map<number, number>()
   const depth = new Map<number, number>()
   let next = 0
@@ -304,44 +362,52 @@ export function layoutTree(ids: readonly number[], ctx: TreeContext, kind: TreeK
     for (const kid of kids) leafOrder(kid.to, level + 1)
     col.set(id, (col.get(kids[0].to)! + col.get(kids[kids.length - 1].to)!) / 2)
   }
-  for (const root of shape.roots) {
+  shape.roots.forEach((root, r) => {
+    // A binary forest leaves a column between its trees, so two nodes of one depth are never next to each other.
+    if (kind === 'binary' && r > 0) next += 1
     if (kind === 'binary') inorder(root, 0)
     else leafOrder(root, 0)
-  }
+  })
 
   const sorted = [...shape.nodes.keys()].sort((a, b) => a - b)
   const nodes: TreeNodePos[] = sorted.map((id) => {
     const node = shape.nodes.get(id)!
-    return { id, x: PAD + col.get(id)! * SLOT_WIDTH, y: TOP + depth.get(id)! * LEVEL_HEIGHT, obj: node.obj, slots: node.slots }
+    return { id, x: PAD + col.get(id)! * geo.slot, y: TOP + depth.get(id)! * geo.level, obj: node.obj, slots: node.slots }
   })
   const at = new Map(nodes.map((node) => [node.id, node]))
+  // An edge leaves the bottom middle of its parent's strip (straight down from the node when the strip is taller than the
+  // node) and runs to the top middle of its child.
   const edges: TreeEdgePos[] = sorted.flatMap((from) =>
     shape.nodes.get(from)!.kids.map((kid): TreeEdgePos => {
       const a = at.get(from)!
       const b = at.get(kid.to)!
       const ax = a.x + TREE_NODE_WIDTH / 2
       const ay = a.y + TREE_NODE_HEIGHT
+      const sy = a.y + geo.strip
       const bx = b.x + TREE_NODE_WIDTH / 2
       const by = b.y
-      return { from, to: kid.to, label: kid.label, d: `M ${ax} ${ay} L ${bx} ${by}`, lx: (ax + bx) / 2, ly: (ay + by) / 2 }
+      const d = sy > ay ? `M ${ax} ${ay} L ${ax} ${sy} L ${bx} ${by}` : `M ${ax} ${ay} L ${bx} ${by}`
+      return { from, to: kid.to, label: kid.label, d, lx: (ax + bx) / 2, ly: (sy + by) / 2 }
     }),
   )
   // An empty tree (only handles) is drawn as one empty node's room, so the Card keeps its caption in view.
   const maxCol = Math.max(0, ...col.values())
   const maxDepth = Math.max(0, ...depth.values())
+  return { kind, nodes, edges, size: treeSizeOf(kind, maxCol, maxDepth, room), handles: shape.handles }
+}
+
+// The content size of a tree whose rightmost node is at column `maxCol` and deepest at `maxDepth`: the last node's tags
+// are drawn past it, so their room is part of the width.
+function treeSizeOf(kind: TreeKind, maxCol: number, maxDepth: number, room: TreeRoom): Size {
+  const geo = treeGeometry(kind, room)
+  const tags = room.labels.count > 0 ? TAG_SIDE_GAP + room.labels.width : 0
   return {
-    kind,
-    nodes,
-    edges,
-    size: {
-      width: 2 * PAD + maxCol * SLOT_WIDTH + TREE_NODE_WIDTH,
-      height: TOP + maxDepth * LEVEL_HEIGHT + TREE_NODE_HEIGHT + BOTTOM,
-    },
-    handles: shape.handles,
+    width: 2 * PAD + maxCol * geo.slot + TREE_NODE_WIDTH + tags,
+    height: TOP + maxDepth * geo.level + geo.strip + BOTTOM,
   }
 }
 
 // The content size of a tree View, or NO_SIZE when the ids are not a tree of this kind at this Step.
-export function treeSize(ids: readonly number[], ctx: TreeContext, kind: TreeKind): Size {
-  return layoutTree(ids, ctx, kind)?.size ?? NO_SIZE
+export function treeSize(ids: readonly number[], ctx: TreeContext, kind: TreeKind, room: TreeRoom = NO_TREE_ROOM): Size {
+  return layoutTree(ids, ctx, kind, room)?.size ?? NO_SIZE
 }

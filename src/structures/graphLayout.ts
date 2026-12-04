@@ -9,6 +9,7 @@ import type { Shape } from './detect'
 import { instanceRefsOf, type GraphKind } from './graph'
 import { inlineText } from './inline'
 import { NO_SIZE, type Size } from './layout'
+import { NO_ROOM, stackHeight, TAG_GAP, TAG_HEIGHT, tagWidth, type Box, type LabelRoom } from './tags'
 
 // A vertex is a circle of this diameter; the arrows run from its edge to the next vertex's edge.
 export const GRAPH_VERTEX_SIZE = 40
@@ -23,7 +24,11 @@ export interface GraphPlace {
   // The centre of the vertex, in the pixel space of the Card.
   readonly x: number
   readonly y: number
+  // The side of the vertex its tags sit on: away from the circle's centre (ticket 60).
+  readonly side: TagSide
 }
+
+export type TagSide = 'above' | 'below' | 'left' | 'right'
 
 export interface GraphLayout {
   readonly places: readonly GraphPlace[]
@@ -43,15 +48,22 @@ function round(value: number): number {
 }
 
 // The vertices `ids` on one circle, in the order given: the first at the top, the rest clockwise. One vertex sits at the
-// centre. The radius is max(80, n * 64 / 2π), so neighbours are at least 64 px apart (D16).
-export function circleLayout(ids: readonly string[]): GraphLayout {
+// centre. The radius is max(80, n * 64 / 2π), so neighbours are at least 64 px apart (D16). The padding grows to hold a
+// stack of `tags` tags outside the circle (ticket 60, D83): a vertex's tags sit on the side away from the circle's centre,
+// so they stay off its edges, which are chords inside it.
+export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM): GraphLayout {
+  const padY = Math.max(GRAPH_PAD, stackHeight(tags.count) + 8)
+  const padX = Math.max(GRAPH_PAD, tags.width + 8)
   const n = ids.length
   if (n === 0) return { places: [], size: NO_SIZE }
   const radius = n === 1 ? 0 : Math.max(GRAPH_MIN_RADIUS, (n * GRAPH_SPACING) / (2 * Math.PI))
   const raw = ids.map((id, i) => {
-    if (n === 1) return { id, x: 0, y: 0 }
+    if (n === 1) return { id, x: 0, y: 0, side: 'above' as TagSide }
     const angle = -Math.PI / 2 + (2 * Math.PI * i) / n
-    return { id, x: round(radius * Math.cos(angle)), y: round(radius * Math.sin(angle)) }
+    const x = round(radius * Math.cos(angle))
+    const y = round(radius * Math.sin(angle))
+    const side: TagSide = Math.abs(x) > Math.abs(y) + 1 ? (x > 0 ? 'right' : 'left') : y > 0 ? 'below' : 'above'
+    return { id, x, y, side }
   })
   let minX = Infinity
   let maxX = -Infinity
@@ -63,11 +75,15 @@ export function circleLayout(ids: readonly string[]): GraphLayout {
     minY = Math.min(minY, p.y)
     maxY = Math.max(maxY, p.y)
   }
-  const offset = GRAPH_PAD + GRAPH_VERTEX_SIZE / 2
-  const places = raw.map((p) => ({ id: p.id, x: round(p.x - minX + offset), y: round(p.y - minY + offset) }))
+  const places = raw.map((p) => ({
+    id: p.id,
+    x: round(p.x - minX + padX + GRAPH_VERTEX_SIZE / 2),
+    y: round(p.y - minY + padY + GRAPH_VERTEX_SIZE / 2),
+    side: p.side,
+  }))
   const size = {
-    width: round(maxX - minX + GRAPH_VERTEX_SIZE + 2 * GRAPH_PAD),
-    height: round(maxY - minY + GRAPH_VERTEX_SIZE + 2 * GRAPH_PAD),
+    width: round(maxX - minX + GRAPH_VERTEX_SIZE + 2 * padX),
+    height: round(maxY - minY + GRAPH_VERTEX_SIZE + 2 * padY),
   }
   return { places, size }
 }
@@ -160,8 +176,8 @@ export function graphStepOf(
 }
 
 // The layout of a graph over its whole lifetime (D16): its vertices in order of first appearance, on one circle.
-// `shapes` are the Structure's shapes at every Step (analysis, lifetimeOf).
-export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[]): GraphLayout {
+// `shapes` are the Structure's shapes at every Step (analysis, lifetimeOf); `tags` is the room its tags need (rooms.ts).
+export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[], tags: LabelRoom = NO_ROOM): GraphLayout {
   const seen = new Set<string>()
   const ids: string[] = []
   for (const shape of shapes) {
@@ -172,7 +188,7 @@ export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[]): GraphL
       }
     }
   }
-  return circleLayout(ids)
+  return circleLayout(ids, tags)
 }
 
 // An arrow between two vertices of one Step, after mutual pairs are merged. A mutual edge has no arrowheads, one entry, and
@@ -214,7 +230,7 @@ export function graphEdgesOf(step: GraphStep, order: ReadonlyMap<string, number>
 
 // The drawn path of an edge between two vertex centres: a straight line from one circle's edge to the other's, or a loop
 // above the vertex for a self-loop. (lx, ly) is where its weight sits.
-export function edgeGeometry(from: GraphPlace, to: GraphPlace): { d: string; lx: number; ly: number } {
+export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace, 'side'>): { d: string; lx: number; ly: number } {
   const r = GRAPH_VERTEX_SIZE / 2
   if (from.id === to.id) {
     const { x, y } = from
@@ -230,4 +246,18 @@ export function edgeGeometry(from: GraphPlace, to: GraphPlace): { d: string; lx:
   const ex = round(to.x - ux * r)
   const ey = round(to.y - uy * r)
   return { d: `M ${sx} ${sy} L ${ex} ${ey}`, lx: round((sx + ex) / 2), ly: round((sy + ey) / 2) }
+}
+
+// The boxes of a vertex's tags, top first (ticket 60): a stack on the vertex's side away from the circle's centre, 4 px off
+// its circle; beside it, the stack is centred on it.
+export function graphTagBoxes(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, labels: readonly string[]): Box[] {
+  const r = GRAPH_VERTEX_SIZE / 2
+  const height = stackHeight(labels.length)
+  const top =
+    place.side === 'above' ? place.y - r - 4 - height : place.side === 'below' ? place.y + r + 4 : place.y - height / 2
+  return labels.map((name, i) => {
+    const width = tagWidth(name)
+    const x = place.side === 'left' ? place.x - r - 4 - width : place.side === 'right' ? place.x + r + 4 : place.x - width / 2
+    return { x, y: top + i * (TAG_HEIGHT + TAG_GAP), width, height: TAG_HEIGHT }
+  })
 }

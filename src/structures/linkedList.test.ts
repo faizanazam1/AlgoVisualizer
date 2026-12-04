@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import type { HeapObj, Value } from '../trace/types'
 import { viewNamed } from './magic'
-import { NODE_GAP, NODE_HEIGHT, NODE_WIDTH, holdsAsLinkedList, isLinkNode, layoutLinked, nodeValueAttrs } from './linkedList'
+import { NODE_GAP, NODE_HEIGHT, NODE_WIDTH, holdsAsLinkedList, isLinkNode, layoutLinked, linkedSize, nodeValueAttrs } from './linkedList'
+import { roomOf, tagWidth } from './tags'
 
 const int = (v: number): Value => ({ k: 'prim', v })
 const none: Value = { k: 'prim', v: null }
@@ -87,8 +88,9 @@ describe('layout (ticket 15)', () => {
     const [edge] = layout.edges
     expect(edge.kind).toBe('next')
     expect(edge.d.startsWith('M ') && edge.d.includes(' L ')).toBe(true)
-    // Two nodes: 12 px padding, two boxes and the gap between them; 60 px above the row and 72 below it.
-    expect(layout.size).toEqual({ width: 24 + 2 * NODE_WIDTH + NODE_GAP, height: 60 + NODE_HEIGHT + 72 })
+    // Two nodes: a padding of half a gap and 8 px on each side (room for the lane left of the first node), two boxes and the
+    // gap between them; 24 px above the row for curved arrows (no tags are reserved here) and 44 px under it (ticket 60).
+    expect(layout.size).toEqual({ width: 2 * (NODE_GAP / 2 + 8) + 2 * NODE_WIDTH + NODE_GAP, height: 24 + NODE_HEIGHT + 44 })
     expect(layout.doubly).toBe(false)
   })
 
@@ -102,7 +104,10 @@ describe('layout (ticket 15)', () => {
     // 1 to 2 is the straight arrow along the row; 2 back to 1 (already placed) is the curve.
     const byEnds = Object.fromEntries(layout.edges.map((e) => [`${e.from}>${e.to}`, e.d]))
     expect(byEnds['1>2']).toContain(' L ')
-    expect(byEnds['2>1']).toContain(' Q ')
+    // It runs in the lanes and over the row (ticket 60): a path of several straight parts that rises above the nodes.
+    expect(byEnds['2>1'].split(' L ').length).toBeGreaterThan(3)
+    const ys = byEnds['2>1'].replace(/[ML]/g, ' ').trim().split(/\s+/).map(Number).filter((_, i) => i % 2 === 1)
+    expect(Math.min(...ys)).toBeLessThan(layout.nodes[0].y)
   })
 
   it('a chain is walked from the node no other node links to, even when its id is larger', () => {
@@ -126,5 +131,34 @@ describe('layout (ticket 15)', () => {
     expect(nodeValueAttrs(heap.get(1) as Extract<HeapObj, { t: 'instance' }>, heap, 'successor')).toEqual([['data', int(7)]])
     // Node 2's successor is None, so it has no link of its own: the class's chain name (from its other nodes) hides it.
     expect(nodeValueAttrs(heap.get(2) as Extract<HeapObj, { t: 'instance' }>, heap, 'successor')).toEqual([['data', int(8)]])
+  })
+})
+
+describe('the room a linked list reserves (ticket 60, D83)', () => {
+  it('tags stack over the row, a wide tag widens every column, and extra arrows deepen the room under the row', () => {
+    const empty = { labels: roomOf([]), fan: 0 }
+    expect(linkedSize(3, 1, empty)).toEqual({ width: 3 * 96 + 16, height: 24 + 40 + 44 })
+    // Two tags over a node: 34 px, and 4 px between the stack and the node.
+    expect(linkedSize(3, 1, { labels: roomOf(['head', 'curr']), fan: 0 }).height).toBe(24 + 34 + 4 + 40 + 44)
+    // A tag wider than a column less its 16 px lane widens every column.
+    const wide = tagWidth('current_position')
+    expect(wide + 16).toBeGreaterThan(96)
+    expect(linkedSize(3, 1, { labels: roomOf(['current_position']), fan: 0 }).width).toBe(3 * (wide + 16) + 16)
+    // Three extra arrows leaving one node: 12 px more under the row for each after the first.
+    expect(linkedSize(1, 2, { labels: roomOf([]), fan: 3 }).height).toBe(2 * (24 + 40 + 44 + 24))
+  })
+
+  it('extra arrows leaving one node fan out: each leaves from its own point and bows deeper (ticket 51)', () => {
+    const heap = heapOf({
+      1: { t: 'instance', cls: 'Node', attrs: { next: ref(2), random: ref(3), other: ref(2) } },
+      2: { t: 'instance', cls: 'Node', attrs: { next: ref(3) } },
+      3: { t: 'instance', cls: 'Node', attrs: { next: none } },
+    })
+    const layout = layoutLinked([1, 2, 3], heap, { labels: roomOf([]), fan: 2 })
+    const extras = layout.edges.filter((e) => e.from === 1 && e.kind !== 'next').map((e) => e.d.split(' ').map(Number))
+    expect(extras).toHaveLength(2)
+    // M x y Q cx cy x y: different start points, different depths.
+    expect(extras[0][1]).not.toBe(extras[1][1])
+    expect(extras[0][5]).not.toBe(extras[1][5])
   })
 })

@@ -21,7 +21,7 @@ test('a reversed list is a linked-list Card whose nodes are labelled by the vari
   await expect(linked).not.toHaveAttribute('data-doubly', 'true')
   await expect(card.getByTestId('node')).toHaveCount(3)
   // Nodes are in Heap order (the list's last node first): value 2 is labelled following, value 1 is head and prev.
-  await expect(card.getByTestId('node-label')).toHaveText(['following', 'head, prev'])
+  await expect(card.getByTestId('node-label')).toHaveText(['following', 'head', 'prev'])
   await expect(card.locator('[data-testid="node"][data-labels="head,prev"]')).toHaveText(/1/)
   // Only the link already reversed is drawn: value 2 points back to value 3.
   await expect(card.locator('[data-testid="link-edge"][data-kind="next"]')).toHaveCount(1)

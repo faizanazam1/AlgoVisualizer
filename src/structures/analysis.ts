@@ -14,9 +14,11 @@ import { layoutLinked, linkNodeClasses, type LinkedContext } from './linkedList'
 import { recordSize } from './record'
 import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
 import { gridMatrixAt, gridSizeOf, intKeyCells, pairItemsOf, pairsInside } from './grid'
-import { indexBindingsOf } from './indexBindings'
+import { indexBindingsOf, labelLinesOf } from './indexBindings'
 import { graphRuleOf, type GraphRule } from './graph'
 import { graphLayoutOf, type GraphPlan } from './graphLayout'
+import { roomsOf, type StructureRoom } from './rooms'
+import { maxRoom, NO_ROOM, tagWidth } from './tags'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -44,6 +46,8 @@ export interface StructureInfo {
   readonly warnings: readonly string[]
   // The graph layout of this Structure (ticket 52), when a graph shape holds at every Step of its lifetime. Undefined otherwise.
   readonly graph?: GraphPlan
+  // The room its drawings reserve for tags, extra arrows and trie edge labels over the Trace (ticket 60, D83).
+  readonly room: StructureRoom
 }
 
 export interface Analysis {
@@ -226,6 +230,8 @@ function analyse(trace: Trace): Analysis {
   const { structureOf, members } = groupHeap(trace.steps)
   // An array Card reserves one cell past its last item for a ghost cell (D37), when the program has Index bindings.
   const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
+  // Every array row reserves room under its cells for the most Index Labels one cell can stack (ticket 60, D83).
+  const labelLines = labelLinesOf(trace.hints)
   // A grid reserves a row and a column past its end when a dimension is indexed (ticket 53, D75): an Index Label can sit there.
   const gridGhost = indexBindingsOf(trace.hints).some((b) => b.dim !== undefined) ? 1 : 0
   const usage = usageByVariable(trace)
@@ -255,6 +261,7 @@ function analyse(trace: Trace): Analysis {
   const trees = treeFactsOf(trace.steps)
   const linkClasses = linkNodeClasses(trace.steps)
   const ctx = { heap, nodeClasses: linkClasses, ...trees }
+  const rooms = roomsOf(trace.steps, structureOf, members.length, trees)
   // The current roots of each Structure, as of the last Step that changed it.
   const rootsOf = new Map<number, Set<number>>()
 
@@ -329,7 +336,7 @@ function analyse(trace: Trace): Analysis {
         return cells === null ? [] : [cells + ghostCells]
       })
       w.size = {
-        array: maxSize(w.size.array, arraySize([...lists.map((obj) => arrayCellCount(obj) + ghostCells), ...intKeyed], ghostCells > 0)),
+        array: maxSize(w.size.array, arraySize([...lists.map((obj) => arrayCellCount(obj) + ghostCells), ...intKeyed], ghostCells > 0, labelLines)),
         grid: maxSize(w.size.grid, grid === null ? NO_SIZE : gridSizeOf(grid, gridGhost)),
         stack: maxSize(w.size.stack, stackSize(sequences.map((obj) => itemCount(obj)))),
         queue: maxSize(w.size.queue, rowsSize(sequences.map((obj) => itemCount(obj)))),
@@ -337,15 +344,16 @@ function analyse(trace: Trace): Analysis {
           w.size.heap,
           heapSize(
             rootObjs.flatMap((obj) => (obj.t === 'list' ? [{ cells: arrayCellCount(obj) + ghostCells, items: obj.items.length }] : [])),
+            labelLines,
           ),
         ),
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
         set: maxSize(w.size.set, setSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
-        linked: maxSize(w.size.linked, layoutLinked(present, heap).size),
-        binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary')),
-        nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary')),
-        trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie')),
+        linked: maxSize(w.size.linked, layoutLinked(present, heap, rooms[s].linked).size),
+        binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary', rooms[s].tree)),
+        nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary', rooms[s].tree)),
+        trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie', rooms[s].tree)),
         graph: NO_SIZE, // worked out once the sweep is over (below)
         record: maxSize(w.size.record, recordSize(objs.filter((obj) => obj.t === 'instance').map((obj) => Object.keys(obj.attrs).length))),
         overlay: NO_SIZE,
@@ -419,6 +427,10 @@ function analyse(trace: Trace): Analysis {
   // layout are worked out here once; the graph Candidate's liveness is the shape holding (a comment can force it without
   // link evidence, so it does not need a tier).
   const facts = { nodeClasses: linkClasses, classes: trees.classes, handleClasses: trees.handleClasses }
+  // An adjacency graph's vertex is labelled by index names (ticket 52), which the rooms do not count: reserve as many tags as
+  // an array cell can stack (labelLinesOf), as wide as the widest index name of the program (ticket 60).
+  const indexNames = indexBindingsOf(trace.hints).filter((b) => b.dim === undefined).map((b) => b.index)
+  const indexRoom = indexNames.length > 0 ? { count: labelLines, width: Math.max(...indexNames.map(tagWidth)) } : NO_ROOM
   const graphOf = new Map<number, { rule: GraphRule; plan: GraphPlan }>()
   const graphClasses = new Set<string>()
   for (const s of ordered) {
@@ -426,7 +438,7 @@ function analyse(trace: Trace): Analysis {
     const life = lifetimeFrom(trace.steps, members[s], facts, work[s].labels)
     const rule = graphRuleOf(life)
     if (rule === null) continue
-    graphOf.set(s, { rule, plan: { kind: rule.kind, layout: graphLayoutOf(rule.kind, life.shapes) } })
+    graphOf.set(s, { rule, plan: { kind: rule.kind, layout: graphLayoutOf(rule.kind, life.shapes, maxRoom(rooms[s].graph, indexRoom)) } })
     if (rule.kind === 'node') for (const shape of life.shapes) for (const obj of shape.members) if (obj.t === 'instance') graphClasses.add(obj.cls)
   }
   for (const s of ordered) work[s].alive[GRAPH_AT] = graphOf.has(s)
@@ -503,6 +515,7 @@ function analyse(trace: Trace): Analysis {
       warnings: [...new Set(warnings)],
       ...(overlayOn !== undefined ? { overlayOn } : {}),
       ...(graphOf.has(s) ? { graph: graphOf.get(s)!.plan } : {}),
+      room: rooms[s],
     }
   })
   // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.

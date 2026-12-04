@@ -6,7 +6,7 @@
 import type { Frame, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { analysisOf } from './analysis'
-import { indexBindingsOf } from './indexBindings'
+import { indexBindingsOf, labelLinesOf } from './indexBindings'
 import { arraySize, type Size } from './layout'
 
 export interface StringRun {
@@ -134,7 +134,7 @@ function computeStrings(store: TraceStore): StringStructure[] {
       func: entry.func,
       index: analysis.structures.length + i,
       runs: entry.runs,
-      size: arraySize([longest + ghost], true), // an Index Label past either end is drawn under the row (ticket 53, D75)
+      size: arraySize([longest + ghost], true, labelLinesOf(store.trace.hints)), // an Index Label past either end is drawn under the row (ticket 53, D75)
     }
   })
 }

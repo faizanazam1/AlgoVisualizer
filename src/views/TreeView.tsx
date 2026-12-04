@@ -1,10 +1,11 @@
 // The binary, n-ary and trie Views: one box per node, with edges drawn in SVG between them (DESIGN.md sections 7 and 10;
 // ticket 16). Nodes are keyed by Heap object id and slide to their new place in 250 ms. A trie's edges carry their key as a
-// label. A node's `parent` is not drawn; it shows on hover (the node's title). The Labels of the Selected Frame sit above
-// the node they point at, as for linked lists (ticket 15).
+// label. A node's `parent` is not drawn; it shows on hover (the node's title). The Labels of the Selected Frame are tags
+// stacked beside the node they point at, off every edge (ticket 60).
 import { useState } from 'react'
 import type { TreeBody } from '../structures/cards'
-import { TREE_NODE_HEIGHT, TREE_NODE_WIDTH } from '../structures/tree'
+import { EDGE_LABEL_HEIGHT, TREE_NODE_HEIGHT, TREE_NODE_WIDTH, treeTagBoxes } from '../structures/tree'
+import { TAG_CLASS } from '../structures/tags'
 import { TRANSITION_MS } from '../structures/layout'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms`
@@ -31,6 +32,7 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
             fill="none"
             stroke="currentColor"
             strokeWidth={1.5}
+            strokeLinejoin="round"
           />
         ))}
       </svg>
@@ -39,8 +41,8 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
           <span
             key={`label-${edge.from}-${edge.to}`}
             data-testid="tree-edge-label"
-            className="absolute rounded bg-white px-1 font-mono text-xs text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-            style={{ left: edge.lx, top: edge.ly, transform: 'translate(-50%, -50%)' }}
+            className="absolute whitespace-nowrap rounded border border-neutral-600 bg-neutral-900 px-1 font-mono text-[11px] leading-[14px] text-neutral-300"
+            style={{ left: edge.lx, top: edge.ly, height: EDGE_LABEL_HEIGHT, transform: 'translate(-50%, -50%)' }}
           >
             {edge.label}
           </span>
@@ -56,15 +58,16 @@ export function TreeView({ body, highlight }: { body: TreeBody; highlight: numbe
           className="absolute left-0 top-0"
           style={{ width: TREE_NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
         >
-          {node.labels.length > 0 && (
+          {treeTagBoxes(node, node.labels).map((box, i) => (
             <span
+              key={node.labels[i]}
               data-testid="node-label"
-              className="absolute left-0 w-full truncate text-center text-xs font-semibold text-indigo-700 dark:text-indigo-300"
-              style={{ bottom: TREE_NODE_HEIGHT + 2 }}
+              className={`absolute ${TAG_CLASS}`}
+              style={{ left: box.x - node.x, top: box.y - node.y }}
             >
-              {node.labels.join(', ')}
+              {node.labels[i]}
             </span>
-          )}
+          ))}
           <div
             className="flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}

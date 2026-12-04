@@ -10,12 +10,14 @@ import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, refIn, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
 import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
 import { gridMarksAt, type GridMarks } from './gridMarks'
-import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './linkedList'
-import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
+import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode, type LinkedRoom } from './linkedList'
+import { NO_STRUCTURE_ROOM, type StructureRoom } from './rooms'
+import type { TagSide } from './graphLayout'
+import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos, type TreeRoom } from './tree'
 import { structureChanges } from './changes'
 import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
-import { indexBindingsOf, type IndexBinding } from './indexBindings'
+import { indexBindingsOf, labelLinesOf, type IndexBinding } from './indexBindings'
 import { edgeGeometry, graphEdgesOf, graphStepOf, type GraphPlan } from './graphLayout'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
@@ -53,6 +55,8 @@ export interface ArrayRow {
   readonly from: readonly number[]
   // Cells that already hold their final value and never change again (ticket 20; the sorted region).
   readonly sorted: readonly number[]
+  // The most Index Labels a cell can stack in this program (labelLinesOf, ticket 60): the room under each cell.
+  readonly lines: number
 }
 
 // How a list's cells move from the Step before (ticket 20). Worked out per drawn list at each Step.
@@ -178,6 +182,8 @@ export interface GraphVertexScene {
   readonly text: string
   // The Labels on this vertex (ticket 52, D27, D37), in the order of the Selected Frame's locals.
   readonly labels: readonly string[]
+  // The side its tags sit on, away from the circle's centre (ticket 60).
+  readonly side: TagSide
 }
 
 export interface GraphEdgeScene {
@@ -264,8 +270,14 @@ function sizeOf(content: Size): Pick<CardScene, 'size' | 'clamped'> {
   return { size: clampContent(content), clamped: clampedAxes(content) }
 }
 
-function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, labelFrame: Frame | undefined, chip: ChipText): LinkedBody {
-  const layout = layoutLinked(members, heap)
+function linkedBody(
+  members: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  labelFrame: Frame | undefined,
+  chip: ChipText,
+  room: LinkedRoom,
+): LinkedBody {
+  const layout = layoutLinked(members, heap, room)
   const chains = chainNamesOf(members, heap)
   // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15).
   const labels = new Map<number, string[]>()
@@ -304,9 +316,10 @@ function treeBodyAt(
   facts: TreeFacts,
   labelFrame: Frame | undefined,
   chip: ChipText,
+  room: TreeRoom,
 ): TreeBody {
   const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
-  const layout = layoutTree(members, ctx, view)
+  const layout = layoutTree(members, ctx, view, room)
   if (layout === null) return { kind: 'tree', shape: view, width: 0, height: 0, caption: null, nodes: [], edges: [] }
   const byId = new Map(layout.nodes.map((node) => [node.id, node]))
   // The Selected Frame's variables: a variable on a node labels it; one on a handle labels the nodes the handle holds (D27).
@@ -407,7 +420,7 @@ function graphBodyAt(
     const node = plan.kind === 'node' ? Number(id) : null
     const obj = node === null ? undefined : heap.get(node)
     const text = obj === undefined ? id : graphNodeText(obj, heap, facts)
-    return { id, node, x: place.x, y: place.y, text, labels: labels.get(id) ?? [] }
+    return { id, node, x: place.x, y: place.y, side: place.side, text, labels: labels.get(id) ?? [] }
   })
   const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
     const geometry = edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
@@ -430,13 +443,14 @@ function arrayRowsAt(
   slides: ReadonlyMap<number, Slide>,
   k: number,
   chip: ChipText,
+  lines: number,
 ): ArrayRow[] {
   const rows: ArrayRow[] = []
   for (const id of roots) {
     const obj = heap.get(id)!
     // A dict with int keys is drawn as an array of its values (D59); it has no Labels, reads or slides of its own.
     if (obj.t === 'dict') {
-      rows.push(intKeyRow(id, obj, heap, k, chip))
+      rows.push(intKeyRow(id, obj, heap, k, chip, lines))
       continue
     }
     if (obj.t !== 'list') continue
@@ -458,13 +472,14 @@ function arrayRowsAt(
       previous: slide.previous,
       from: slide.from,
       sorted: slide.sorted,
+      lines,
     })
   }
   return rows
 }
 
 // A dict with int keys drawn as an array (D59): cell i is the value of key i, and an empty cell where the key is missing.
-function intKeyRow(id: number, obj: HeapObj & { t: 'dict' }, heap: ReadonlyMap<number, HeapObj>, k: number, chip: ChipText): ArrayRow {
+function intKeyRow(id: number, obj: HeapObj & { t: 'dict' }, heap: ReadonlyMap<number, HeapObj>, k: number, chip: ChipText, lines: number): ArrayRow {
   const count = intKeyCells(obj) ?? 0
   const cells = Array.from({ length: count }, () => '')
   const chipIds: (number | null)[] = Array.from({ length: count }, () => null)
@@ -487,6 +502,7 @@ function intKeyRow(id: number, obj: HeapObj & { t: 'dict' }, heap: ReadonlyMap<n
     previous: null,
     from: [],
     sorted: [],
+    lines,
   }
 }
 
@@ -542,9 +558,11 @@ function bodyAt(
   k: number,
   slides: ReadonlyMap<number, Slide>,
   chip: ChipText,
+  room: StructureRoom,
+  lines: number,
 ): CardScene['body'] {
-  if (view === 'linked') return linkedBody(members, heap, labelFrame, chip)
-  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, labelFrame, chip)
+  if (view === 'linked') return linkedBody(members, heap, labelFrame, chip, room.linked)
+  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, labelFrame, chip, room.tree)
   if (view === 'record') return recordBodyAt(members, heap, chip)
   if (view === 'stack' || view === 'queue' || view === 'set') {
     const rows = roots.flatMap((id): SeqRow[] => {
@@ -567,10 +585,10 @@ function bodyAt(
     })
     return { kind: 'hashMap', maps }
   }
-  if (view === 'array') return { kind: 'array', rows: arrayRowsAt(roots, heap, marks, slides, k, chip) }
+  if (view === 'array') return { kind: 'array', rows: arrayRowsAt(roots, heap, marks, slides, k, chip, lines) }
   if (view === 'heap') {
     // A heap is never shaded as sorted: heappush and heappop reorder it, and it is not a sorted list (ticket 19).
-    const rows = arrayRowsAt(roots, heap, marks, slides, k, chip).map((row) => ({ ...row, sorted: [] }))
+    const rows = arrayRowsAt(roots, heap, marks, slides, k, chip, lines).map((row) => ({ ...row, sorted: [] }))
     return { kind: 'heap', rows, trees: rows.map(heapTreeOf) }
   }
   const blocks = members.map((id) => {
@@ -774,11 +792,12 @@ export function canvasAt(
   const gridMarks = gridMarksAt(store, k, labelFrame, grids)
 
   const infoOf = new Map(analysis.structures.map((info) => [info.key, info] as const))
+  const lines = labelLinesOf(store.trace.hints)
   const bindings = indexBindingsOf(store.trace.hints)
   const graphLabelled: string[] = []
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
-    if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows) }
+    if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows, lines) }
     const drawn = drawnAs.get(card.key) ?? card.view
     if (drawn === 'grid') {
       const rootId = roots.get(card.key)![0]
@@ -792,9 +811,10 @@ export function canvasAt(
       graphLabelled.push(...drawn.labelled)
       return { ...card, body: drawn.body }
     }
+    const room = infoOf.get(card.key)?.room ?? NO_STRUCTURE_ROOM
     return {
       ...card,
-      body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip),
+      body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip, room, lines),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13). So does a graph
@@ -815,7 +835,7 @@ function holdsString(selected: Frame | undefined, func: string, name: string): b
 }
 
 // The body of an indexed string's Card: one array row of characters (ticket 13).
-function stringBodyAt(key: string, run: StringRun, k: number, marks: ReadonlyMap<RowId, RowMarks>): ArrayBody {
+function stringBodyAt(key: string, run: StringRun, k: number, marks: ReadonlyMap<RowId, RowMarks>, lines: number): ArrayBody {
   const row = marks.get(key) ?? NO_ROW_MARKS
   const count = Array.from(run.text).length
   return {
@@ -835,6 +855,7 @@ function stringBodyAt(key: string, run: StringRun, k: number, marks: ReadonlyMap
         // A string is rebound, not rearranged, so its cells keep their positions (ticket 20).
         from: Array.from({ length: count }, (_, j) => j),
         sorted: [],
+        lines,
       },
     ],
   }

@@ -1,10 +1,12 @@
 // The linked-list View: one box per node, chains as rows, and arrows drawn in SVG over the nodes (DESIGN.md sections 7
 // and 10; ticket 15). A `next` arrow is solid, a `prev` arrow dashed, and the extra arrows (`random` and other links)
 // dashed and bowed further, so the kinds differ by line style, not only colour. Nodes are keyed by Heap object id and
-// slide to their new place in 250 ms; the Labels of the Selected Frame sit above the node they point at.
+// slide to their new place in 250 ms; the Labels of the Selected Frame are tags stacked above the node they point at, and
+// curved arrows keep to the lanes between columns and the room above the tags (ticket 60).
 import type { LinkedBody } from '../structures/cards'
 import type { LinkKind } from '../structures/linkedList'
-import { NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
+import { linkedTagBoxes, NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
+import { TAG_CLASS } from '../structures/tags'
 import { TRANSITION_MS } from '../structures/layout'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms`
@@ -40,6 +42,7 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
             fill="none"
             stroke={EDGE_STYLE[edge.kind].stroke}
             strokeWidth={1.5}
+            strokeLinejoin="round"
             strokeDasharray={EDGE_STYLE[edge.kind].dash}
             markerEnd="url(#linked-arrowhead)"
             style={{ transition: TRANSITION }}
@@ -56,15 +59,16 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
           className="absolute left-0 top-0"
           style={{ width: NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
         >
-          {node.labels.length > 0 && (
+          {linkedTagBoxes(node, node.labels).map((box, i) => (
             <span
+              key={node.labels[i]}
               data-testid="node-label"
-              className="absolute left-0 w-full truncate text-center text-xs font-semibold text-indigo-700 dark:text-indigo-300"
-              style={{ bottom: NODE_HEIGHT + 2 }}
+              className={`absolute ${TAG_CLASS}`}
+              style={{ left: box.x - node.x, top: box.y - node.y }}
             >
-              {node.labels.join(', ')}
+              {node.labels[i]}
             </span>
-          )}
+          ))}
           <div
             className="flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{ width: NODE_WIDTH, height: NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}

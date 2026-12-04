@@ -103,14 +103,16 @@ describe('n-ary trees (children list; ticket 16)', () => {
     expect(card.view).toBe('nary')
     const body = treeOf(card)
     const x = (text: string) => nodeWith(body, text).x
-    // Leaves 3, 4, 6 and 7 are at columns 0 to 3 (12 px plus 72 px a column); node 2 is centred over 3 and 4, and the
-    // root over its first child (column 0.5) and its last (column 3): column 1.75.
+    // Leaves 3, 4, 6 and 7 are at columns 0 to 3 (12 px plus a slot a column: at least 72 px, wider for the tags the
+    // program's Labels need beside a node, ticket 60); node 2 is centred over 3 and 4, and the root over its first child
+    // (column 0.5) and its last (column 3): column 1.75.
+    const slot = x('4') - x('3')
+    expect(slot).toBeGreaterThanOrEqual(72)
     expect(x('3')).toBe(12)
-    expect(x('4')).toBe(84)
-    expect(x('6')).toBe(156)
-    expect(x('7')).toBe(228)
-    expect(x('2')).toBe(12 + 0.5 * 72)
-    expect(x('1')).toBe(12 + 1.75 * 72)
+    expect(x('6')).toBe(12 + 2 * slot)
+    expect(x('7')).toBe(12 + 3 * slot)
+    expect(x('2')).toBe(12 + 0.5 * slot)
+    expect(x('1')).toBe(12 + 1.75 * slot)
   })
 
   it('the Labels of the Selected Frame sit on the nodes they point at', () => {

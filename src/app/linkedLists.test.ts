@@ -161,12 +161,14 @@ describe('several chains in one Structure are rows that link up', () => {
 })
 
 describe('a cycle is drawn as an arrow back to the earlier node', () => {
-  it('node 3 points back to node 2, drawn as a curve that rises over the row', () => {
+  it('node 3 points back to node 2, drawn as an arrow that rises over the row', () => {
     const state = openTrace(loadFixture('gallery_linked_list_cycle'))
     const body = linkedOf(onlyCard(sceneAt(state, lastIndex(state))))
     const back = body.edges.find((e) => e.from === nodeWith(body, '3').id && e.to === nodeWith(body, '2').id)
     expect(back?.kind).toBe('next')
-    expect(back?.d).toContain(' Q ')
+    // It leaves node 3's side, rises in the lane after it, runs over the row's tags and falls into node 2 (ticket 60).
+    const ys = back!.d.replace(/[ML]/g, ' ').trim().split(/\s+/).map(Number).filter((_, i) => i % 2 === 1)
+    expect(Math.min(...ys)).toBeLessThan(Math.min(...body.nodes.map((n) => n.y)))
     // The chain before the cycle closes is straight: node 1 to node 2 is the next node along the row.
     const forward = body.edges.find((e) => e.from === nodeWith(body, '1').id)
     expect(forward?.d.startsWith('M ')).toBe(true)

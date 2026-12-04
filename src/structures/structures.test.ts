@@ -92,6 +92,13 @@ describe('layout (DESIGN.md section 10)', () => {
     expect(arraySize([3, 3], true)).toEqual({ width: 168, height: 2 * (64 + 20) + 8 })
   })
 
+  it('an array reserves room under each cell for the most Index Label tags one cell can stack (ticket 60, D83)', () => {
+    // One tag fits the 16 px Label line; three tags are 3 × 16 px with two 2 px gaps.
+    expect(arraySize([3], false, 1)).toEqual({ width: 168, height: 64 })
+    expect(arraySize([3], false, 3)).toEqual({ width: 168, height: 40 + 52 + 8 })
+    expect(arraySize([30], true, 2)).toEqual({ width: 784, height: 3 * (40 + 34 + 8) + 20 })
+  })
+
   it('a grid reserves a row and a column past its end when it can draw an Index Label on the end (ticket 53, D75)', () => {
     expect(gridSize(2, 3)).toEqual({ width: 32 + 3 * 48 - 8, height: 16 + 2 * 48 - 8 })
     expect(gridSize(2 + 1, 3 + 1)).toEqual({ width: 32 + 4 * 48 - 8, height: 16 + 3 * 48 - 8 })

@@ -1,6 +1,6 @@
 // The array View: one row of cells per root list or indexed string, wrapping after CELLS_PER_ROW (DESIGN.md sections 6,
-// 7 and 10; tickets 11, 12, 13 and 20). Index Labels sit under their cell, a ghost cell is drawn just past the end, and an
-// index beyond an end is a Label at that edge. Reads are a solid outline, writes a dashed one, slice bands a thick top
+// 7 and 10; tickets 11, 12, 13, 20 and 60). Index Labels are tags stacked under their cell, a ghost cell is drawn just
+// past the end, and an index beyond an end is a Label at that edge. Reads are a solid outline, writes a dashed one, slice bands a thick top
 // edge, and sorted cells a shaded fill with a thick bottom edge: each differs by outline style, not only colour.
 //
 // Cells are placed absolutely, so a move is a transform change. A cell keeps the key of the cell it came from in the
@@ -9,7 +9,8 @@
 // in place.
 import { useLayoutEffect, useRef } from 'react'
 import type { ArrayBody, ArrayRow } from '../structures/cards'
-import { CELLS_PER_ROW, CELL_BOX_HEIGHT, CELL_HEIGHT, CELL_WIDTH, LABEL_LINE_HEIGHT, ROW_GAP, TRANSITION_MS } from '../structures/layout'
+import { CELLS_PER_ROW, CELL_BOX_HEIGHT, CELL_WIDTH, cellHeight, labelArea, ROW_GAP, TRANSITION_MS } from '../structures/layout'
+import { TAG_CLASS, TAG_GAP } from '../structures/tags'
 import type { IndexLabel } from '../structures/labels'
 import { ChipView } from './ChipView'
 
@@ -64,7 +65,8 @@ export function ArrayRowView({
   // Slots are the cells drawn: the items (and their marker), plus the ghost cell past the end when a Label is on it.
   const slots = Math.max(row.cells.length, ghost ? row.count + 1 : 0, 1)
   const width = Math.min(slots, CELLS_PER_ROW) * CELL_WIDTH
-  const height = Math.ceil(slots / CELLS_PER_ROW) * CELL_HEIGHT
+  const pitch = cellHeight(row.lines)
+  const height = Math.ceil(slots / CELLS_PER_ROW) * pitch
   const labelsAt = (i: number): IndexLabel[] => row.labels.filter((label) => label.cell === i)
   const edgeLabels = row.labels.filter((label) => label.edge !== undefined)
   // An empty list shows one placeholder cell, unless a Label marks its ghost cell.
@@ -91,9 +93,9 @@ export function ArrayRowView({
               className="absolute flex flex-col items-center"
               style={{
                 left: (i % CELLS_PER_ROW) * CELL_WIDTH,
-                top: Math.floor(i / CELLS_PER_ROW) * CELL_HEIGHT,
+                top: Math.floor(i / CELLS_PER_ROW) * pitch,
                 width: CELL_WIDTH,
-                height: CELL_HEIGHT,
+                height: pitch,
                 transition: TRANSITION,
               }}
             >
@@ -134,9 +136,9 @@ export function ArrayRowView({
                   <span className="truncate">{placeholder ? 'empty' : text}</span>
                 )}
               </div>
-              <div className="flex w-full flex-col items-center overflow-hidden" style={{ height: LABEL_LINE_HEIGHT }}>
+              <div className="flex w-full flex-col items-center" style={{ height: labelArea(row.lines), gap: TAG_GAP }}>
                 {labelsAt(i).map((label) => (
-                  <span key={label.name} data-testid="index-label" className="truncate text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                  <span key={label.name} data-testid="index-label" className={TAG_CLASS}>
                     {label.text}
                   </span>
                 ))}

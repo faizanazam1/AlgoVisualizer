@@ -1,10 +1,11 @@
 // The graph View (DESIGN.md sections 7 and 10; ticket 52): one circle per vertex, on the place it has in the layout worked out
 // over the whole Trace (D16), and straight arrows between the circles in SVG. A mutual pair is one line with no arrowheads.
 // A weight sits at the middle of its edge. Vertices that are not present at this Step are not drawn. The Labels of the
-// Selected Frame sit above the vertex they point at, as for trees (ticket 16).
+// Selected Frame are tags on the side of the vertex away from the circle's centre, off the edges (ticket 60).
 import { useId } from 'react'
 import type { GraphBody } from '../structures/cards'
-import { GRAPH_VERTEX_SIZE } from '../structures/graphLayout'
+import { GRAPH_VERTEX_SIZE, graphTagBoxes } from '../structures/graphLayout'
+import { TAG_CLASS } from '../structures/tags'
 import { TRANSITION_MS } from '../structures/layout'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms`
@@ -66,15 +67,16 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
             transition: TRANSITION,
           }}
         >
-          {vertex.labels.length > 0 && (
+          {graphTagBoxes(vertex, vertex.labels).map((box, i) => (
             <span
+              key={vertex.labels[i]}
               data-testid="node-label"
-              className="absolute left-0 w-full truncate text-center text-xs font-semibold text-indigo-700 dark:text-indigo-300"
-              style={{ bottom: GRAPH_VERTEX_SIZE + 2 }}
+              className={`absolute ${TAG_CLASS}`}
+              style={{ left: box.x - (vertex.x - HALF), top: box.y - (vertex.y - HALF) }}
             >
-              {vertex.labels.join(', ')}
+              {vertex.labels[i]}
             </span>
-          )}
+          ))}
           <div
             className="flex items-center justify-center overflow-hidden rounded-full border border-neutral-600 bg-white px-1 font-mono text-xs dark:bg-neutral-900"
             style={{

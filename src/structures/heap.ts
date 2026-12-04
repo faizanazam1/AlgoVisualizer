@@ -66,12 +66,12 @@ export function heapTreeSize(count: number): Size {
 
 // The content size of a heap View: for each heap, its array row, the gap and its tree, one heap under another.
 // `rows` gives each heap's cell count (with any marker or ghost cell, as the array View counts them) and its item count.
-export function heapSize(rows: readonly { readonly cells: number; readonly items: number }[]): Size {
+export function heapSize(rows: readonly { readonly cells: number; readonly items: number }[], lines = 1): Size {
   if (rows.length === 0) return NO_SIZE
   let width = 0
   let height = 0
   rows.forEach((row, r) => {
-    const array = arraySize([row.cells])
+    const array = arraySize([row.cells], false, lines)
     const tree = heapTreeSize(row.items)
     width = Math.max(width, array.width, tree.width)
     height += array.height + HEAP_GAP + tree.height + (r > 0 ? ROW_GAP : 0)

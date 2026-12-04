@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { HeapObj, Value } from '../trace/types'
 import { viewNamed } from './magic'
 import { holdsAsRecord, recordSize } from './record'
-import { layoutTree, nodeSlotsOf, treeFactsOf, treeShape, type TreeContext } from './tree'
+import { edgeLabelBox, layoutTree, nodeSlotsOf, NO_TREE_ROOM, treeFactsOf, treeShape, treeTagBoxes, TREE_NODE_WIDTH, type TreeContext } from './tree'
+import { roomOf, tagWidth } from './tags'
 
 const int = (v: number): Value => ({ k: 'prim', v })
 const none: Value = { k: 'prim', v: null }
@@ -137,23 +138,23 @@ describe('the binary layout (x = in-order position, y = depth; ticket 16)', () =
     expect(at[2].x).toBe(12)
     expect(at[1].x).toBe(84)
     expect(at[3].x).toBe(156)
-    expect(at[1].y).toBe(40)
-    expect(at[2].y).toBe(128)
-    expect(at[3].y).toBe(128)
+    expect(at[1].y).toBe(24)
+    expect(at[2].y).toBe(112)
+    expect(at[3].y).toBe(112)
   })
 
   it('the size is the room the nodes take, in the content pixel space', () => {
     const heap = heapOf({ 1: bin(int(1), ref(2)), 2: bin(int(2)) })
-    // Two rows and two columns: 12 px padding, one slot of 72 px and a node of 56 px across; 40 px above the top row
-    // (the caption and the Labels) and 12 px below the last row, which is 88 px down with its node 40 px high.
-    expect(layoutTree([1, 2], ctxFor(heap), 'binary')!.size).toEqual({ width: 152, height: 180 })
+    // Two rows and two columns: 12 px padding, one slot of 72 px and a node of 56 px across; 24 px above the top row
+    // (the caption; tags sit beside nodes, ticket 60) and 12 px below the last row, which is 88 px down with its node 40 px high.
+    expect(layoutTree([1, 2], ctxFor(heap), 'binary')!.size).toEqual({ width: 152, height: 164 })
   })
 
   it('an edge runs from the bottom middle of a node to the top middle of its child', () => {
     const heap = heapOf({ 1: bin(int(1), ref(2)), 2: bin(int(2)) })
     const [edge] = layoutTree([1, 2], ctxFor(heap), 'binary')!.edges
-    // Node 1 sits at x 84 (its box is 56 px, so its middle is 112), node 2 at x 12 (middle 40); rows are 40 px and 128 px.
-    expect(edge.d).toBe('M 112 80 L 40 128')
+    // Node 1 sits at x 84 (its box is 56 px, so its middle is 112), node 2 at x 12 (middle 40); rows are 24 px and 112 px.
+    expect(edge.d).toBe('M 112 64 L 40 112')
     expect(edge.label).toBeNull()
   })
 })
@@ -193,6 +194,51 @@ describe('the n-ary and trie layouts (leaf order; ticket 16)', () => {
     })
     const layout = layoutTree([1, 2, 10, 11], ctxFor(heap), 'trie')!
     expect(layout.edges.map((e) => [e.from, e.to, e.label])).toEqual([[1, 2, 'a']])
+  })
+
+  it('trie slots widen to fit the widest edge label, so sibling labels never overlap (ticket 60; ticket 51)', () => {
+    const str = (v: string): Value => ({ k: 'prim', v })
+    const heap = heapOf({
+      1: { t: 'instance', cls: 'TrieNode', attrs: { children: ref(10) } },
+      2: { t: 'instance', cls: 'TrieNode', attrs: { children: ref(11) } },
+      3: { t: 'instance', cls: 'TrieNode', attrs: { children: ref(12) } },
+      10: { t: 'dict', entries: [[str('artoon'), ref(2)], [str('arpet'), ref(3)]] },
+      11: { t: 'dict', entries: [] },
+      12: { t: 'dict', entries: [] },
+    })
+    const overlap = (layout: ReturnType<typeof layoutTree>) => {
+      const [a, b] = layout!.edges.map((e) => edgeLabelBox(e)!)
+      return a.x < b.x + b.width && b.x < a.x + a.width
+    }
+    // At the narrowest slot the two labels (50 and 43 px wide, 36 px apart) overlap; with the room for them they do not.
+    expect(overlap(layoutTree([1, 2, 3, 10, 11, 12], ctxFor(heap), 'trie'))).toBe(true)
+    const room = { ...NO_TREE_ROOM, edgeLabel: tagWidth('artoon') }
+    const layout = layoutTree([1, 2, 3, 10, 11, 12], ctxFor(heap), 'trie', room)!
+    expect(overlap(layout)).toBe(false)
+    // The slot is twice the widest label with 4 px clear on each side.
+    expect(layout.nodes[2].x - layout.nodes[1].x).toBe(2 * (tagWidth('artoon') + 8))
+  })
+})
+
+describe('tags beside the node (ticket 60, D83)', () => {
+  it("a node's tags stack beside it, level with its top, and a taller stack moves its edges down by a straight drop", () => {
+    const heap = heapOf({ 1: bin(int(1), ref(2)), 2: bin(int(2)) })
+    const room = { labels: roomOf(['root', 'node', 'current_node']), edgeLabel: 0 }
+    const layout = layoutTree([1, 2], ctxFor(heap), 'binary', room)!
+    const top = layout.nodes.find((n) => n.id === 1)!
+    const boxes = treeTagBoxes(top, ['root', 'node', 'current_node'])
+    expect(boxes.map((b) => [b.x, b.y])).toEqual([
+      [top.x + TREE_NODE_WIDTH + 4, top.y],
+      [top.x + TREE_NODE_WIDTH + 4, top.y + 18],
+      [top.x + TREE_NODE_WIDTH + 4, top.y + 36],
+    ])
+    // Three tags are 52 px tall, taller than the 40 px node: the edge drops straight down to the bottom of the stack first.
+    const [edge] = layout.edges
+    const mid = top.x + TREE_NODE_WIDTH / 2
+    expect(edge.d.startsWith(`M ${mid} ${top.y + 40} L ${mid} ${top.y + 52} L `)).toBe(true)
+    // The width holds the last node's tags past it.
+    const right = Math.max(...layout.nodes.map((n) => n.x))
+    expect(layout.size.width).toBe(right + TREE_NODE_WIDTH + 4 + tagWidth('current_node') + 12)
   })
 })
 

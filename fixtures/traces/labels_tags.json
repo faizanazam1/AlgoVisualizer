@@ -1,0 +1,8647 @@
+{
+ "code": "# Ticket 60: long Label names, several names on one node, two extra arrows and a self arrow from one node, a cycle, a\n# binary tree under a handle, and a trie with keys of several characters.\nclass Node:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n        self.random = None\n        self.other = None\n\n\nfirst_node = Node(1)\nsecond_node = Node(2)\nthird_node = Node(3)\nfirst_node.next = second_node\nsecond_node.next = third_node\nthird_node.next = second_node\nfirst_node.random = third_node\nfirst_node.other = second_node\nsecond_node.random = second_node\ncurrent_position = first_node\nslow = fast = first_node\n\n\nclass TreeNode:\n    def __init__(self, key):\n        self.key = key\n        self.left = None\n        self.right = None\n\n\nclass SearchTree:\n    def __init__(self):\n        self.root = None\n\n\ndef insert(tree, key):\n    new_node = TreeNode(key)\n    if tree.root is None:\n        tree.root = new_node\n        return\n    walker = tree.root\n    while True:\n        if key < walker.key:\n            if walker.left is None:\n                walker.left = new_node\n                return\n            walker = walker.left\n        else:\n            if walker.right is None:\n                walker.right = new_node\n                return\n            walker = walker.right\n\n\nsearch_tree = SearchTree()\nfor k in [5, 3, 8, 4, 9]:\n    insert(search_tree, k)\n\n\nclass TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.is_word = False\n\n\nword_root = TrieNode()\nfor word in [\"cartoon\", \"carpet\", \"dog\", \"dot\"]:\n    node_here = word_root\n    for part in [word[:1], word[1:]]:\n        if part not in node_here.children:\n            node_here.children[part] = TrieNode()\n        node_here = node_here.children[part]\n    node_here.is_word = True\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 11,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 12,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 13,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 15,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 3
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 16,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      },
+      "random": {
+       "k": "prim",
+       "v": null
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 17,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      },
+      "random": {
+       "k": "ref",
+       "id": 3
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      },
+      "random": {
+       "k": "ref",
+       "id": 3
+      },
+      "other": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 19,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 3
+      },
+      "random": {
+       "k": "ref",
+       "id": 2
+      },
+      "other": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 20,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 21,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 24,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 24,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 31,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 31,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 36,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 36,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 55,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 55,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 33,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "SearchTree",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "SearchTree.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 33,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 33,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "SearchTree",
+     "attrs": {
+      "root": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 57,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 57,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 37,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 27,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 28,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 28,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 38,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 39,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 39,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 40,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "SearchTree",
+     "attrs": {
+      "root": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 40,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 40,
+   "stack": [
+    1,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 57,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 57,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 37,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    8,
+    9
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1,
+    8,
+    9
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 27,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1,
+    8,
+    9
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 28,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 28,
+   "stack": [
+    1,
+    8,
+    9
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 38,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 41,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 41,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 44,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 44,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 45,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 45,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 46,
+   "stack": [
+    1,
+    8
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "left": {
+       "k": "ref",
+       "id": 6
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 46,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 6
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 46,
+   "stack": [
+    1,
+    8
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 57,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 57,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 37,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    10,
+    11
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1,
+    10,
+    11
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 27,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1,
+    10,
+    11
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 28,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 28,
+   "stack": [
+    1,
+    10,
+    11
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 38,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 41,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 41,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 49,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 49,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 50,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 50,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 51,
+   "stack": [
+    1,
+    10
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 5
+      },
+      "left": {
+       "k": "ref",
+       "id": 6
+      },
+      "right": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 51,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 7
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 51,
+   "stack": [
+    1,
+    10
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 57,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 57,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 37,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    12,
+    13
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 8
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1,
+    12,
+    13
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 27,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 8
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1,
+    12,
+    13
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 28,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 8
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 28,
+   "stack": [
+    1,
+    12,
+    13
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 38,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 41,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 41,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 44,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 44,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 47,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 47,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 49,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 49,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 50,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 50,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 51,
+   "stack": [
+    1,
+    12
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 51,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 4
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 8
+      },
+      "walker": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 51,
+   "stack": [
+    1,
+    12
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 57,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 57,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 37,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    14,
+    15
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "15": {
+     "id": 15,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1,
+    14,
+    15
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "15": {
+     "id": 15,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 27,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1,
+    14,
+    15
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "15": {
+     "id": 15,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 28,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 28,
+   "stack": [
+    1,
+    14,
+    15
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 38,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 41,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 41,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 49,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 49,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 52,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 52,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 42,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 43,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 49,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 49,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 50,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 50,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 51,
+   "stack": [
+    1,
+    14
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": 8
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "insert",
+     "params": [
+      "tree",
+      "key"
+     ],
+     "line": 51,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "key": {
+       "k": "prim",
+       "v": 9
+      },
+      "new_node": {
+       "k": "ref",
+       "id": 9
+      },
+      "walker": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 51,
+   "stack": [
+    1,
+    14
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 56,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 56,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 60,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 60,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 66,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 66,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    16
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "16": {
+     "id": 16,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    16
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    },
+    "11": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "16": {
+     "id": 16,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    16
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 11
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 67,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 68,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 68,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    17
+   ],
+   "heapDelta": {
+    "12": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "17": {
+     "id": 17,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    17
+   ],
+   "heapDelta": {
+    "12": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 13
+      }
+     }
+    },
+    "13": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "17": {
+     "id": 17,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 12
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    17
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "12": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 13
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "c"
+       },
+       {
+        "k": "ref",
+        "id": 12
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    18
+   ],
+   "heapDelta": {
+    "14": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "18": {
+     "id": 18,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 14
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    18
+   ],
+   "heapDelta": {
+    "14": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 15
+      }
+     }
+    },
+    "15": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "18": {
+     "id": 18,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 14
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    18
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "14": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 15
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "artoon"
+       },
+       {
+        "k": "ref",
+        "id": 14
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 14
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 73,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 73,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 14
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "14": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 15
+      },
+      "is_word": {
+       "k": "prim",
+       "v": true
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 67,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "cartoon"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 14
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 68,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 68,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 14
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "artoon"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    19
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "19": {
+     "id": 19,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 16
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    19
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 17
+      }
+     }
+    },
+    "17": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "19": {
+     "id": 19,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 16
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    19
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "16": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 17
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "artoon"
+       },
+       {
+        "k": "ref",
+        "id": 14
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": "arpet"
+       },
+       {
+        "k": "ref",
+        "id": 16
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 12
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 16
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 73,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 73,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 16
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 17
+      },
+      "is_word": {
+       "k": "prim",
+       "v": true
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 67,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "carpet"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 16
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 68,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 68,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 16
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "arpet"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    20
+   ],
+   "heapDelta": {
+    "18": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "20": {
+     "id": 20,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 18
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    20
+   ],
+   "heapDelta": {
+    "18": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 19
+      }
+     }
+    },
+    "19": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "20": {
+     "id": 20,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 18
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    20
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "18": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 19
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "c"
+       },
+       {
+        "k": "ref",
+        "id": 12
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": "d"
+       },
+       {
+        "k": "ref",
+        "id": 18
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    21
+   ],
+   "heapDelta": {
+    "20": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "21": {
+     "id": 21,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    21
+   ],
+   "heapDelta": {
+    "20": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 21
+      }
+     }
+    },
+    "21": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "21": {
+     "id": 21,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    21
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "20": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 21
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "19": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "og"
+       },
+       {
+        "k": "ref",
+        "id": 20
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 20
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 73,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 73,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 20
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "20": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 21
+      },
+      "is_word": {
+       "k": "prim",
+       "v": true
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 67,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dog"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 20
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 68,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 68,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 20
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "og"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 10
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "d"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 70,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 70,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 71,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 71,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 62,
+   "stack": [
+    1,
+    22
+   ],
+   "heapDelta": {
+    "22": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "22": {
+     "id": 22,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 62,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 22
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 63,
+   "stack": [
+    1,
+    22
+   ],
+   "heapDelta": {
+    "22": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 23
+      }
+     }
+    },
+    "23": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "22": {
+     "id": 22,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 63,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 22
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 63,
+   "stack": [
+    1,
+    22
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "22": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 23
+      },
+      "is_word": {
+       "k": "prim",
+       "v": false
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 72,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "19": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "og"
+       },
+       {
+        "k": "ref",
+        "id": 20
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": "ot"
+       },
+       {
+        "k": "ref",
+        "id": 22
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 72,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 18
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 69,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 69,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 22
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 73,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 73,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 22
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "22": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 23
+      },
+      "is_word": {
+       "k": "prim",
+       "v": true
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 67,
+     "locals": {
+      "first_node": {
+       "k": "ref",
+       "id": 1
+      },
+      "second_node": {
+       "k": "ref",
+       "id": 2
+      },
+      "third_node": {
+       "k": "ref",
+       "id": 3
+      },
+      "current_position": {
+       "k": "ref",
+       "id": 1
+      },
+      "slow": {
+       "k": "ref",
+       "id": 1
+      },
+      "fast": {
+       "k": "ref",
+       "id": 1
+      },
+      "search_tree": {
+       "k": "ref",
+       "id": 4
+      },
+      "k": {
+       "k": "prim",
+       "v": 9
+      },
+      "word_root": {
+       "k": "ref",
+       "id": 10
+      },
+      "word": {
+       "k": "prim",
+       "v": "dot"
+      },
+      "node_here": {
+       "k": "ref",
+       "id": 22
+      },
+      "part": {
+       "k": "prim",
+       "v": "ot"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 67,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "<module>",
+    "index": "part",
+    "array": "node_here.children",
+    "line": 71,
+    "kind": "index"
+   },
+   {
+    "func": "<module>",
+    "index": "part",
+    "array": "node_here.children",
+    "line": 72,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "<module>",
+    "array": "word",
+    "line": 69,
+    "kind": "slice",
+    "upper": {
+     "k": "int",
+     "v": 1
+    }
+   },
+   {
+    "func": "<module>",
+    "array": "word",
+    "line": 69,
+    "kind": "slice",
+    "lower": {
+     "k": "int",
+     "v": 1
+    }
+   },
+   {
+    "func": "<module>",
+    "array": "node_here.children",
+    "line": 72,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "part"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "word",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "node_here.children",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "first_node",
+    "line": 11,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "second_node",
+    "line": 12,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "third_node",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "current_position",
+    "line": 20,
+    "names": [
+     "first_node"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "slow",
+    "line": 21,
+    "names": [
+     "first_node"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "fast",
+    "line": 21,
+    "names": [
+     "first_node"
+    ]
+   },
+   {
+    "func": "insert",
+    "target": "new_node",
+    "line": 37,
+    "names": [
+     "key"
+    ]
+   },
+   {
+    "func": "insert",
+    "target": "walker",
+    "line": 41,
+    "names": []
+   },
+   {
+    "func": "insert",
+    "target": "walker",
+    "line": 47,
+    "names": []
+   },
+   {
+    "func": "insert",
+    "target": "walker",
+    "line": 52,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "search_tree",
+    "line": 55,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "word_root",
+    "line": 66,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "node_here",
+    "line": 68,
+    "names": [
+     "word_root"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "node_here",
+    "line": 72,
+    "names": [
+     "part"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": []
+ }
+}

@@ -33,7 +33,7 @@ describe('circleLayout: the vertices on one circle, the first at the top, the re
   it('one vertex sits at the centre of a 104 px square (its circle and the padding)', () => {
     const layout = circleLayout(['0'])
     const pad = GRAPH_PAD + GRAPH_VERTEX_SIZE / 2
-    expect(layout.places).toEqual([{ id: '0', x: pad, y: pad }])
+    expect(layout.places).toEqual([{ id: '0', x: pad, y: pad, side: 'above' }])
     expect(layout.size).toEqual({ width: GRAPH_VERTEX_SIZE + 2 * GRAPH_PAD, height: GRAPH_VERTEX_SIZE + 2 * GRAPH_PAD })
   })
 
