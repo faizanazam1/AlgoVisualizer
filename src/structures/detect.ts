@@ -13,8 +13,24 @@ import type { HeapObj } from '../trace/types'
 import { holdsAsLinkedList, type LinkedContext } from './linkedList'
 import { holdsAsRecord } from './record'
 import { treeShape, type TreeFacts } from './tree'
+import { gridFits, intKeysFit } from './grid'
 
-export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'linked' | 'binary' | 'nary' | 'trie' | 'record' | 'raw'
+// `grid` and `overlay` (tickets 21 and 22) are not detected from the Structure's own shape alone: `overlay` is a View a
+// set, queue or stack takes when it is drawn on a grid's Card (cards.ts), so it is never a detector's Candidate.
+export type ViewId =
+  | 'array'
+  | 'stack'
+  | 'queue'
+  | 'hashMap'
+  | 'set'
+  | 'linked'
+  | 'binary'
+  | 'nary'
+  | 'trie'
+  | 'grid'
+  | 'record'
+  | 'raw'
+  | 'overlay'
 
 export type Tier = 'magic' | 'static' | 'runtime' | 'name' | 'default' | 'fallback'
 
@@ -30,8 +46,10 @@ export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   binary: 'Binary tree',
   nary: 'N-ary tree',
   trie: 'Trie',
+  grid: 'Grid',
   record: 'Record',
   raw: 'Raw value',
+  overlay: 'Overlay on grid',
 }
 
 export interface Candidate {
@@ -48,6 +66,13 @@ export interface Evidence {
   readonly deque: boolean
   // Whether the Structure holds a tree node at some Step (ticket 16): a tree needs a node to be drawn as one.
   readonly nodes: boolean
+  // Grid evidence (tickets 21 and 22): a name of the Structure is indexed with two subscripts (`twoD`); a dict is a
+  // member at some Step (`dict`); a root is a list of tuples at some Step (`tuples`); the most rows a grid root had at
+  // one Step (`rowsMax`).
+  readonly twoD: boolean
+  readonly dict: boolean
+  readonly tuples: boolean
+  readonly rowsMax: number
 }
 
 // The members present at one Step, their Heap ids (the same order), and the roots among them (the entry points of the
@@ -137,6 +162,21 @@ export const DETECTORS: readonly Detector[] = [
   { view: 'nary', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'nary') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
   { view: 'trie', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'trie') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
   {
+    // A list of lists of primitives, a list of same-length tuples, or a dict keyed by (row, column) (tickets 21 and 22).
+    // Evidence: a 2-D subscript is static (`dp[i][j]`); a list of lists with two or more rows is a runtime shape; tuple
+    // rows are an alternative to the array, which keeps the default (D58); a dict is a fallback behind the hash map (D59).
+    view: 'grid',
+    fits: ({ members, roots, ctx }) => gridFits(members, roots, ctx.heap),
+    tierOf: ({ dict, twoD, tuples, rowsMax }) =>
+      dict ? 'fallback' : twoD ? 'static' : tuples ? 'default' : rowsMax >= 2 ? 'runtime' : null,
+  },
+  {
+    // A dict whose keys are all non-negative ints is an array of its values, behind the hash map (D59).
+    view: 'array',
+    fits: ({ members, roots }) => intKeysFit(members, roots),
+    tierOf: () => 'fallback',
+  },
+  {
     // Any other instance (D36): a table of its attributes.
     view: 'record',
     fits: ({ roots }) => holdsAsRecord(roots),
@@ -158,6 +198,7 @@ export function viewNamed(text: string): ViewId | null {
   if (words === 'binary tree') return 'binary'
   if (words === 'n-ary tree') return 'nary'
   if (words === 'trie') return 'trie'
+  if (words === 'grid') return 'grid'
   if (words === 'record') return 'record'
   return null
 }

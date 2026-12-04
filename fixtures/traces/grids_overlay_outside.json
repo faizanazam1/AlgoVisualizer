@@ -1,0 +1,232 @@
+{
+ "code": "grid = [[1, 1], [0, 1]]\nseen = {(0, 0)}\nseen.add((5, 5))\nprint(len(seen))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      },
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    },
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    },
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "set",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      },
+      "seen": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "set",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 5
+        },
+        {
+         "k": "prim",
+         "v": 5
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      },
+      "seen": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "2\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "seen",
+    "ops": [
+     "len"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "grid",
+    "line": 1,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "seen",
+    "line": 2,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

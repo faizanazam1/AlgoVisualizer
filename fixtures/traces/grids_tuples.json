@@ -1,0 +1,451 @@
+{
+ "code": "def total_width(intervals):\n    width = 0\n    for lo, hi in intervals:\n        width += hi - lo\n    return width\n\n\nprint(total_width([(1, 4), (2, 6), (8, 9)]))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": 4
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": 6
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 8
+        },
+        {
+         "k": "prim",
+         "v": 9
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 2,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 3,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 4,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 0
+      },
+      "lo": {
+       "k": "prim",
+       "v": 1
+      },
+      "hi": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 3,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 3
+      },
+      "lo": {
+       "k": "prim",
+       "v": 1
+      },
+      "hi": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 4,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 3
+      },
+      "lo": {
+       "k": "prim",
+       "v": 2
+      },
+      "hi": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 3,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 7
+      },
+      "lo": {
+       "k": "prim",
+       "v": 2
+      },
+      "hi": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 4,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 7
+      },
+      "lo": {
+       "k": "prim",
+       "v": 8
+      },
+      "hi": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 3,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 8
+      },
+      "lo": {
+       "k": "prim",
+       "v": 8
+      },
+      "hi": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total_width",
+     "params": [
+      "intervals"
+     ],
+     "line": 5,
+     "locals": {
+      "intervals": {
+       "k": "ref",
+       "id": 1
+      },
+      "width": {
+       "k": "prim",
+       "v": 8
+      },
+      "lo": {
+       "k": "prim",
+       "v": 8
+      },
+      "hi": {
+       "k": "prim",
+       "v": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 8
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "8\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "total_width",
+    "target": "width",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "total_width",
+    "target": "width",
+    "line": 4,
+    "names": [
+     "hi",
+     "lo"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

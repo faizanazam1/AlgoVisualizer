@@ -31,12 +31,15 @@ describe('grouping over the whole Trace (ADR-0001)', () => {
 })
 
 describe('Candidates (D34)', () => {
-  const none = { ops: new Set<string>(), names: new Set<string>(), deque: false, nodes: false }
-  // The shape results, one per detector in DETECTORS order, for the Views named.
-  const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view))
+  const none = { ops: new Set<string>(), names: new Set<string>(), deque: false, nodes: false, twoD: false, dict: false, tuples: false, rowsMax: 0 }
+  // The shape results, one per detector in DETECTORS order, for the Views named. The array of a dict (ticket 21, D59) is
+  // a second array detector with a fallback tier; the views named here mean the list array.
+  const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view) && !(d.view === 'array' && d.tierOf(none) === 'fallback'))
 
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'record', 'raw'])
+    expect(DETECTORS.map((d) => d.view)).toEqual([
+      'stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'grid', 'array', 'record', 'raw',
+    ])
     expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
@@ -65,7 +68,8 @@ describe('Candidates (D34)', () => {
     expect(viewNamed('hash   map')).toBe('hashMap')
     expect(viewNamed('stack')).toBe('stack')
     expect(viewNamed('linked list')).toBe('linked')
-    expect(viewNamed('grid')).toBeNull()
+    expect(viewNamed('grid')).toBe('grid')
+    expect(viewNamed('graph')).toBeNull()
   })
 })
 

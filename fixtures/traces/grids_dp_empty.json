@@ -1,0 +1,1229 @@
+{
+ "code": "def unique_paths(m, n):\n    dp = []\n    for i in range(m):\n        dp.append([1] * n)\n        for j in range(1, n):\n            if i > 0:\n                dp[i][j] = dp[i - 1][j] + dp[i][j - 1]\n    return dp[m - 1][n - 1]\n\n\nprint(unique_paths(2, 3))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 11,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 2,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 3,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 4,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      }
+     ]
+    },
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 6,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "j": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "j": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 6,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 3,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 4,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      },
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    },
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 6,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 7,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 6,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 7,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 3,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "unique_paths",
+     "params": [
+      "m",
+      "n"
+     ],
+     "line": 8,
+     "locals": {
+      "m": {
+       "k": "prim",
+       "v": 2
+      },
+      "n": {
+       "k": "prim",
+       "v": 3
+      },
+      "dp": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "j": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 3
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 11,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "3\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "unique_paths",
+    "index": "i",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "dim": 0
+   },
+   {
+    "func": "unique_paths",
+    "index": "j",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "dim": 1
+   },
+   {
+    "func": "unique_paths",
+    "index": "m",
+    "array": "dp",
+    "line": 8,
+    "kind": "index",
+    "dim": 0
+   },
+   {
+    "func": "unique_paths",
+    "index": "n",
+    "array": "dp",
+    "line": 8,
+    "kind": "index",
+    "dim": 1
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    },
+    "dim": 0
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "bin",
+     "op": "-",
+     "left": {
+      "k": "name",
+      "id": "i"
+     },
+     "right": {
+      "k": "int",
+      "v": 1
+     }
+    },
+    "dim": 0,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "name",
+      "id": "j"
+     }
+    ]
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "j"
+    },
+    "dim": 1,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "name",
+      "id": "j"
+     }
+    ]
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    },
+    "dim": 0,
+    "chain": [
+     {
+      "k": "name",
+      "id": "i"
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "bin",
+     "op": "-",
+     "left": {
+      "k": "name",
+      "id": "j"
+     },
+     "right": {
+      "k": "int",
+      "v": 1
+     }
+    },
+    "dim": 1,
+    "chain": [
+     {
+      "k": "name",
+      "id": "i"
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 8,
+    "kind": "index",
+    "index": {
+     "k": "bin",
+     "op": "-",
+     "left": {
+      "k": "name",
+      "id": "m"
+     },
+     "right": {
+      "k": "int",
+      "v": 1
+     }
+    },
+    "dim": 0,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "m"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "n"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
+   },
+   {
+    "func": "unique_paths",
+    "array": "dp",
+    "line": 8,
+    "kind": "index",
+    "index": {
+     "k": "bin",
+     "op": "-",
+     "left": {
+      "k": "name",
+      "id": "n"
+     },
+     "right": {
+      "k": "int",
+      "v": 1
+     }
+    },
+    "dim": 1,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "m"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "n"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
+   }
+  ],
+  "usage": [
+   {
+    "func": "unique_paths",
+    "var": "dp",
+    "ops": [
+     "append",
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "unique_paths",
+    "target": "dp",
+    "line": 2,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

@@ -328,6 +328,10 @@ class _Facts(ast.NodeVisitor):
                 fact["index"] = _expr(sl)
             if nested:
                 fact["dim"] = dim
+                # A read of a whole chain (grid[r][c]) also carries every level's index, so TypeScript can pair the
+                # row and the column of one cell (ticket 21). Only a chain whose outermost level is read is one.
+                if isinstance(levels[-1].ctx, ast.Load):
+                    fact["chain"] = [_chain_index(level.slice) for level in levels]
             key = json.dumps(fact, sort_keys=True)
             if key not in self._subscript_keys:
                 self._subscript_keys.add(key)
@@ -369,6 +373,11 @@ class _Facts(ast.NodeVisitor):
         ops = self.usage.setdefault((self.func_name(), var), [])
         if op not in ops:
             ops.append(op)
+
+
+def _chain_index(sl: ast.expr) -> dict:
+    """One level's index of a subscript chain: its expression, or "other" for a slice (ticket 21)."""
+    return {"k": "other"} if isinstance(sl, ast.Slice) else _expr(sl)
 
 
 def _expr(node: ast.expr) -> dict:

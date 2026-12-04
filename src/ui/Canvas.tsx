@@ -1,10 +1,12 @@
 // The canvas: one Card per Structure, flowing vertically (DESIGN.md sections 5 and 10; ticket 11). Each Card has
 // its View ("View as ▾" lists only the valid Candidates), pin and hide. The Cards are drawn from the Scene only.
 import type { Dispatch } from 'react'
-import type { CanvasScene, CardScene } from '../structures/cards'
+import { Fragment } from 'react'
+import type { CanvasScene, CardScene, OverlayControl } from '../structures/cards'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
 import { ArrayView } from '../views/ArrayView'
+import { GridView } from '../views/GridView'
 import { HashMapView } from '../views/HashMapView'
 import { LinkedListView } from '../views/LinkedListView'
 import { QueueView } from '../views/QueueView'
@@ -33,6 +35,8 @@ function BodyView({ body }: { body: CardScene['body'] }) {
       return <TreeView body={body} />
     case 'record':
       return <RecordView body={body} />
+    case 'grid':
+      return <GridView body={body} />
     case 'raw':
       return <RawView body={body} />
   }
@@ -121,15 +125,46 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
   )
 }
 
+// A set, queue or stack drawn on a grid (ticket 22): its name, and its own View or the overlay (View as ▾).
+function OverlayRow({ overlay, dispatch }: { overlay: OverlayControl; dispatch: Dispatch<Action> }) {
+  return (
+    <div data-testid="overlay-control" data-key={overlay.key} className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+      <span>{overlay.title} is drawn on the grid above</span>
+      <label className="flex items-center gap-1">
+        View as ▾
+        <select
+          data-testid="overlay-view-select"
+          value={overlay.view}
+          onChange={(event) => dispatch({ type: 'cardViewChosen', key: overlay.key, view: event.target.value as OverlayControl['view'] })}
+          className="rounded border border-neutral-400 bg-white px-1 text-sm dark:bg-neutral-900"
+        >
+          {overlay.views.map((v) => (
+            <option key={v.view} value={v.view}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
+
 export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Dispatch<Action> }) {
-  if (canvas.cards.length === 0 && canvas.hidden.length === 0) {
+  if (canvas.cards.length === 0 && canvas.hidden.length === 0 && canvas.overlays.length === 0) {
     return <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
   }
   const drawsArrays = canvas.cards.some((card) => card.body.kind === 'array')
   return (
     <div className="flex flex-col gap-3">
       {canvas.cards.map((card) => (
-        <CardView key={card.key} card={card} dispatch={dispatch} />
+        <Fragment key={card.key}>
+          <CardView card={card} dispatch={dispatch} />
+          {canvas.overlays
+            .filter((overlay) => overlay.onto === card.key)
+            .map((overlay) => (
+              <OverlayRow key={overlay.key} overlay={overlay} dispatch={dispatch} />
+            ))}
+        </Fragment>
       ))}
       {drawsArrays && (
         <p data-testid="sort-note" className="text-xs text-neutral-600 dark:text-neutral-400">

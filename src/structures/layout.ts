@@ -42,6 +42,22 @@ export function arraySize(rowLengths: readonly number[]): Size {
   return { width, height }
 }
 
+// Grid cells (ticket 21; DESIGN.md section 18): a square cell with a gap, a left gutter for row Labels and a line on top
+// for column Labels. An empty grid keeps one placeholder cell, as an empty array does.
+export const GRID_CELL = 40
+export const GRID_GAP = 8
+export const GRID_GUTTER = 32
+export const GRID_LABEL_LINE = 16
+const GRID_PITCH = GRID_CELL + GRID_GAP
+
+// The content size of a grid with `rows` rows and `cols` columns (the widest row).
+export function gridSize(rows: number, cols: number): Size {
+  return {
+    width: GRID_GUTTER + Math.max(cols, 1) * GRID_PITCH - GRID_GAP,
+    height: GRID_LABEL_LINE + Math.max(rows, 1) * GRID_PITCH - GRID_GAP,
+  }
+}
+
 // The number of text lines a Heap object takes in the raw View: a container is one line, an instance is a
 // header line plus one line per attribute. Kept in step with the lines the raw View draws (cards.ts).
 export function rawLineCount(obj: HeapObj): number {

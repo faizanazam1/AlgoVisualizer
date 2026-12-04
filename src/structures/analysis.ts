@@ -11,6 +11,8 @@ import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containe
 import { layoutLinked, linkNodeClasses } from './linkedList'
 import { recordSize } from './record'
 import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
+import { gridMatrixAt, gridSizeOf, intKeyCells, pairItemsOf, pairsInside } from './grid'
+import { indexBindingsOf } from './indexBindings'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -27,6 +29,9 @@ export interface StructureInfo {
   readonly candidates: readonly Candidate[]
   // The largest content size of each View over the lifetime (before the Card maximum is applied).
   readonly size: Readonly<Record<ViewId, Size>>
+  // The key of the grid Structure this set, queue or stack is drawn on as the visited overlay (ticket 22), when its pairs
+  // are cells of that grid at every Step of its lifetime. Undefined otherwise.
+  readonly overlayOn?: string
 }
 
 export interface Analysis {
@@ -123,6 +128,14 @@ interface Working {
   nodes: boolean
   alive: boolean[]
   size: Record<ViewId, Size>
+  // Grid evidence over the lifetime (tickets 21 and 22): the most rows of a grid root, and whether a root was a tuple grid.
+  rowsMax: number
+  tuples: boolean
+  // Every item of every member is a pair of ints, at every Step so far (ticket 22). `pairsFrom` is the first Step with an
+  // item (-1 while there is none); `pairsMiss` holds the grids that did not hold those pairs at some Step since then.
+  pairs: boolean
+  pairsFrom: number
+  pairsMiss: Set<number>
 }
 
 const NO_SIZES: Record<ViewId, Size> = {
@@ -135,8 +148,10 @@ const NO_SIZES: Record<ViewId, Size> = {
   binary: NO_SIZE,
   nary: NO_SIZE,
   trie: NO_SIZE,
+  grid: NO_SIZE,
   record: NO_SIZE,
   raw: NO_SIZE,
+  overlay: NO_SIZE,
 }
 
 // The key of a (function, variable) pair, as the tracer's usage facts are keyed.
@@ -152,10 +167,21 @@ function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
 }
 
 // What the code does with a Structure over its lifetime: the usage of the variables that name it (ticket 14).
-function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>): Evidence {
+// `twoD` holds the (function, variable) pairs that are indexed with two subscripts (tickets 21 and 22).
+function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>, twoD: ReadonlySet<string>): Evidence {
   const ops = new Set<string>()
   for (const ref of w.refs.values()) for (const op of usage.get(refKey(ref.func, ref.name)) ?? []) ops.add(op)
-  return { ops, names: w.labels, deque: w.kinds.has('deque'), nodes: w.nodes }
+  const indexedTwice = [...w.refs.values()].some((ref) => twoD.has(refKey(ref.func, ref.name)))
+  return {
+    ops,
+    names: w.labels,
+    deque: w.kinds.has('deque'),
+    nodes: w.nodes,
+    twoD: indexedTwice,
+    dict: w.kinds.has('dict'),
+    tuples: w.tuples,
+    rowsMax: w.rowsMax,
+  }
 }
 
 function analyse(trace: Trace): Analysis {
@@ -163,6 +189,8 @@ function analyse(trace: Trace): Analysis {
   // An array Card reserves one cell past its last item for a ghost cell (D37), when the program has Index bindings.
   const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
   const usage = usageByVariable(trace)
+  // The variables indexed with two subscripts, in any function (a grid's evidence, ticket 21).
+  const twoD = new Set(indexBindingsOf(trace.hints).filter((b) => b.dim !== undefined).map((b) => refKey(b.func, b.array)))
   const work: Working[] = members.map(() => ({
     appearsAt: -1,
     labels: new Set<string>(),
@@ -171,6 +199,11 @@ function analyse(trace: Trace): Analysis {
     nodes: false,
     alive: DETECTORS.map(() => true),
     size: NO_SIZES,
+    rowsMax: 0,
+    tuples: false,
+    pairs: true,
+    pairsFrom: -1,
+    pairsMiss: new Set<number>(),
   }))
   const active: number[] = []
   const heap = new Map<number, HeapObj>()
@@ -222,8 +255,22 @@ function analyse(trace: Trace): Analysis {
       if (!w.nodes) w.nodes = objs.some((obj) => nodeSlotsOf(obj, ctx) !== null)
       const lists = rootObjs.filter((obj) => obj.t === 'list')
       const sequences = rootObjs.filter(isSequence)
+      // Grid evidence (tickets 21 and 22): the grid of the roots, its rows, and the pairs of the members.
+      const grid = gridMatrixAt(roots, heap)
+      if (grid !== null) {
+        w.rowsMax = Math.max(w.rowsMax, grid.cells.length)
+        if (grid.kind === 'tuple') w.tuples = true
+      }
+      const pairSets = objs.map((obj) => pairItemsOf(obj))
+      if (pairSets.some((pairs) => pairs === null)) w.pairs = false
+      // A dict with int keys is drawn as an array of its values (D59).
+      const intKeyed = rootObjs.flatMap((obj) => {
+        const cells = intKeyCells(obj)
+        return cells === null ? [] : [cells + ghostCells]
+      })
       w.size = {
-        array: maxSize(w.size.array, arraySize(lists.map((obj) => arrayCellCount(obj) + ghostCells))),
+        array: maxSize(w.size.array, arraySize([...lists.map((obj) => arrayCellCount(obj) + ghostCells), ...intKeyed])),
+        grid: maxSize(w.size.grid, grid === null ? NO_SIZE : gridSizeOf(grid)),
         stack: maxSize(w.size.stack, stackSize(sequences.map((obj) => itemCount(obj)))),
         queue: maxSize(w.size.queue, rowsSize(sequences.map((obj) => itemCount(obj)))),
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
@@ -234,6 +281,7 @@ function analyse(trace: Trace): Analysis {
         nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary')),
         trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie')),
         record: maxSize(w.size.record, recordSize(objs.filter((obj) => obj.t === 'instance').map((obj) => Object.keys(obj.attrs).length))),
+        overlay: NO_SIZE,
       }
     }
 
@@ -248,6 +296,27 @@ function analyse(trace: Trace): Analysis {
         w.labels.add(name)
         w.refs.set(refKey(frame.func, name), { func: frame.func, name })
         if (!w.rootLabel && !KEY_SKIPPED.has(name) && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
+      }
+    }
+
+    // A set, queue or stack of int pairs can be the visited overlay of a grid (ticket 22). Its pairs must be cells of
+    // that grid at every Step of its life. A grid that is not there when the pairs first appear, or lacks a pair at some
+    // Step, is a miss for good (D25: the overlay never switches on or off partway).
+    for (const s of active) {
+      const w = work[s]
+      if (!w.pairs) continue
+      const pairs = presentRoots(members[s], heap).present.flatMap((id) => pairItemsOf(heap.get(id)!) ?? [])
+      if (pairs.length === 0) continue
+      if (w.pairsFrom < 0) {
+        w.pairsFrom = k
+        members.forEach((_, g) => {
+          if (g !== s && (work[g].appearsAt < 0 || work[g].appearsAt > k)) w.pairsMiss.add(g)
+        })
+      }
+      for (const g of active) {
+        if (g === s || w.pairsMiss.has(g)) continue
+        const grid = gridMatrixAt([...(rootsOf.get(g) ?? [])], heap)
+        if (grid === null || !pairsInside(pairs, grid)) w.pairsMiss.add(g)
       }
     }
   }
@@ -266,22 +335,43 @@ function analyse(trace: Trace): Analysis {
   }
 
   // Magic comments name variables; a Structure bound to one of them gets that View ranked first (D34).
-  const structures: StructureInfo[] = [...active].sort((a, b) => a - b).map((s) => {
+  const ordered = [...active].sort((a, b) => a - b)
+  const candidatesOf = new Map<number, Candidate[]>()
+  for (const s of ordered) {
     const w = work[s]
     const magicViews = new Set<ViewId>()
     for (const magic of trace.hints.magic) {
       const view = viewNamed(magic.view)
       if (view !== null && w.labels.has(magic.var)) magicViews.add(view)
     }
+    candidatesOf.set(s, rankCandidates(w.alive, evidenceOf(w, usage, twoD), magicViews))
+  }
+  // The overlay target (ticket 22): the first grid Structure that holds every pair of this one, when this one is a set,
+  // queue or stack of pairs (its Candidates say so) and it has pairs at all.
+  const overlayTarget = (s: number): string | undefined => {
+    const w = work[s]
+    if (!w.pairs || w.pairsFrom < 0) return undefined
+    if (!candidatesOf.get(s)!.some((c) => c.view === 'set' || c.view === 'queue' || c.view === 'stack')) return undefined
+    for (const g of ordered) {
+      if (g === s || w.pairsMiss.has(g) || !candidatesOf.get(g)!.some((c) => c.view === 'grid')) continue
+      return keys.get(g)!.key
+    }
+    return undefined
+  }
+
+  const structures: StructureInfo[] = ordered.map((s) => {
+    const w = work[s]
     const { key, keyVar } = keys.get(s)!
+    const overlayOn = overlayTarget(s)
     return {
       index: s,
       members: members[s],
       appearsAt: w.appearsAt,
       key,
       keyVar,
-      candidates: rankCandidates(w.alive, evidenceOf(w, usage), magicViews),
+      candidates: candidatesOf.get(s)!,
       size: w.size,
+      ...(overlayOn !== undefined ? { overlayOn } : {}),
     }
   })
   return { structures, structureOf, trees }
