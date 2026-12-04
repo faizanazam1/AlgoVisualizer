@@ -1,0 +1,335 @@
+{
+ "code": "# viz: items as queue\nitems = [1, 2, 3]\nitems.append(4)\nitems.pop()\nstack = [7, 8]  # viz: stack as array\nstack.append(9)\nstack.pop()\nprint(items, stack)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 8
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 8
+      },
+      {
+       "k": "prim",
+       "v": 9
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 7
+      },
+      {
+       "k": "prim",
+       "v": 8
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "[1, 2, 3] [7, 8]\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "items",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "stack",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "items",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "stack",
+    "line": 5,
+    "names": []
+   }
+  ],
+  "magic": [
+   {
+    "var": "items",
+    "view": "queue",
+    "line": 1
+   },
+   {
+    "var": "stack",
+    "view": "array",
+    "line": 5
+   }
+  ],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

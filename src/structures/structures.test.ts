@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import { loadFixture } from '../testing/fixtures'
 import { groupHeap } from './grouping'
-import { DETECTORS, rankCandidates, viewNamed, type ViewId } from './detect'
+import { DETECTORS, rankCandidates, type ViewId } from './detect'
+import { viewNamed } from './magic'
 import { arraySize, clampContent, orderCards, rawLineCount, rawSize, CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from './layout'
 
 function groupOf(name: string, id: number): number[] | undefined {
@@ -42,26 +43,26 @@ describe('Candidates (D34)', () => {
     expect(DETECTORS.map((d) => d.view)).toEqual([
       'stack', 'queue', 'heap', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'grid', 'array', 'record', 'raw',
     ])
-    expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
+    expect(rankCandidates(fits('array', 'raw'), none, [])).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
     ])
-    expect(rankCandidates(fits('raw'), none, new Set())).toEqual([{ view: 'raw', tier: 'fallback' }])
-    expect(rankCandidates(fits('array', 'raw'), none, new Set(['raw']))[0]).toEqual({ view: 'raw', tier: 'magic' })
+    expect(rankCandidates(fits('raw'), none, [])).toEqual([{ view: 'raw', tier: 'fallback' }])
+    expect(rankCandidates(fits('array', 'raw'), none, ['raw'])[0]).toEqual({ view: 'raw', tier: 'magic' })
     // A linked list is a runtime shape: it needs only its shape, and it ranks above the default array.
-    expect(rankCandidates(fits('array', 'linked', 'raw'), none, new Set())).toEqual([
+    expect(rankCandidates(fits('array', 'linked', 'raw'), none, [])).toEqual([
       { view: 'linked', tier: 'runtime' },
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },
     ])
-    expect(rankCandidates(fits('array', 'linked', 'raw'), none, new Set(['array']))[0]).toEqual({ view: 'array', tier: 'magic' })
+    expect(rankCandidates(fits('array', 'linked', 'raw'), none, ['array'])[0]).toEqual({ view: 'array', tier: 'magic' })
   })
 
   it('a Candidate needs its evidence as well as its shape, and a magic comment needs only its shape', () => {
     const stackUsage = { ...none, ops: new Set(['append', 'pop']) }
-    expect(rankCandidates(fits('stack', 'array'), stackUsage, new Set())[0]).toEqual({ view: 'stack', tier: 'static' })
-    expect(rankCandidates(fits('array'), stackUsage, new Set())).toEqual([{ view: 'array', tier: 'default' }])
-    expect(rankCandidates(fits('array', 'stack'), none, new Set(['stack']))[0]).toEqual({ view: 'stack', tier: 'magic' })
+    expect(rankCandidates(fits('stack', 'array'), stackUsage, [])[0]).toEqual({ view: 'stack', tier: 'static' })
+    expect(rankCandidates(fits('array'), stackUsage, [])).toEqual([{ view: 'array', tier: 'default' }])
+    expect(rankCandidates(fits('array', 'stack'), none, ['stack'])[0]).toEqual({ view: 'stack', tier: 'magic' })
   })
 
   it('reads the view words of a magic comment and ignores words this app does not know', () => {
