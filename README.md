@@ -41,4 +41,4 @@ Without them the deploy job is skipped with a notice.
 
 ## Status
 
-v1 built: every ticket in `.scratch/v1/issues/` is done. Design and decisions: [DESIGN.md](DESIGN.md).
+v1 and the v1.1 fixes are built, and CI deploys `main` to the live site above. Graph Views are in progress: their detection rule exists, and their drawing is next.
