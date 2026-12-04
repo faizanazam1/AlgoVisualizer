@@ -1,0 +1,158 @@
+{
+ "code": "items = [1, 2, 3, 4, 5]\nitems.insert(1, items.pop())\nprint(items)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "[1, 5, 2, 3, 4]\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "items",
+    "ops": [
+     "insert",
+     "pop"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "items",
+    "line": 1,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

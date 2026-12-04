@@ -1,0 +1,463 @@
+{
+ "code": "words = [\"eat\", \"tea\", \"tan\"]\ni = 0\nwhile i < len(words):\n    word = words[i]\n    i += 1\nprint(word)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": "eat"
+      },
+      {
+       "k": "prim",
+       "v": "tea"
+      },
+      {
+       "k": "prim",
+       "v": "tan"
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "word": {
+       "k": "prim",
+       "v": "eat"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "eat"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "eat"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "tea"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      },
+      "word": {
+       "k": "prim",
+       "v": "tea"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      },
+      "word": {
+       "k": "prim",
+       "v": "tea"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
+      },
+      "word": {
+       "k": "prim",
+       "v": "tan"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 3
+      },
+      "word": {
+       "k": "prim",
+       "v": "tan"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 3
+      },
+      "word": {
+       "k": "prim",
+       "v": "tan"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "tan\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "<module>",
+    "index": "i",
+    "array": "words",
+    "line": 4,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "<module>",
+    "array": "words",
+    "line": 4,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "words",
+    "ops": [
+     "len",
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "words",
+    "line": 1,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "i",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "word",
+    "line": 4,
+    "names": [
+     "i"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "i",
+    "line": 5,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

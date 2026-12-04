@@ -1,12 +1,11 @@
 # gallery: 13 | Insertion Sort | Sorting by hand
+# Swaps slide their cells. sorted() and list.sort() run in one Step, so they are not animated.
 def insertion_sort(items):
     for i in range(1, len(items)):
-        current = items[i]
-        j = i - 1
-        while j >= 0 and items[j] > current:
-            items[j + 1] = items[j]
+        j = i
+        while j > 0 and items[j - 1] > items[j]:
+            items[j - 1], items[j] = items[j], items[j - 1]
             j -= 1
-        items[j + 1] = current
     return items
 
 

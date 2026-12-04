@@ -125,11 +125,18 @@ export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Di
   if (canvas.cards.length === 0 && canvas.hidden.length === 0) {
     return <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
   }
+  const drawsArrays = canvas.cards.some((card) => card.body.kind === 'array')
   return (
     <div className="flex flex-col gap-3">
       {canvas.cards.map((card) => (
         <CardView key={card.key} card={card} dispatch={dispatch} />
       ))}
+      {drawsArrays && (
+        <p data-testid="sort-note" className="text-xs text-neutral-600 dark:text-neutral-400">
+          Built-in sorts such as sorted() and list.sort() happen in one Step, so they are not animated. Shaded cells already hold
+          their final value and never change again.
+        </p>
+      )}
       {canvas.hidden.length > 0 && (
         <div data-testid="hidden-cards" className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
           <span>Hidden:</span>

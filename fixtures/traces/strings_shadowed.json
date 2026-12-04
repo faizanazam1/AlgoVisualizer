@@ -1,0 +1,512 @@
+{
+ "code": "def walk(s, n):\n    if n == 0:\n        return 0\n    i = 0\n    if n == 2:\n        first = s[i]\n    return walk(n - 1, n - 1) + 1\n\n\nprint(walk(\"abc\", 2))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 10,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 2,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abc"
+      },
+      "n": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abc"
+      },
+      "n": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abc"
+      },
+      "n": {
+       "k": "prim",
+       "v": 2
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 6,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abc"
+      },
+      "n": {
+       "k": "prim",
+       "v": 2
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 7,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abc"
+      },
+      "n": {
+       "k": "prim",
+       "v": 2
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "first": {
+       "k": "prim",
+       "v": "a"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 2,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 1
+      },
+      "n": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 1
+      },
+      "n": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 5,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 1
+      },
+      "n": {
+       "k": "prim",
+       "v": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 7,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 1
+      },
+      "n": {
+       "k": "prim",
+       "v": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 2,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 0
+      },
+      "n": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "walk",
+     "params": [
+      "s",
+      "n"
+     ],
+     "line": 3,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": 0
+      },
+      "n": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 0
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 7,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 1
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 2
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "2\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "walk",
+    "index": "i",
+    "array": "s",
+    "line": 6,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "walk",
+    "array": "s",
+    "line": 6,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "walk",
+    "var": "s",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "walk",
+    "target": "i",
+    "line": 4,
+    "names": []
+   },
+   {
+    "func": "walk",
+    "target": "first",
+    "line": 6,
+    "names": [
+     "i"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

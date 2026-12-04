@@ -1,7 +1,13 @@
-// The array View: one row of cells per root list, wrapping after CELLS_PER_ROW (DESIGN.md sections 6, 7 and 10; tickets
-// 11 and 12). Index Labels sit under their cell, a ghost cell is drawn just past the end, and an index beyond an end
-// is a Label at that edge. Reads are a solid outline, writes a dashed one, slice bands a thick top edge: the three
-// differ by outline style, not only colour. Rows are keyed by Heap object id and fade and slide in 250 ms.
+// The array View: one row of cells per root list or indexed string, wrapping after CELLS_PER_ROW (DESIGN.md sections 6,
+// 7 and 10; tickets 11, 12, 13 and 20). Index Labels sit under their cell, a ghost cell is drawn just past the end, and an
+// index beyond an end is a Label at that edge. Reads are a solid outline, writes a dashed one, slice bands a thick top
+// edge, and sorted cells a shaded fill with a thick bottom edge: each differs by outline style, not only colour.
+//
+// Cells are placed absolutely, so a move is a transform change. A cell keeps the key of the cell it came from in the
+// Step before (value-matched, ticket 20), so React moves the same element and its transform transitions: a value that
+// slides keeps its element. A Step that is not the next one drawn (a scrub, a jump) gets fresh elements, which appear
+// in place.
+import { useLayoutEffect, useRef } from 'react'
 import type { ArrayBody, ArrayRow } from '../structures/cards'
 import { CELLS_PER_ROW, CELL_BOX_HEIGHT, CELL_HEIGHT, CELL_WIDTH, LABEL_LINE_HEIGHT, ROW_GAP, TRANSITION_MS } from '../structures/layout'
 import type { IndexLabel } from '../structures/labels'
@@ -11,12 +17,42 @@ const READ_OUTLINE = '2px solid #2563eb'
 const WRITE_OUTLINE = '2px dashed #dc2626'
 // A band is an inset edge: a border shorthand here would reset the ghost cell's dashed border (React clears it).
 const BAND_EDGE = 'inset 0 4px 0 #d97706'
+// A sorted cell has a thick bottom edge as well as its shading (ticket 20).
+const SORTED_EDGE = 'inset 0 -4px 0 #059669'
+
+// The element keys of a row's item cells, from the Step the row was last drawn at.
+interface Drawn {
+  readonly step: number
+  readonly keys: readonly string[]
+}
+
+let freshKeys = 0
+
+// The key of each item cell (ticket 20): the key of its source cell when the row was last drawn at the Step before this one,
+// otherwise a new key.
+export function cellKeys(row: ArrayRow, drawn: Drawn | null): string[] {
+  if (drawn !== null && drawn.step === row.step) return [...drawn.keys]
+  const keyed = drawn !== null && row.previous !== null && drawn.step === row.previous
+  return Array.from({ length: row.count }, (_, j) => {
+    const source = keyed ? row.from[j] : -1
+    if (source >= 0 && source < drawn!.keys.length) return drawn!.keys[source]
+    freshKeys += 1
+    return `cell-${freshKeys}`
+  })
+}
 
 function ArrayRowView({ row }: { row: ArrayRow }) {
+  const drawn = useRef<Drawn | null>(null)
+  const keys = cellKeys(row, drawn.current)
+  useLayoutEffect(() => {
+    drawn.current = { step: row.step, keys }
+  })
+
   const ghost = row.labels.some((label) => label.cell === row.count)
   // Slots are the cells drawn: the items (and their marker), plus the ghost cell past the end when a Label is on it.
   const slots = Math.max(row.cells.length, ghost ? row.count + 1 : 0, 1)
   const width = Math.min(slots, CELLS_PER_ROW) * CELL_WIDTH
+  const height = Math.ceil(slots / CELLS_PER_ROW) * CELL_HEIGHT
   const labelsAt = (i: number): IndexLabel[] => row.labels.filter((label) => label.cell === i)
   const edgeLabels = row.labels.filter((label) => label.edge !== undefined)
   // An empty list shows one placeholder cell, unless a Label marks its ghost cell.
@@ -24,34 +60,48 @@ function ArrayRowView({ row }: { row: ArrayRow }) {
 
   return (
     <div className="flex flex-col">
-      <div
-        data-testid="array-row"
-        data-id={row.id}
-        className="flex flex-wrap"
-        style={{ width, transition: TRANSITION }}
-      >
+      <div data-testid="array-row" data-id={row.id} className="relative" style={{ width, height }}>
         {Array.from({ length: slots }, (_, i) => {
           const isGhost = i >= row.cells.length && !placeholder
+          const isItem = i < row.count
+          const key = isItem ? keys[i] : isGhost ? 'ghost' : 'more'
           const text = row.cells[i] ?? ''
           const read = row.reads.includes(i)
           const written = row.writes.includes(i)
           const band = row.bands.some((b) => i >= b.from && i < b.to)
+          const sorted = row.sorted.includes(i)
           const outline = written ? WRITE_OUTLINE : read ? READ_OUTLINE : undefined
+          const shadows = [band ? BAND_EDGE : null, sorted ? SORTED_EDGE : null].filter(Boolean)
           return (
-            <div key={i} className="flex flex-col items-center" style={{ width: CELL_WIDTH, height: CELL_HEIGHT }}>
+            <div
+              key={key}
+              data-slot={i}
+              className="absolute flex flex-col items-center"
+              style={{
+                left: (i % CELLS_PER_ROW) * CELL_WIDTH,
+                top: Math.floor(i / CELLS_PER_ROW) * CELL_HEIGHT,
+                width: CELL_WIDTH,
+                height: CELL_HEIGHT,
+                transition: TRANSITION,
+              }}
+            >
               <div
                 data-testid={isGhost ? 'ghost-cell' : 'cell'}
                 data-index={i}
+                data-from={isItem && row.previous !== null ? row.from[i] : undefined}
                 data-read={read ? 'true' : undefined}
                 data-written={written ? 'true' : undefined}
                 data-band={band ? 'true' : undefined}
+                data-sorted={sorted ? 'true' : undefined}
                 title={text}
-                className="flex items-center justify-center overflow-hidden rounded border border-neutral-400 bg-white px-1 font-mono text-sm dark:border-neutral-600 dark:bg-neutral-900"
+                className={`flex items-center justify-center overflow-hidden rounded border border-neutral-400 px-1 font-mono text-sm dark:border-neutral-600 ${
+                  sorted ? 'bg-emerald-100 dark:bg-emerald-900' : 'bg-white dark:bg-neutral-900'
+                }`}
                 style={{
                   width: CELL_WIDTH - 4,
                   height: CELL_BOX_HEIGHT,
                   borderStyle: isGhost ? 'dashed' : undefined,
-                  boxShadow: band ? BAND_EDGE : undefined,
+                  boxShadow: shadows.length > 0 ? shadows.join(', ') : undefined,
                   outline,
                   outlineOffset: 2,
                   opacity: isGhost ? 0.5 : 1,

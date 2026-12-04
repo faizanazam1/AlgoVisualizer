@@ -3,8 +3,10 @@
 // whole-Trace analysis (ADR-0001), so the Card's "◀ change" and "change ▶" buttons never scan the Trace while stepping.
 import type { TraceStore } from '../trace/traceStore'
 import { analysisOf } from './analysis'
+import { stringStructuresOf } from './strings'
 
-// The Steps (ascending) at which each Structure, by identity key (D38), changed.
+// The Steps (ascending) at which each Structure, by identity key (D38), changed. An indexed string (ticket 13) changes
+// when a new run of it starts.
 const cache = new WeakMap<TraceStore, ReadonlyMap<string, readonly number[]>>()
 
 export function structureChanges(store: TraceStore): ReadonlyMap<string, readonly number[]> {
@@ -28,6 +30,8 @@ export function structureChanges(store: TraceStore): ReadonlyMap<string, readonl
   for (const info of analysis.structures) {
     out.set(info.key, [...(byIndex.get(info.index) ?? [])].sort((a, b) => a - b))
   }
+  // An indexed string changes when its variable takes a new text: each run starts a change (ticket 13).
+  for (const structure of stringStructuresOf(store)) out.set(structure.key, structure.runs.map((run) => run.from))
   cache.set(store, out)
   return out
 }

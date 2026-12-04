@@ -8,6 +8,7 @@
 import type { Frame, HeapObj, IndexExpr, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { indexBindingsOf } from './indexBindings'
+import { stringRefKey } from './strings'
 
 export interface IndexLabel {
   readonly name: string
@@ -35,8 +36,11 @@ export interface RowMarks {
   readonly writes: readonly number[]
 }
 
+// A row is a list (by Heap object id) or an indexed string (by its Card's identity key, ticket 13).
+export type RowId = number | string
+
 export interface ArrayMarks {
-  readonly rows: ReadonlyMap<number, RowMarks>
+  readonly rows: ReadonlyMap<RowId, RowMarks>
   // The variables drawn as Index Labels at this Step. The Value strip leaves them out (D37).
   readonly labelled: ReadonlySet<string>
 }
@@ -135,25 +139,32 @@ function sliceBound(x: number, n: number): number {
   return Math.min(n, Math.max(0, y))
 }
 
-// The Labels, slice bands and highlights of every array Card drawn at Step k. `rows` maps each drawn list's Heap
-// object id to its items. Only the Selected Frame's Labels and the current line's subscripts are drawn (D27).
+// The Labels, slice bands and highlights of every array Card drawn at Step k. `rows` maps each drawn row to its items:
+// a list's Heap object id, or an indexed string's identity key. `strings` maps the (function, variable) of each drawn
+// indexed string to its key (ticket 13). Only the Selected Frame's Labels and the current line's subscripts are drawn (D27).
 export function arrayMarks(
   store: TraceStore,
   k: number,
   selected: Frame | undefined,
-  rows: ReadonlyMap<number, readonly Value[]>,
+  rows: ReadonlyMap<RowId, readonly Value[]>,
+  strings: ReadonlyMap<string, string> = new Map(),
 ): ArrayMarks {
   if (!selected || rows.size === 0) return NO_MARKS
   const heap = store.heapAt(k)
   const hints = store.trace.hints
   const labelled = new Set<string>()
-  const labels = new Map<number, IndexLabel[]>()
-  const bands = new Map<number, Band[]>()
-  const reads = new Map<number, Set<number>>()
+  const labels = new Map<RowId, IndexLabel[]>()
+  const bands = new Map<RowId, Band[]>()
+  const reads = new Map<RowId, Set<number>>()
 
-  const rowOf = (dotted: string): number | null => {
+  const rowOf = (dotted: string): RowId | null => {
     const id = refIn(selected, dotted, heap)
-    return id !== null && rows.has(id) ? id : null
+    if (id !== null) return rows.has(id) ? id : null
+    // A plain name that the Selected Frame holds as a string is the row of its indexed-string Card, if one is drawn (ticket 13).
+    const value = selected.locals[dotted]
+    if (dotted.includes('.') || value?.k !== 'prim' || typeof value.v !== 'string') return null
+    const key = strings.get(stringRefKey(selected.func, dotted))
+    return key !== undefined && rows.has(key) ? key : null
   }
 
   // The recorded bindings plus the ones derived from assignments (D57).
@@ -195,7 +206,7 @@ export function arrayMarks(
     }
   }
 
-  const out = new Map<number, RowMarks>()
+  const out = new Map<RowId, RowMarks>()
   for (const [id, items] of rows) {
     out.set(id, {
       labels: labels.get(id) ?? [],
@@ -207,9 +218,10 @@ export function arrayMarks(
   return { rows: out, labelled: new Set([...labelled].sort()) }
 }
 
-// The cells of a list whose value differs from the previous Step, when the list changed at this Step.
-function writtenCells(store: TraceStore, k: number, id: number, items: readonly Value[]): number[] {
-  if (k === 0 || !(String(id) in store.step(k).heapDelta)) return []
+// The cells of a list whose value differs from the previous Step, when the list changed at this Step. An indexed
+// string is never written cell by cell: a change rebinds the whole string (ticket 13).
+function writtenCells(store: TraceStore, k: number, id: RowId, items: readonly Value[]): number[] {
+  if (typeof id !== 'number' || k === 0 || !(String(id) in store.step(k).heapDelta)) return []
   const before = store.heapAt(k - 1).get(id)
   if (before?.t !== 'list') return []
   const written: number[] = []

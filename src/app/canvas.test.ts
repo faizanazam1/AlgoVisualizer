@@ -35,7 +35,7 @@ function cardByKey(scene: Scene, key: string): CardScene {
 }
 
 // The rows of an array body, without the drawing details (ids and cell texts).
-function rowsOf(body: ArrayBody): { id: number; cells: readonly string[] }[] {
+function rowsOf(body: ArrayBody): { id: number | string; cells: readonly string[] }[] {
   return body.rows.map((row) => ({ id: row.id, cells: row.cells }))
 }
 

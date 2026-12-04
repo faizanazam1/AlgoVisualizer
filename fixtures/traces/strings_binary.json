@@ -1,0 +1,1008 @@
+{
+ "code": "def first_at_least(s, target):\n    lo = 0\n    hi = len(s)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        window = s[lo:hi]\n        if s[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n\nprint(first_at_least(\"abcdefghij\", \"f\"))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 14,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 2,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 3,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 5,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 10
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 6,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 10
+      },
+      "mid": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 7,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 10
+      },
+      "mid": {
+       "k": "prim",
+       "v": 5
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcdefghij"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 10,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 10
+      },
+      "mid": {
+       "k": "prim",
+       "v": 5
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcdefghij"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 5
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcdefghij"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 5,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 5
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcdefghij"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 6,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcdefghij"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 7,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 8,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 5,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 2
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 6,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "window": {
+       "k": "prim",
+       "v": "abcde"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 7,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "window": {
+       "k": "prim",
+       "v": "de"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 8,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "window": {
+       "k": "prim",
+       "v": "de"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 4,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 5
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "window": {
+       "k": "prim",
+       "v": "de"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "first_at_least",
+     "params": [
+      "s",
+      "target"
+     ],
+     "line": 11,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "abcdefghij"
+      },
+      "target": {
+       "k": "prim",
+       "v": "f"
+      },
+      "lo": {
+       "k": "prim",
+       "v": 5
+      },
+      "hi": {
+       "k": "prim",
+       "v": 5
+      },
+      "mid": {
+       "k": "prim",
+       "v": 4
+      },
+      "window": {
+       "k": "prim",
+       "v": "de"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 5
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "5\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "first_at_least",
+    "index": "lo",
+    "array": "s",
+    "line": 6,
+    "kind": "slice"
+   },
+   {
+    "func": "first_at_least",
+    "index": "hi",
+    "array": "s",
+    "line": 6,
+    "kind": "slice"
+   },
+   {
+    "func": "first_at_least",
+    "index": "mid",
+    "array": "s",
+    "line": 7,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "first_at_least",
+    "array": "s",
+    "line": 6,
+    "kind": "slice",
+    "lower": {
+     "k": "name",
+     "id": "lo"
+    },
+    "upper": {
+     "k": "name",
+     "id": "hi"
+    }
+   },
+   {
+    "func": "first_at_least",
+    "array": "s",
+    "line": 7,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "mid"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "first_at_least",
+    "var": "s",
+    "ops": [
+     "len",
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "first_at_least",
+    "target": "lo",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "first_at_least",
+    "target": "hi",
+    "line": 3,
+    "names": [
+     "s"
+    ]
+   },
+   {
+    "func": "first_at_least",
+    "target": "mid",
+    "line": 5,
+    "names": [
+     "lo",
+     "hi"
+    ]
+   },
+   {
+    "func": "first_at_least",
+    "target": "window",
+    "line": 6,
+    "names": [
+     "lo",
+     "hi"
+    ]
+   },
+   {
+    "func": "first_at_least",
+    "target": "lo",
+    "line": 8,
+    "names": [
+     "mid"
+    ]
+   },
+   {
+    "func": "first_at_least",
+    "target": "hi",
+    "line": 10,
+    "names": [
+     "mid"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

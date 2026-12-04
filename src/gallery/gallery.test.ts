@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFixture } from '../testing/fixtures'
 import type { Frame } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
-import { canvasAt, type CardScene, type LinkedBody } from '../structures/cards'
+import { canvasAt, type ArrayBody, type CardScene, type LinkedBody } from '../structures/cards'
 import { EXAMPLES, parseExample } from './gallery'
 
 const PROGRAMS = fileURLToPath(new URL('../../fixtures/programs/', import.meta.url))
@@ -71,9 +71,15 @@ describe('gallery 2: Binary search (ghost cell)', () => {
 
 describe('gallery 3: Longest substring without repeating characters (indexed string and hash map)', () => {
   it('last_seen is a Card, drawn as a hash map (ticket 14)', () => {
-    expect(cardsAt('gallery_longest_substring', 3).map((c) => [c.title, c.view])).toEqual([['last_seen', 'hashMap']])
+    expect(cardsAt('gallery_longest_substring', 3).find((c) => c.title === 'last_seen')?.view).toBe('hashMap')
   })
-  it.todo('s is an indexed string with an array-View Card (ticket 13)')
+  it('s is an indexed string: an array-View Card, drawn from the first Step of the call (ticket 13)', () => {
+    expect(cardsAt('gallery_longest_substring', 3).map((c) => [c.title, c.view])).toEqual([
+      ['s', 'array'],
+      ['last_seen', 'hashMap'],
+    ])
+    expect(cardsAt('gallery_longest_substring', 2)).toEqual([{ title: 's', view: 'array', greyed: false }])
+  })
 })
 
 describe('gallery 4: Valid parentheses (stack)', () => {
@@ -228,7 +234,21 @@ describe('gallery 13: Insertion sort (sliding cells)', () => {
   it('items is an array Card whose cells change as they slide', () => {
     expect(cardsAt('gallery_insertion_sort', 2)).toEqual([{ title: 'items', view: 'array', greyed: false }])
   })
-  it.todo('the sorted region is shaded and cells slide by value (ticket 20)')
+  it('a swap slides its two cells by value, and the sorted region is shaded once cells stop changing (ticket 20)', () => {
+    const store = new TraceStore(loadFixture('gallery_insertion_sort'))
+    // A Step where the list is a rearrangement of the Step before: some cell came from another position.
+    const slid = [...Array(store.length).keys()].find((k) => {
+      const card = canvasAt(store, k, {}).cards[0]
+      return k > 0 && card?.body.kind === 'array' && card.body.rows[0].from.some((from, j) => from >= 0 && from !== j)
+    })
+    expect(slid).toBeDefined()
+    const row = (canvasAt(store, slid!, {}).cards[0].body as ArrayBody).rows[0]
+    expect(row.previous).toBe(slid! - 1)
+    // At the end the list is sorted, and every cell is shaded: none changes after the last Step.
+    const last = canvasAt(store, store.length - 1, {}).cards[0].body as ArrayBody
+    expect(last.rows[0].cells.join(',')).toBe('1,2,4,5')
+    expect(last.rows[0].sorted).toEqual([0, 1, 2, 3])
+  })
   it.todo('i and j are index Labels (ticket 12)')
 })
 
@@ -241,10 +261,24 @@ describe('gallery 14: Climbing stairs (one-dimensional DP)', () => {
 
 describe('gallery 14: Longest common subsequence (two-dimensional DP)', () => {
   it('dp is a Card (its grid View is ticket 21)', () => {
-    expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => c.title)).toEqual(['dp'])
+    expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => c.title)).toEqual(['a', 'b', 'dp'])
   })
   it.todo('dp is drawn as a grid with read highlights (ticket 21)')
-  it.todo('a and b are indexed strings (ticket 13)')
+  it('a and b are indexed strings: array-View Cards of their characters (ticket 13)', () => {
+    expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => [c.title, c.view])).toEqual([
+      ['a', 'array'],
+      ['b', 'array'],
+      ['dp', 'array'],
+    ])
+    const store = new TraceStore(loadFixture('gallery_longest_common_subsequence'))
+    const cards = canvasAt(store, 3, {}).cards
+    const rowText = (title: string) => {
+      const body = cards.find((c) => c.title === title)!.body as ArrayBody
+      return body.rows[0].cells.join('')
+    }
+    expect(rowText('a')).toBe('abcd')
+    expect(rowText('b')).toBe('acd')
+  })
 })
 
 describe('gallery 15: Number of islands (visited overlay)', () => {
