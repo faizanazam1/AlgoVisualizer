@@ -8,7 +8,7 @@ run cleanly. The empty-shape tests call static_hints directly.
 from algoviz_tracer import run
 from algoviz_tracer.static_facts import static_hints
 
-EMPTY = {"indexBindings": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
+EMPTY = {"indexBindings": [], "subscripts": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
 
 
 def hints(code: str) -> dict:
@@ -433,3 +433,77 @@ def test_syntax_error_returns_empty_shape():
 
 def test_null_byte_returns_empty_shape_without_raising():
     assert static_hints("x = 1\x00\n") == EMPTY
+
+
+# Subscripts: reads of named arrays with their index or bounds as expression trees (ticket 12)
+
+def subscripts_of(code: str) -> list[dict]:
+    return hints(code)["subscripts"]
+
+
+def test_index_read_records_its_expression_tree():
+    code = "def f(nums, i):\n    return nums[i + 1] - nums[-1]\n"
+    assert subscripts_of(code) == [
+        {
+            "func": "f", "array": "nums", "line": 2, "kind": "index",
+            "index": {"k": "bin", "op": "+", "left": {"k": "name", "id": "i"}, "right": {"k": "int", "v": 1}},
+        },
+        {
+            "func": "f", "array": "nums", "line": 2, "kind": "index",
+            "index": {"k": "unary", "op": "-", "operand": {"k": "int", "v": 1}},
+        },
+    ]
+
+
+def test_slice_bounds_are_recorded_and_omitted_bounds_are_absent():
+    code = (
+        "def f(arr, i, j):\n"
+        "    a = arr[i:j]\n"
+        "    b = arr[:j]\n"
+        "    c = arr[i:j:2]\n"
+    )
+    facts = subscripts_of(code)
+    assert facts[0] == {
+        "func": "f", "array": "arr", "line": 2, "kind": "slice",
+        "lower": {"k": "name", "id": "i"}, "upper": {"k": "name", "id": "j"},
+    }
+    assert facts[1] == {"func": "f", "array": "arr", "line": 3, "kind": "slice", "upper": {"k": "name", "id": "j"}}
+    assert facts[2] == {
+        "func": "f", "array": "arr", "line": 4, "kind": "slice",
+        "lower": {"k": "name", "id": "i"}, "upper": {"k": "name", "id": "j"}, "stepped": True,
+    }
+
+
+def test_only_read_subscripts_are_recorded_and_store_targets_are_not():
+    code = "def f(nums, grid, i):\n    nums[i] = 3\n    grid[i][2] = nums[0]\n"
+    # Line 2 is a store only, so it is no read. Line 3: targets are visited before values, and the store's
+    # inner grid[i] is still a read (dim 0); the store grid[i][2] itself is not recorded.
+    assert subscripts_of(code) == [
+        {"func": "f", "array": "grid", "line": 3, "kind": "index", "dim": 0, "index": {"k": "name", "id": "i"}},
+        {"func": "f", "array": "nums", "line": 3, "kind": "index", "index": {"k": "int", "v": 0}},
+    ]
+
+
+def test_nested_reads_carry_their_dimension_and_repeats_are_deduplicated():
+    code = "def f(grid, r, c):\n    x = grid[r][c]\n    y = grid[r][c]\n"
+    assert [(fact["line"], fact["dim"], fact["index"]["id"]) for fact in subscripts_of(code)] == [
+        (2, 0, "r"),
+        (2, 1, "c"),
+        (3, 0, "r"),
+        (3, 1, "c"),
+    ]
+
+
+def test_expressions_outside_the_arithmetic_are_marked_other():
+    code = (
+        "def f(nums, i, s):\n"
+        "    a = nums[i ** 2]\n"
+        "    b = nums[True]\n"
+        "    c = nums[min(i, 3)]\n"
+        "    d = nums[9007199254740993]\n"
+    )
+    indexes = [fact["index"] for fact in subscripts_of(code)]
+    assert indexes[0] == {"k": "bin", "op": "**", "left": {"k": "name", "id": "i"}, "right": {"k": "int", "v": 2}}
+    assert indexes[1] == {"k": "other"}
+    assert indexes[2] == {"k": "other"}
+    assert indexes[3] == {"k": "other"}

@@ -12,7 +12,7 @@ function scene(state: AppState): Scene {
   return selectScene(state)
 }
 
-const NO_HINTS: StaticHints = { indexBindings: [], usage: [], magic: [], entry: [], anyFunctionCalled: false }
+const NO_HINTS: StaticHints = { indexBindings: [], subscripts: [], usage: [], magic: [], entry: [], anyFunctionCalled: false }
 
 // A one-Step Trace with the given Frame and heap object, to test the call stack for refs.
 function traceWith(frame: Frame, heap: Record<string, HeapObj>): Trace {

@@ -15,6 +15,7 @@
   ],
   "indexBindings": [],
   "magic": [],
+  "subscripts": [],
   "usage": [
    {
     "func": "count_islands",

@@ -13,6 +13,18 @@
    }
   ],
   "magic": [],
+  "subscripts": [
+   {
+    "array": "items",
+    "func": "depth_sum",
+    "index": {
+     "id": "index",
+     "k": "name"
+    },
+    "kind": "index",
+    "line": 4
+   }
+  ],
   "usage": [
    {
     "func": "depth_sum",

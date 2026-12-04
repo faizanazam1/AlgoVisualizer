@@ -2,7 +2,7 @@
 // titles, greying and order, sizing, Candidates, View choice, pin and hide. Each test reads a golden Trace fixture.
 import { describe, expect, it } from 'vitest'
 import { loadFixture, openTrace } from '../testing/fixtures'
-import type { CardScene } from '../structures/cards'
+import type { ArrayBody, CardScene } from '../structures/cards'
 import { CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from '../structures/layout'
 import { selectScene, type Scene } from './scene'
 import { initialState, reducer, type AppState } from './store'
@@ -34,6 +34,11 @@ function cardByKey(scene: Scene, key: string): CardScene {
   return card
 }
 
+// The rows of an array body, without the drawing details (ids and cell texts).
+function rowsOf(body: ArrayBody): { id: number; cells: readonly string[] }[] {
+  return body.rows.map((row) => ({ id: row.id, cells: row.cells }))
+}
+
 function pick(state: AppState, action: Parameters<typeof reducer>[1]): AppState {
   return reducer(state, action)
 }
@@ -52,7 +57,7 @@ describe('grouping and merging (ADR-0001)', () => {
     const scene = sceneAtEnd('structures_nodes_in_list')
     expect(scene.canvas.cards.map((c) => c.title)).toEqual(['first', 'nodes'])
     const nodes = cardByKey(scene, '<module>::nodes')
-    expect(nodes.body).toEqual({ kind: 'array', rows: [{ id: 3, cells: ['<Node>', '<Node>'] }] })
+    expect(nodes.body.kind === 'array' && rowsOf(nodes.body)).toEqual([{ id: 3, cells: ['<Node>', '<Node>'] }])
   })
 
   it('containers of containers are one Card: a grid of lists, and a defaultdict of a list', () => {
@@ -60,7 +65,7 @@ describe('grouping and merging (ADR-0001)', () => {
     expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::grid', '<module>::groups'])
     const grid = cardByKey(scene, '<module>::grid')
     // One row: the outer list. Its inner lists are drawn inline inside the cells.
-    expect(grid.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['[0, 0]', '[5, 0]'] }] })
+    expect(grid.body.kind === 'array' && rowsOf(grid.body)).toEqual([{ id: 1, cells: ['[0, 0]', '[5, 0]'] }])
     const groups = cardByKey(scene, '<module>::groups')
     expect(groups.body.kind === 'raw' && groups.body.blocks.map((b) => b.id)).toEqual([4, 5])
   })
@@ -76,10 +81,10 @@ describe('grouping and merging (ADR-0001)', () => {
 
   it('a Card appears at the first Step its Structure is reachable, and not before', () => {
     const state = openTrace(loadFixture('structures_merge'))
-    const appears = cardByKey(selectScene(at(state, 2)), 'ListNode.__init__::self').appearsAt
+    const appears = cardByKey(selectScene(at(state, 2)), '<module>::tail').appearsAt
     expect(appears).toBe(2)
     expect(cardKeys(selectScene(at(state, 1)))).toEqual([])
-    expect(cardKeys(selectScene(at(state, 2)))).toEqual(['ListNode.__init__::self'])
+    expect(cardKeys(selectScene(at(state, 2)))).toEqual(['<module>::tail'])
   })
 })
 
@@ -143,16 +148,16 @@ describe('sizing (D26)', () => {
       }
     }
     // xs holds up to three cells (168 px) at one Step; the same Card is 168 px wide at every Step it is drawn.
-    expect([...sizes.get('<module>::xs')!]).toEqual(['168x48'])
-    expect([...sizes.get('<module>::xs#2')!]).toEqual(['112x48'])
-    expect([...sizes.get('<module>::ys')!]).toEqual(['56x48'])
+    expect([...sizes.get('<module>::xs')!]).toEqual(['168x64'])
+    expect([...sizes.get('<module>::xs#2')!]).toEqual(['112x64'])
+    expect([...sizes.get('<module>::ys')!]).toEqual(['56x64'])
   })
 
   it('a Card is at most 640 px wide and 320 px tall of content, then scrolls inside', () => {
     const card = cardByKey(sceneAtEnd('structures_long'), '<module>::nums')
     expect(CARD_MAX_WIDTH).toBe(640)
     expect(CARD_MAX_HEIGHT).toBe(320)
-    // 200 cells wrap at 11 per row: 19 rows of 48 px, far taller than the maximum.
+    // 200 cells wrap at 11 per row: 19 rows of 64 px, far taller than the maximum.
     expect(card.size).toEqual({ width: 616, height: 320 })
     expect(card.body.kind === 'array' && card.body.rows[0].cells).toHaveLength(200)
   })
@@ -212,24 +217,24 @@ describe('View choice, pin and hide (D38, D42)', () => {
 
   it('a remembered View that is no longer offered falls back to the best Candidate', () => {
     let state = openTrace(loadFixture('structures_merge'))
-    state = pick(state, { type: 'cardViewChosen', key: 'ListNode.__init__::self', view: 'array' })
+    state = pick(state, { type: 'cardViewChosen', key: '<module>::tail', view: 'array' })
     const end = at(state, lastIndex('structures_merge'))
-    expect(cardByKey(selectScene(end), 'ListNode.__init__::self').view).toBe('raw')
+    expect(cardByKey(selectScene(end), '<module>::tail').view).toBe('raw')
   })
 
   it('pinning a Card moves it to the top; unpinning returns it to its place', () => {
     let state = openTrace(loadFixture('structures_nodes_in_list'))
     expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
-      'Node.__init__::self',
+      '<module>::first',
       '<module>::nodes',
     ])
     state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
     const pinned = selectScene(at(state, lastIndex('structures_nodes_in_list')))
-    expect(cardKeys(pinned)).toEqual(['<module>::nodes', 'Node.__init__::self'])
+    expect(cardKeys(pinned)).toEqual(['<module>::nodes', '<module>::first'])
     expect(cardByKey(pinned, '<module>::nodes').pinned).toBe(true)
     state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
     expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
-      'Node.__init__::self',
+      '<module>::first',
       '<module>::nodes',
     ])
   })
@@ -239,11 +244,11 @@ describe('View choice, pin and hide (D38, D42)', () => {
     const end = lastIndex('structures_nodes_in_list')
     state = pick(state, { type: 'cardHiddenToggled', key: '<module>::nodes' })
     const hidden = selectScene(at(state, end))
-    expect(cardKeys(hidden)).toEqual(['Node.__init__::self'])
+    expect(cardKeys(hidden)).toEqual(['<module>::first'])
     expect(hidden.canvas.hidden).toEqual([{ key: '<module>::nodes', title: 'nodes' }])
     state = pick(state, { type: 'cardHiddenToggled', key: '<module>::nodes' })
     const shown = selectScene(at(state, end))
-    expect(cardKeys(shown)).toEqual(['Node.__init__::self', '<module>::nodes'])
+    expect(cardKeys(shown)).toEqual(['<module>::first', '<module>::nodes'])
     expect(shown.canvas.hidden).toEqual([])
   })
 
@@ -256,9 +261,9 @@ describe('the flow of one list', () => {
   it('an array Card shows the list cells at the Step they change', () => {
     const state = openTrace(loadFixture('structures_flow'))
     const first = cardByKey(selectScene(at(state, 1)), '<module>::nums')
-    expect(first.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['3', '1', '2'] }] })
+    expect(first.body.kind === 'array' && rowsOf(first.body)).toEqual([{ id: 1, cells: ['3', '1', '2'] }])
     const last = cardByKey(selectScene(at(state, 2)), '<module>::nums')
-    expect(last.body).toEqual({ kind: 'array', rows: [{ id: 1, cells: ['5', '1', '2'] }] })
+    expect(last.body.kind === 'array' && rowsOf(last.body)).toEqual([{ id: 1, cells: ['5', '1', '2'] }])
     expect(last.title).toBe('nums')
   })
 })

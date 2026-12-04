@@ -33,6 +33,30 @@
    }
   ],
   "magic": [],
+  "subscripts": [
+   {
+    "array": "nums",
+    "func": "max_window",
+    "kind": "slice",
+    "line": 4,
+    "lower": {
+     "id": "i",
+     "k": "name"
+    },
+    "upper": {
+     "k": "bin",
+     "left": {
+      "id": "i",
+      "k": "name"
+     },
+     "op": "+",
+     "right": {
+      "id": "k",
+      "k": "name"
+     }
+    }
+   }
+  ],
   "usage": [
    {
     "func": "max_window",

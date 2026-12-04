@@ -42,6 +42,26 @@
    }
   ],
   "magic": [],
+  "subscripts": [
+   {
+    "array": "seen",
+    "func": "two_sum",
+    "index": {
+     "k": "bin",
+     "left": {
+      "id": "target",
+      "k": "name"
+     },
+     "op": "-",
+     "right": {
+      "id": "n",
+      "k": "name"
+     }
+    },
+    "kind": "index",
+    "line": 8
+   }
+  ],
   "usage": [
    {
     "func": "two_sum",

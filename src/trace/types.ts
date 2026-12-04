@@ -57,6 +57,15 @@ export interface TraceError {
   line: number
 }
 
+// An index expression as the source wrote it (ticket 12): names, integer constants, unary and binary operators.
+// Anything else is "other". TypeScript evaluates only the arithmetic it allows (labels.ts).
+export type IndexExpr =
+  | { k: 'name'; id: string }
+  | { k: 'int'; v: number }
+  | { k: 'unary'; op: string; operand: IndexExpr }
+  | { k: 'bin'; op: string; left: IndexExpr; right: IndexExpr }
+  | { k: 'other' }
+
 // Facts from one AST pass over the user's code (ticket 03; ADR-0003). Never interpretations.
 export interface StaticHints {
   indexBindings: {
@@ -66,6 +75,19 @@ export interface StaticHints {
     line: number
     kind: 'index' | 'slice'
     dim?: number
+  }[]
+  // Every read (Load context) of a named array, with its index, or its slice bounds (ticket 12). An omitted bound
+  // is absent; `stepped` is set for a slice with a step. dim is set only in a chain of 2+ subscripts, as above.
+  subscripts: {
+    func: string
+    array: string
+    line: number
+    kind: 'index' | 'slice'
+    dim?: number
+    index?: IndexExpr
+    lower?: IndexExpr
+    upper?: IndexExpr
+    stepped?: true
   }[]
   usage: { func: string; var: string; ops: string[] }[]
   magic: { var: string; view: string; line: number }[]

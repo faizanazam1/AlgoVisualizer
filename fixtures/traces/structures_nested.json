@@ -5,6 +5,28 @@
   "entry": [],
   "indexBindings": [],
   "magic": [],
+  "subscripts": [
+   {
+    "array": "grid",
+    "dim": 0,
+    "func": "<module>",
+    "index": {
+     "k": "int",
+     "v": 1
+    },
+    "kind": "index",
+    "line": 4
+   },
+   {
+    "array": "groups",
+    "func": "<module>",
+    "index": {
+     "k": "other"
+    },
+    "kind": "index",
+    "line": 6
+   }
+  ],
   "usage": [
    {
     "func": "<module>",

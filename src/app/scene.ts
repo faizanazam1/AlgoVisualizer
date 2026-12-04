@@ -184,18 +184,19 @@ export function selectScene(state: AppState): Scene {
     const heap = trace.heapAt(index)
     const frames = trace.stackAt(index)
     const innermost = frames[frames.length - 1]
+    // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37).
+    canvas = canvasAt(trace, index, state.cardPrefs)
     const items: ValueItem[] = []
     let hiddenObjects = 0
     for (const [name, value] of Object.entries(innermost.locals)) {
       if (value.k === 'ref') hiddenObjects += 1
-      else items.push({ name, text: formatValue(value) })
+      else if (!canvas.labelled.includes(name)) items.push({ name, text: formatValue(value) })
     }
     values = { frame: innermost.func, items, hiddenObjects }
     callStack = frames
       .map((frame, i) => frameRow(frame, i === frames.length - 1, heap))
       .reverse()
     stdout = trace.stdoutAt(index)
-    canvas = canvasAt(trace, index, state.cardPrefs)
   }
 
   const offered = offeredEntries(trace, state.code)

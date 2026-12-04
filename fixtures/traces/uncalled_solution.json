@@ -21,6 +21,18 @@
   ],
   "indexBindings": [],
   "magic": [],
+  "subscripts": [
+   {
+    "array": "nums",
+    "func": "Solution.twoSum",
+    "index": {
+     "k": "int",
+     "v": 0
+    },
+    "kind": "index",
+    "line": 9
+   }
+  ],
   "usage": [
    {
     "func": "Solution.twoSum",

@@ -1,11 +1,12 @@
-// The Cards drawn at one Step (DESIGN.md sections 5 and 10; ticket 11). Pure: it reads the whole-Trace analysis
-// (analysis.ts) and the Step's heap and Frames, and returns a plain, serialisable description for the views.
+// The Cards drawn at one Step (DESIGN.md sections 5 and 10; tickets 11 and 12). Pure: it reads the whole-Trace
+// analysis (analysis.ts) and the Step's heap and Frames, and returns a plain, serialisable description for the views.
 import { formatValue } from '../app/format'
 import type { HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { VIEW_LABEL, type ViewId } from './detect'
 import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
+import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowMarks } from './labels'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
 export interface CardPref {
@@ -18,7 +19,16 @@ export type CardPrefs = Readonly<Record<string, CardPref>>
 
 export interface ArrayRow {
   readonly id: number
+  // The items drawn as cells, one per item, then a "…+N" marker when items were dropped.
   readonly cells: readonly string[]
+  // How many items there are; a ghost cell (D37) sits at index `count`, just past the last item.
+  readonly count: number
+  // Index Labels on this row's cells (or at its edges), and slice bands (ticket 12).
+  readonly labels: readonly IndexLabel[]
+  readonly bands: readonly Band[]
+  // Cells the current line reads, and cells changed at this Step (ticket 12).
+  readonly reads: readonly number[]
+  readonly writes: readonly number[]
 }
 
 export interface ArrayBody {
@@ -54,9 +64,11 @@ export interface CardScene {
 export interface CanvasScene {
   readonly cards: readonly CardScene[]
   readonly hidden: readonly { readonly key: string; readonly title: string }[]
+  // The variables of the Selected Frame drawn as Index Labels at this Step; the Value strip leaves them out (D37).
+  readonly labelled: readonly string[]
 }
 
-export const NO_CANVAS: CanvasScene = { cards: [], hidden: [] }
+export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [] }
 
 const MAX_INLINE_DEPTH = 2 // containers inside containers are drawn inline up to two levels (D28)
 
@@ -89,7 +101,13 @@ export function inlineText(value: Value, heap: ReadonlyMap<number, HeapObj>, dep
   return obj ? objectText(obj, heap, depth) : '<not recorded>'
 }
 
-function bodyAt(view: ViewId, members: readonly number[], roots: readonly number[], heap: ReadonlyMap<number, HeapObj>): ArrayBody | RawBody {
+function bodyAt(
+  view: ViewId,
+  members: readonly number[],
+  roots: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  marks: ReadonlyMap<number, RowMarks>,
+): ArrayBody | RawBody {
   if (view === 'array') {
     const rows: ArrayRow[] = []
     for (const id of roots) {
@@ -97,7 +115,16 @@ function bodyAt(view: ViewId, members: readonly number[], roots: readonly number
       if (obj.t !== 'list') continue
       const cells = obj.items.map((v) => inlineText(v, heap, 0))
       if (obj.truncated !== undefined) cells.push(`…+${obj.truncated}`)
-      rows.push({ id, cells })
+      const row = marks.get(id) ?? NO_ROW_MARKS
+      rows.push({
+        id,
+        cells,
+        count: obj.items.length,
+        labels: row.labels,
+        bands: row.bands,
+        reads: row.reads,
+        writes: row.writes,
+      })
     }
     return { kind: 'array', rows }
   }
@@ -118,12 +145,15 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
   const selected = stack[stack.length - 1]
   const reached = reachableOwners(heap, stack)
 
-  const cards: CardScene[] = []
+  // First pass: which Cards are drawn and how (their bodies need the Index Labels of the array rows below).
+  const pending: Omit<CardScene, 'body'>[] = []
+  const roots = new Map<string, readonly number[]>()
+  const members = new Map<string, readonly number[]>()
   const hidden: { key: string; title: string }[] = []
   for (const info of analysis.structures) {
     if (info.appearsAt > k) continue
-    const { present, roots } = presentRoots(info.members, heap)
-    const rootSet = new Set(roots)
+    const { present, roots: rootIds } = presentRoots(info.members, heap)
+    const rootSet = new Set(rootIds)
     const names = selected ? Object.entries(selected.locals).filter(([, v]) => v.k === 'ref' && rootSet.has(v.id)).map(([name]) => name) : []
     const title = names.length > 0 ? names.join(' = ') : info.keyVar
     const pref = prefs[info.key] ?? {}
@@ -132,7 +162,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
       continue
     }
     const view = pref.view !== undefined && info.candidates.some((c) => c.view === pref.view) ? pref.view : info.candidates[0].view
-    cards.push({
+    pending.push({
       key: info.key,
       index: info.index,
       appearsAt: info.appearsAt,
@@ -142,8 +172,25 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
       greyed: !present.some((id) => reached.has(id)),
       pinned: pref.pinned === true,
       size: clampContent(info.size[view]),
-      body: bodyAt(view, present, roots, heap),
     })
+    roots.set(info.key, rootIds)
+    members.set(info.key, present)
   }
-  return { cards: orderCards(cards), hidden }
+
+  // The lists drawn in the array View at this Step, with their items: the rows that Labels and highlights attach to.
+  const rows = new Map<number, readonly Value[]>()
+  for (const card of pending) {
+    if (card.view !== 'array') continue
+    for (const id of roots.get(card.key)!) {
+      const obj = heap.get(id)!
+      if (obj.t === 'list') rows.set(id, obj.items)
+    }
+  }
+  const marks = arrayMarks(store, k, selected, rows)
+
+  const cards: CardScene[] = pending.map((card) => ({
+    ...card,
+    body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows),
+  }))
+  return { cards: orderCards(cards), hidden, labelled: [...marks.labelled] }
 }

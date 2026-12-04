@@ -228,9 +228,34 @@ function validateStep(x: unknown, path: string, out: string[]): void {
   if ('truncated' in x && x.truncated !== true) out.push(`${path}.truncated: expected the literal true`)
 }
 
+// An IndexExpr (types.ts): a tree of name, int, unary and bin nodes, or other.
+function validateIndexExpr(x: unknown, path: string, out: string[]): void {
+  if (!expectObj(x, path, 'an index expression', out)) return
+  if (x.k === 'name') {
+    checkKeys(x, path, ['k', 'id'], [], out)
+    expectString(x.id, `${path}.id`, out)
+  } else if (x.k === 'int') {
+    checkKeys(x, path, ['k', 'v'], [], out)
+    expectInt(x.v, `${path}.v`, Number.MIN_SAFE_INTEGER, out)
+  } else if (x.k === 'unary') {
+    checkKeys(x, path, ['k', 'op', 'operand'], [], out)
+    expectString(x.op, `${path}.op`, out)
+    validateIndexExpr(x.operand, `${path}.operand`, out)
+  } else if (x.k === 'bin') {
+    checkKeys(x, path, ['k', 'op', 'left', 'right'], [], out)
+    expectString(x.op, `${path}.op`, out)
+    validateIndexExpr(x.left, `${path}.left`, out)
+    validateIndexExpr(x.right, `${path}.right`, out)
+  } else if (x.k === 'other') {
+    checkKeys(x, path, ['k'], [], out)
+  } else {
+    out.push(`${path}.k: expected name, int, unary, bin or other`)
+  }
+}
+
 function validateHints(x: unknown, path: string, out: string[]): void {
   if (!expectObj(x, path, 'StaticHints', out)) return
-  checkKeys(x, path, ['indexBindings', 'usage', 'magic', 'entry', 'anyFunctionCalled'], [], out)
+  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'magic', 'entry', 'anyFunctionCalled'], [], out)
 
   if ('indexBindings' in x && expectArray(x.indexBindings, `${path}.indexBindings`, out)) {
     x.indexBindings.forEach((b, i) => {
@@ -243,6 +268,22 @@ function validateHints(x: unknown, path: string, out: string[]): void {
       expectInt(b.line, `${at}.line`, 1, out)
       expectOneOf(b.kind, `${at}.kind`, INDEX_KINDS, out)
       if ('dim' in b) expectInt(b.dim, `${at}.dim`, 0, out)
+    })
+  }
+  if ('subscripts' in x && expectArray(x.subscripts, `${path}.subscripts`, out)) {
+    x.subscripts.forEach((f, i) => {
+      const at = `${path}.subscripts[${i}]`
+      if (!expectObj(f, at, 'a subscript fact', out)) return
+      checkKeys(f, at, ['func', 'array', 'line', 'kind'], ['dim', 'index', 'lower', 'upper', 'stepped'], out)
+      expectString(f.func, `${at}.func`, out)
+      expectString(f.array, `${at}.array`, out)
+      expectInt(f.line, `${at}.line`, 1, out)
+      expectOneOf(f.kind, `${at}.kind`, INDEX_KINDS, out)
+      if ('dim' in f) expectInt(f.dim, `${at}.dim`, 0, out)
+      if ('index' in f) validateIndexExpr(f.index, `${at}.index`, out)
+      if ('lower' in f) validateIndexExpr(f.lower, `${at}.lower`, out)
+      if ('upper' in f) validateIndexExpr(f.upper, `${at}.upper`, out)
+      if ('stepped' in f && f.stepped !== true) out.push(`${at}.stepped: expected the literal true`)
     })
   }
   if ('usage' in x && expectArray(x.usage, `${path}.usage`, out)) {

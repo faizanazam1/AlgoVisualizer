@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import ast
 import io
+import json
 import re
 import tokenize
 
@@ -26,6 +27,13 @@ HEAPQ_ALL_ARGS = frozenset({"merge"})
 PLAIN_OPS = {"append": "append", "appendleft": "appendleft", "popleft": "popleft", "extend": "extend"}
 MAGIC_COMMENT = re.compile(r"#\s*viz\s*:\s*([A-Za-z_][\w.]*)\s+as\s+(\S.*?)\s*$")
 FUNC_DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
+# Operators an index expression can carry, as the source writes them (ticket 12). TypeScript decides which it evaluates.
+BIN_OPS = {
+    ast.Add: "+", ast.Sub: "-", ast.Mult: "*", ast.FloorDiv: "//", ast.Mod: "%", ast.Div: "/", ast.Pow: "**",
+    ast.LShift: "<<", ast.RShift: ">>", ast.BitOr: "|", ast.BitXor: "^", ast.BitAnd: "&", ast.MatMult: "@",
+}
+UNARY_OPS = {ast.USub: "-", ast.UAdd: "+", ast.Not: "not", ast.Invert: "~"}
+SAFE_INT = 2**53  # larger ints would not survive JSON into a JavaScript number, so they are "other"
 
 
 def static_hints(code: str) -> dict:
@@ -36,7 +44,7 @@ def static_hints(code: str) -> dict:
 
 
 def _empty_shape() -> dict:
-    return {"indexBindings": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
+    return {"indexBindings": [], "subscripts": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
 
 
 def _analyse(code: str) -> dict:
@@ -46,6 +54,7 @@ def _analyse(code: str) -> dict:
     facts.visit(tree)
     return {
         "indexBindings": list(facts.bindings.values()),
+        "subscripts": facts.subscripts,
         "usage": [{"func": func, "var": var, "ops": ops} for (func, var), ops in facts.usage.items()],
         "magic": _magic_comments(code),
         "entry": _entry_candidates(tree, code, facts),
@@ -142,6 +151,8 @@ class _Facts(ast.NodeVisitor):
         self.heapq_funcs = heapq_funcs
         self.scopes: list[tuple[str, str]] = []  # ("func" | "class", name), outermost first
         self.bindings: dict[tuple, dict] = {}
+        self.subscripts: list[dict] = []
+        self._subscript_keys: set[str] = set()
         self.usage: dict[tuple[str, str], list[str]] = {}
         self.name_calls: list[tuple[str, str]] = []  # (callee name, unit)
         self.attr_calls: list[tuple[str, str]] = []  # (method name, unit)
@@ -211,6 +222,7 @@ class _Facts(ast.NodeVisitor):
             self.visit(base)
         else:
             self._record_bindings(levels, array)
+            self._record_subscripts(levels, array)
             self._record_subscript_op(levels[0], array)
         for level in levels:
             self.visit(level.slice)
@@ -252,6 +264,32 @@ class _Facts(ast.NodeVisitor):
                             fact["dim"] = dim
                         self.bindings[key] = fact
 
+    def _record_subscripts(self, levels: list[ast.Subscript], array: str) -> None:
+        """Every read of a named array (Load context), with its index or slice bounds as expressions (ticket 12)."""
+        nested = len(levels) >= 2
+        for dim, level in enumerate(levels):
+            if not isinstance(level.ctx, ast.Load):
+                continue
+            sl = level.slice
+            fact: dict = {"func": self.func_name(), "array": array, "line": level.lineno}
+            if isinstance(sl, ast.Slice):
+                fact["kind"] = "slice"
+                if sl.lower is not None:
+                    fact["lower"] = _expr(sl.lower)
+                if sl.upper is not None:
+                    fact["upper"] = _expr(sl.upper)
+                if sl.step is not None:
+                    fact["stepped"] = True
+            else:
+                fact["kind"] = "index"
+                fact["index"] = _expr(sl)
+            if nested:
+                fact["dim"] = dim
+            key = json.dumps(fact, sort_keys=True)
+            if key not in self._subscript_keys:
+                self._subscript_keys.add(key)
+                self.subscripts.append(fact)
+
     def _record_subscript_op(self, sub: ast.Subscript, var: str) -> None:
         op = "subscript"
         if isinstance(sub.ctx, ast.Load):
@@ -288,6 +326,22 @@ class _Facts(ast.NodeVisitor):
         ops = self.usage.setdefault((self.func_name(), var), [])
         if op not in ops:
             ops.append(op)
+
+
+def _expr(node: ast.expr) -> dict:
+    """An index expression as a tree: names, integer constants, unary and binary operators; "other" for the rest.
+
+    The tree is the source's shape, not a value: TypeScript evaluates the arithmetic it allows (DESIGN.md section 6).
+    """
+    if isinstance(node, ast.Name):
+        return {"k": "name", "id": node.id}
+    if isinstance(node, ast.Constant) and type(node.value) is int and abs(node.value) <= SAFE_INT:
+        return {"k": "int", "v": node.value}
+    if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY_OPS:
+        return {"k": "unary", "op": UNARY_OPS[type(node.op)], "operand": _expr(node.operand)}
+    if isinstance(node, ast.BinOp):
+        return {"k": "bin", "op": BIN_OPS.get(type(node.op), "?"), "left": _expr(node.left), "right": _expr(node.right)}
+    return {"k": "other"}
 
 
 def _pop_op(call: ast.Call) -> str:

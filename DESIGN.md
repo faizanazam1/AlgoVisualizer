@@ -103,6 +103,15 @@ interface StaticHints {
   //   Constants bind nothing. Self attributes use the dotted name: self.arr[i] has array "self.arr".
   //   Skipped: the array itself (len(s)-1), call targets (min), attributes (self.lo), and the inner array of
   //   nested subscripts (nums[idx[i]] binds i to nums; idx is bound by its own subscript).
+  // Every read (Load context) of a named array, with its index or slice bounds (ticket 12). Expressions are trees
+  //   { k: "name", id } | { k: "int", v } | { k: "unary", op, operand } | { k: "bin", op, left, right } | { k: "other" };
+  //   op is the operator as written ("+", "//", "%", "**" ...). An omitted slice bound is absent; stepped is set for a step.
+  //   dim is set in a chain of 2+ subscripts, as above. Deduplicated per fact, first-seen order. Python only records the shape;
+  //   TypeScript decides what it evaluates (section 6).
+  subscripts: {
+    func: string; array: string; line: number; kind: "index" | "slice"; dim?: number;
+    index?: IndexExpr; lower?: IndexExpr; upper?: IndexExpr; stepped?: true;
+  }[];
   usage: { func: string; var: string; ops: string[] }[];
   // Per (func, var), ops deduplicated in first-seen order. Exact strings:
   //   "heapq.<fn>": container argument of heapq.* calls. heappush, heappop, heapify, heapreplace, heappushpop
@@ -411,7 +420,18 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
   - **Animation.** Array rows and raw blocks are keyed by Heap object id, with 250 ms transform and opacity transitions. Array cells are matched by index, so a changed value updates in place (no sliding; D44 is later).
   - **Cost.** The whole-Trace analysis is one sweep, redone only for Structures whose objects changed in a Step. On an 11,000-Step trace with about 1,000 Structures it takes 0.4 s; a Step's Cards take about 1.5 ms.
 - **Ticket 11 open items.**
-  - **Keys for constructed objects.** The first local of an object built by a constructor is `self` in `__init__`, so its key is `Node.__init__::self`. It is unique and stable, but it does not name the user's variable. Skipping `self` and `cls` when another Label exists would fix it; the key is the only thing that changes.
+  - **Keys for constructed objects: resolved in ticket 12.** `self` and `cls` are skipped when a Structure's key is taken from the locals that point at its root, so an object built in `__init__` takes the key of the variable that receives it (`<module>::first`, not `Node.__init__::self`). `Node.__init__::self` remains only when nothing else names the object (`structures_constructed_unbound`). The Card title still lists the Selected Frame's names, so `self` appears there while that Frame is selected.
   - Chips (D28) for containers of nodes: nodes are drawn as text (`<Node>`) for now.
-  - Labels and Index bindings (D37), pointer Labels, indexed strings (D46) and the grid View are not built.
+  - Pointer Labels, indexed strings (D46) and the grid View are not built. Index Labels and read highlights on arrays are built in ticket 12 (below).
   - Value-matched cell sliding and the sorted region (D44), and shorter transitions while playing or skipped while scrubbing (both wait for play and scrubbing).
+- **Ticket 12 (Index Labels, slice bands, read and write highlights): decided.**
+  - **Facts.** One new static fact, `hints.subscripts` (section 4): the reads of named arrays with their index or slice bounds as expression trees, because the Index bindings alone do not say which expression is read or which name is the lower bound. TypeScript evaluates only names, integer constants, unary `-` and `+`, and binary `+ - * // %` with Python's floored `//` and `%` (exact on safe integers). Anything else is not evaluated, so a call, an attribute, a bool, a float, or an overflow gives no highlight and no band. Unary minus is allowed so that literal negatives such as `nums[-1]` work.
+  - **Labels.** An index in range is a Label under its cell (`i`). A negative index in range is on the real cell, labelled with its value (`i=-1`). An index equal to the length is a ghost cell just past the end (`i`). An index beyond the end is a Label at the end edge (`i → 12`), and an index before the start is one at the start edge (`i=-12 ←`); edge Labels sit on a line under the row. Several Labels on one cell are listed together. A variable gets one Label per Card, however many lines index with it.
+  - **Ghost cell in the size.** A Card whose program has any Index binding reserves one cell past its last item in its size, so the ghost cell never resizes the Card. The edge-Label line is not reserved, so a full row scrolls inside its Card.
+  - **Bands.** A slice `arr[i:j]` gives cells i to j-1 on the Steps where the Selected Frame is on its line. Python's slice clamping applies (a negative bound counts from the end, and both bounds are clamped to 0..n). An omitted bound is 0 or n. A stepped slice, or a slice whose bounds cannot be evaluated, has no band.
+  - **Reads.** The cells read on the Selected Frame's current line, for one-dimensional subscripts (dim undefined) on an array drawn as a row. Read highlights and the band use the same evaluator, and no user code runs again.
+  - **Writes.** A cell is written at a Step when its list is in that Step's heapDelta and its value differs from the previous Step's version of the list (an appended cell counts). The loop header that follows a loop body still shows the old `i` (the tracer records the jump back before `i` advances), so that Step shows the cell the body wrote.
+  - **Styling (D18: colour is never the only signal).** A read cell has a solid blue outline; a written cell a dashed red one; a band a thick amber top edge; the ghost cell a dashed, faded border. Labels are text. Array rows are 64 px a cell (box 40, Label line 16, gap 8), so `CELL_HEIGHT` changed from 48 and the layout numbers in tests were updated.
+  - **Value strip.** A variable of the Selected Frame is left out of the Value strip only when its Label is drawn, that is, on a visible Card in the array View. A hidden Card, or the raw View, keeps the value in the strip.
+  - **Out of scope here.** Two-dimensional subscripts (dim set): their row and column Labels and their highlights are the grid View's (ticket 21). Pointer Labels stay with ticket 15.
+  - **Cost.** Index marks are worked out per Step for the drawn array Cards only, from the static facts, the Selected Frame and the heap. The write check reads the previous Step's heap only when a drawn list changed at this Step.

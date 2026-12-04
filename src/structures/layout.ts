@@ -7,7 +7,9 @@ export const CARD_MAX_WIDTH = 640
 export const CARD_MAX_HEIGHT = 320
 
 export const CELL_WIDTH = 56 // one array cell with its gap
-export const CELL_HEIGHT = 48
+export const CELL_BOX_HEIGHT = 40 // the cell itself
+export const LABEL_LINE_HEIGHT = 16 // the Index Labels under a cell (ticket 12)
+export const CELL_HEIGHT = CELL_BOX_HEIGHT + LABEL_LINE_HEIGHT + 8 // a cell, its Label line and the gap below
 export const CELLS_PER_ROW = Math.floor(CARD_MAX_WIDTH / CELL_WIDTH)
 export const ROW_GAP = 8
 

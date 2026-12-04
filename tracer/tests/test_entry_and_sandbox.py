@@ -135,6 +135,7 @@ def test_input_raises_the_exact_message():
 
 FULL_EMPTY_HINTS = {
     "indexBindings": [],
+    "subscripts": [],
     "usage": [],
     "magic": [],
     "entry": [],

@@ -36,6 +36,9 @@ export interface LabelRef {
   readonly name: string
 }
 
+// Locals that never name a Structure's identity key when another local points at it (ticket 12, DESIGN.md section 18).
+const KEY_SKIPPED: ReadonlySet<string> = new Set(['self', 'cls'])
+
 const refCache = new WeakMap<HeapObj, ReadonlySet<number>>()
 
 // The Heap object ids a Heap object refers to, cached per delivered object (objects are never mutated).
@@ -98,6 +101,8 @@ interface Working {
 
 function analyse(trace: Trace): Analysis {
   const { structureOf, members } = groupHeap(trace.steps)
+  // An array Card reserves one cell past its last item for a ghost cell (D37), when the program has Index bindings.
+  const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
   const work: Working[] = members.map(() => ({
     appearsAt: -1,
     labels: new Set<string>(),
@@ -148,12 +153,13 @@ function analyse(trace: Trace): Analysis {
       })
       const lists = roots.map((id) => heap.get(id)!).filter((obj) => obj.t === 'list')
       w.size = {
-        array: maxSize(w.size.array, arraySize(lists.map(arrayCellCount))),
+        array: maxSize(w.size.array, arraySize(lists.map((obj) => arrayCellCount(obj) + ghostCells))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
       }
     }
 
-    // A local that points straight at a root gives the Structure its identity key (D38), the first time.
+    // A local that points straight at a root gives the Structure its identity key (D38), the first time. `self` and
+    // `cls` are skipped (ticket 12), so an object built in __init__ takes the key of the variable that receives it.
     for (const frame of stack) {
       for (const [name, value] of Object.entries(frame.locals)) {
         if (value.k !== 'ref') continue
@@ -161,7 +167,7 @@ function analyse(trace: Trace): Analysis {
         if (s === undefined || !rootsOf.has(s)) continue
         const w = work[s]
         w.labels.add(name)
-        if (!w.rootLabel && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
+        if (!w.rootLabel && !KEY_SKIPPED.has(name) && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
       }
     }
   }

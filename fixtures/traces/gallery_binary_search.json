@@ -1,0 +1,491 @@
+{
+ "code": "def search(nums, target):\n    lo, hi = 0, len(nums)\n    while lo < hi:\n        if nums[lo + (hi - lo) // 2] < target:\n            lo = lo + (hi - lo) // 2 + 1\n        else:\n            hi = lo + (hi - lo) // 2\n    return lo\n\n\nprint(search([1, 3, 5, 7], 8))\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [
+   {
+    "array": "nums",
+    "func": "search",
+    "index": "lo",
+    "kind": "index",
+    "line": 4
+   },
+   {
+    "array": "nums",
+    "func": "search",
+    "index": "hi",
+    "kind": "index",
+    "line": 4
+   }
+  ],
+  "magic": [],
+  "subscripts": [
+   {
+    "array": "nums",
+    "func": "search",
+    "index": {
+     "k": "bin",
+     "left": {
+      "id": "lo",
+      "k": "name"
+     },
+     "op": "+",
+     "right": {
+      "k": "bin",
+      "left": {
+       "k": "bin",
+       "left": {
+        "id": "hi",
+        "k": "name"
+       },
+       "op": "-",
+       "right": {
+        "id": "lo",
+        "k": "name"
+       }
+      },
+      "op": "//",
+      "right": {
+       "k": "int",
+       "v": 2
+      }
+     }
+    },
+    "kind": "index",
+    "line": 4
+   }
+  ],
+  "usage": [
+   {
+    "func": "search",
+    "ops": [
+     "len",
+     "subscript"
+    ],
+    "var": "nums"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 11,
+     "locals": {},
+     "params": []
+    }
+   },
+   "heapDelta": {},
+   "line": 11,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 2,
+     "locals": {
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 7
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 0
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 3
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "search",
+     "id": 2,
+     "line": 8,
+     "locals": {
+      "hi": {
+       "k": "prim",
+       "v": 4
+      },
+      "lo": {
+       "k": "prim",
+       "v": 4
+      },
+      "nums": {
+       "id": 1,
+       "k": "ref"
+      },
+      "target": {
+       "k": "prim",
+       "v": 8
+      }
+     },
+     "params": [
+      "nums",
+      "target"
+     ]
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 8,
+   "returnValue": {
+    "k": "prim",
+    "v": 4
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 11,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "4\n"
+  }
+ ]
+}
