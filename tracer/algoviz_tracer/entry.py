@@ -16,6 +16,26 @@ def _empty_hints():
     return {"indexBindings": [], "usage": [], "magic": [], "entry": []}
 
 
+def _code_too_large(code, limits):
+    """Why the code is over the size limits (DESIGN.md section 9), or None when it is within them."""
+    lines = len(code.splitlines())
+    if lines > limits.max_lines:
+        return f"Code is {lines} lines; the limit is {limits.max_lines}."
+    if len(code) > limits.max_chars:
+        return f"Code is {len(code)} characters; the limit is {limits.max_chars}."
+    return None
+
+
+def _code_too_large_trace(code, message):
+    return {
+        "code": code,
+        "steps": [],
+        "status": "code_too_large",
+        "error": {"type": "CodeTooLarge", "msg": message, "line": 1},
+        "hints": _empty_hints(),
+    }
+
+
 def _syntax_error_trace(code, err):
     error_type = "SyntaxError" if isinstance(err, SyntaxError) else type(err).__name__
     line = getattr(err, "lineno", None) or 1
@@ -32,6 +52,9 @@ def _syntax_error_trace(code, err):
 def run(code: str, limits: "Limits | None" = None) -> dict:
     if limits is None:
         limits = Limits()
+    too_large = _code_too_large(code, limits)
+    if too_large is not None:
+        return _code_too_large_trace(code, too_large)
     try:
         tree = ast.parse(code, filename=USER_FILENAME)
         compiled = compile(tree, USER_FILENAME, "exec")

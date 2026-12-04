@@ -6,10 +6,13 @@ delta is computed against the last state that was emitted for each object.
 """
 
 import functools
+import itertools
 import json
 import math
 import types
 from collections import deque
+
+from algoviz_tracer.limits import Limits
 
 _PY_TPFLAGS_HEAPTYPE = 1 << 9  # set on classes created by a class statement
 _SAFE_INT = 2**53
@@ -41,8 +44,33 @@ def _prim(value):
     return {"k": "prim", "v": value}
 
 
+def _cap_string(text, limit):
+    """Keep the first `limit` characters. Returns (text, dropped count); dropped is 0 when nothing was cut."""
+    if len(text) <= limit:
+        return text, 0
+    return text[:limit], len(text) - limit
+
+
+def _cap_count(total, limit):
+    """Number of items dropped from a collection of `total` items, given the cap."""
+    return max(0, total - limit)
+
+
 def _sort_key(value):
     return json.dumps(value, sort_keys=True)
+
+
+def _dropped_field(dropped):
+    """The `truncated` field, present only when something was dropped."""
+    return {"truncated": dropped} if dropped else {}
+
+
+def _prim_capped(text, dropped):
+    return {"k": "prim", "v": text, **_dropped_field(dropped)}
+
+
+def _capped(kind, items, dropped):
+    return {"k": kind, "items": items, **_dropped_field(dropped)}
 
 
 def _safe_repr(obj):
@@ -76,9 +104,18 @@ def _mangle(klass, name):
 
 
 class HeapTable:
-    """Assigns heap ids and produces, for each Step, the heap objects that changed."""
+    """Assigns heap ids and produces, for each Step, the heap objects that changed.
 
-    def __init__(self):
+    Limits (DESIGN.md section 9): collections keep their first `max_items` items, strings and
+    opaque reprs keep their first `max_string` characters, and a Step carries at most
+    `max_heap_objects_per_step` changed objects (see accept()).
+    """
+
+    def __init__(self, limits: Limits | None = None):
+        limits = limits if limits is not None else Limits()
+        self._max_items = limits.max_items
+        self._max_string = limits.max_string
+        self._max_heap_per_step = limits.max_heap_objects_per_step
         self._ids = {}        # id(obj) -> heap id; obj is kept alive in _objs
         self._objs = {}       # heap id -> object (strong reference for the whole run)
         self._kinds = {}      # heap id -> "list" | "set" | "deque" | "dict" | "instance"
@@ -91,8 +128,11 @@ class HeapTable:
 
     def value(self, obj):
         obj_type = type(obj)
-        if obj_type is bool or obj is None or obj_type is str:
+        if obj_type is bool or obj is None:
             return _prim(obj)
+        if obj_type is str:
+            text, dropped = _cap_string(obj, self._max_string)
+            return _prim_capped(text, dropped)
         if obj_type is int:
             if -_SAFE_INT <= obj <= _SAFE_INT:
                 return _prim(obj)
@@ -107,15 +147,18 @@ class HeapTable:
                 return {"k": "float", "v": "inf" if obj > 0 else "-inf"}
             return _prim(obj)
         if issubclass(obj_type, tuple):
-            return {"k": "tuple", "items": [self.value(x) for x in tuple.__iter__(obj)]}
+            items = [self.value(x) for x in itertools.islice(tuple.__iter__(obj), self._max_items)]
+            return _capped("tuple", items, _cap_count(len(obj), self._max_items))
         if issubclass(obj_type, frozenset):
             items = [self.value(x) for x in frozenset.__iter__(obj)]
             items.sort(key=_sort_key)
-            return {"k": "frozenset", "items": items}
+            dropped = _cap_count(len(items), self._max_items)
+            return _capped("frozenset", items[: self._max_items], dropped)
         kind = _kind_of(obj_type)
         if kind is not None:
             return {"k": "ref", "id": self._ref(obj, kind)}
-        return {"k": "opaque", "repr": _safe_repr(obj)}
+        text, dropped = _cap_string(_safe_repr(obj), self._max_string)
+        return {"k": "opaque", "repr": text, **_dropped_field(dropped)}
 
     def _ref(self, obj, kind):
         hid = self._ids.get(id(obj))
@@ -146,10 +189,12 @@ class HeapTable:
     def flush(self):
         """Serialise every heap object reachable from the references collected since the last flush.
 
-        Returns only the objects whose serialised form differs from the last one emitted.
+        Returns the objects whose serialised form differs from the last one emitted. Nothing is
+        marked as emitted here: the recorder passes the result through accept() when it commits
+        a Step, so objects dropped by the per-Step cap are sent in a later Step if still reachable.
         """
         queue = self._pending  # value() appends children here while we walk
-        delta = {}
+        changes = {}
         visited = set()
         i = 0
         while i < len(queue):
@@ -160,29 +205,56 @@ class HeapTable:
             visited.add(hid)
             state = self._serialise(hid)
             if self._last.get(hid) != state:
-                self._last[hid] = state
-                delta[hid] = state
+                changes[hid] = state
         self._pending = []
-        return delta
+        return changes
+
+    def accept(self, changes, delta):
+        """Add changed objects to a Step's heapDelta, up to max_heap_objects_per_step.
+
+        Objects beyond the cap are left out and not marked as emitted. Returns True if any were dropped.
+        """
+        dropped = False
+        for hid, state in changes.items():
+            if hid not in delta and len(delta) >= self._max_heap_per_step:
+                dropped = True
+                continue
+            delta[hid] = state
+            self._last[hid] = state
+        return dropped
 
     def _serialise(self, hid):
         obj = self._objs[hid]
         kind = self._kinds[hid]
         if kind == "list":
-            return {"t": "list", "items": [self.value(x) for x in list.__iter__(obj)]}
+            return self._serialise_sequence("list", list.__iter__(obj), len(obj))
         if kind == "deque":
-            return {"t": "deque", "items": [self.value(x) for x in deque.__iter__(obj)]}
+            return self._serialise_sequence("deque", deque.__iter__(obj), len(obj))
         if kind == "set":
             return self._serialise_set(hid, obj)
         if kind == "dict":
-            state = {"t": "dict", "entries": [[self.value(k), self.value(v)] for k, v in dict.items(obj)]}
+            entries = itertools.islice(dict.items(obj), self._max_items)
+            state = {
+                "t": "dict",
+                "entries": [[self.value(k), self.value(v)] for k, v in entries],
+                **_dropped_field(_cap_count(len(obj), self._max_items)),
+            }
             if type(obj) is not dict:
                 state["cls"] = type(obj).__name__
             return state
         return self._serialise_instance(obj)
 
+    def _serialise_sequence(self, tag, iterator, total):
+        items = [self.value(x) for x in itertools.islice(iterator, self._max_items)]
+        return {"t": tag, "items": items, **_dropped_field(_cap_count(total, self._max_items))}
+
     def _serialise_set(self, hid, obj):
-        """Sets keep the order in which items first appeared (D35); new items are added in sorted key order."""
+        """Sets keep the order in which items first appeared (D35); new items are added in sorted key order.
+
+        Every member is converted to find its key, so members past the cap are still walked for
+        ordering. Two members whose capped Values are equal (they differ only past max_string
+        characters) share one key and are shown once.
+        """
         items = {}
         for member in set.__iter__(obj):
             value = self.value(member)
@@ -192,7 +264,8 @@ class HeapTable:
         already = set(order)
         order.extend(sorted(key for key in items if key not in already))
         self._set_order[hid] = order
-        return {"t": "set", "items": [items[key] for key in order]}
+        dropped = _cap_count(len(order), self._max_items)
+        return {"t": "set", "items": [items[key] for key in order[: self._max_items]], **_dropped_field(dropped)}
 
     def _serialise_instance(self, obj):
         attrs = {}

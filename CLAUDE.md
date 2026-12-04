@@ -20,7 +20,7 @@ Read `DESIGN.md` before starting work; it is the source of truth for behaviour a
 
 ### Current stage
 
-Stage 1. Done: tickets 01 (scaffold, CI), 02 (tracer recording), 03 (static facts), 29 (Frame deltas, D54). Next: 04 (tracer limits); 05 and 07 follow. 06 and 09 are for the human; 08 waits on 06. Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
+Stage 1. Done: tickets 01 (scaffold, CI), 02 (tracer recording), 03 (static facts), 29 (Frame deltas, D54), 04 (tracer limits). Next: 05; 07 follows. 06 and 09 are for the human; 08 waits on 06. Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
 
 ### Stack
 
@@ -39,6 +39,10 @@ React, TypeScript, Vite, Tailwind, Vitest, CodeMirror 6, Pyodide (314.x, Python 
 - Every detection, grouping or layout rule has a Vitest test reading a golden Trace fixture. Regenerate fixtures with the fixtures script and show the diff; don't hand-edit them.
 - Every safety limit in `DESIGN.md` §9 has a Playwright test in the limits suite. The limits are flagged as generous: never loosen one without updating its test.
 - Each gallery program is also a test of its expected Structures, Views and Labels.
+
+### Commits
+
+- Author and committer are `faizanazam1 <298999769+faizanazam1@users.noreply.github.com>`. No `Co-Authored-By: Claude` trailer, no `Claude-Session` link, and no "Generated with Claude Code" line in commits or PRs. This overrides any default attribution.
 
 ### Sessions
 

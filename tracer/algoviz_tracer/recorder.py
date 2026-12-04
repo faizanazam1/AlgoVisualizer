@@ -16,6 +16,11 @@ Where the design needed a decision, it is noted inline:
 - The `<module>` return Step is produced after `exec` finishes normally, not from the
   trace callback, because the module frame's return event cannot tell a normal end from an exception.
 - Frames live on a shadow stack kept by call/return events, so a Step never walks f_back.
+- Limits (DESIGN.md section 9, ticket 04): the Step cap and the Trace size cap stop recording by raising
+  an internal exception from the commit point (the Trace keeps every Step committed so far). The
+  recursion cap counts shown Frames on the shadow stack: the call that would make the stack exceed
+  `recursion_limit` records a RecursionError Step at the caller, then raises it. The interpreter's own
+  recursion limit is set above that, with headroom for the tracer's callbacks, so tracing never fails.
 - A suspended Frame's serialised locals are cached and reused. They are re-serialised only when
   the Frame is innermost, is `<module>` (any function may write a global), or its code has cell or
   free variables (a nonlocal write from an inner function can change them while it is suspended).
@@ -29,6 +34,7 @@ Where the design needed a decision, it is noted inline:
 
 import dis
 import inspect
+import json
 import sys
 
 from algoviz_tracer.limits import Limits
@@ -36,6 +42,9 @@ from algoviz_tracer.sandbox import CapturedStdout
 from algoviz_tracer.serialize import HeapTable, visible_items
 
 USER_FILENAME = "<user>"
+# Extra interpreter recursion above recursion_limit. The tracer's callbacks run as Python frames on top of
+# the user's frames, about ten deep; the rest is slack for hidden frames (lambdas, generator expressions).
+TRACER_HEADROOM = 100
 _HIDDEN_CODE_NAMES = frozenset({"<lambda>", "<genexpr>"})
 _NORMAL_EXIT_OPS = frozenset(dis.opmap[name] for name in ("RETURN_VALUE", "RETURN_CONST") if name in dis.opmap)
 _YIELD_OP = dis.opmap["YIELD_VALUE"]
@@ -74,6 +83,42 @@ def display_name(qualname):
     return ".".join(part for part in qualname.split(".") if part != "<locals>")
 
 
+def _json_size(obj):
+    """Bytes the object takes as compact JSON."""
+    return len(json.dumps(obj, separators=(",", ":")))
+
+
+def _step_size(step):
+    """Bytes a Step takes in the Trace's steps array: its JSON plus the comma that follows it."""
+    return _json_size(step) + 1
+
+
+def _python_depth():
+    depth = 0
+    frame = sys._getframe()
+    while frame is not None:
+        depth += 1
+        frame = frame.f_back
+    return depth
+
+
+class _RecordingStopped(BaseException):
+    """Internal: recording must stop. The partial Trace is kept. `status` is the Trace status.
+
+    A BaseException, so `except Exception` in user code cannot swallow it.
+    """
+
+    status = ""
+
+
+class StepLimit(_RecordingStopped):
+    status = "step_limit"
+
+
+class TraceSizeLimit(_RecordingStopped):
+    status = "size_limit"
+
+
 def _message(exc):
     try:
         return str(exc)
@@ -99,9 +144,12 @@ class _FrameRecord:
 class Recorder:
     def __init__(self, limits: Limits | None = None):
         self.limits = limits if limits is not None else Limits()
-        self.heap = HeapTable()
-        self.stdout = CapturedStdout()
+        self.heap = HeapTable(self.limits)
+        self.stdout = CapturedStdout(self.limits.max_stdout_bytes)
         self.steps = []
+        self._sizes = []          # JSON size of each committed Step, parallel to self.steps
+        self._bytes = 0           # running total of the Trace's JSON size (steps, code and hints)
+        self._stop = None         # the _RecordingStopped that ended recording, if any
         self._records = {}        # id(frame) -> _FrameRecord; keeps the frame alive while registered
         self._stack = []          # shown Frames, outermost first (shadow of the Python call stack)
         self._next_fid = 1
@@ -119,7 +167,10 @@ class Recorder:
     def run(self, code, compiled, user_globals, hints):
         """Execute compiled user code under the tracer and return the Trace dict."""
         self._user_globals = user_globals
+        self._bytes = _json_size(code) + _json_size(hints)
         real_stdout = sys.stdout
+        real_recursion_limit = sys.getrecursionlimit()
+        sys.setrecursionlimit(_python_depth() + self.limits.recursion_limit + TRACER_HEADROOM)
         escaped = None
         sys.stdout = self.stdout
         sys.settrace(self._global_trace)
@@ -130,32 +181,60 @@ class Recorder:
         finally:
             sys.settrace(None)
             sys.stdout = real_stdout
+            sys.setrecursionlimit(real_recursion_limit)
 
-        if escaped is None:
-            self._finish_normal()
+        if self._stop is None:
+            try:
+                if escaped is None:
+                    self._finish_normal()
+                else:
+                    self._finish_error(escaped)
+            except _RecordingStopped as stop:
+                self._stop = stop
+        if self._stop is not None:
+            self._status = self._stop.status
+            line = self.steps[-1]["line"] if self.steps else 1
+            self._error = {"type": type(self._stop).__name__, "msg": self._stop_message(), "line": line}
         else:
-            self._finish_error(escaped)
-
-        leftover = self.stdout.drain()
-        if leftover and self.steps:
-            last = self.steps[-1]
-            last["stdoutDelta"] = last.get("stdoutDelta", "") + leftover
+            leftover = self.stdout.drain()
+            if leftover and self.steps:
+                merged = dict(self.steps[-1])
+                merged["stdoutDelta"] = merged.get("stdoutDelta", "") + leftover
+                self._set_last(merged, _step_size(merged), check=False)
 
         trace = {"code": code, "steps": self.steps, "status": self._status, "hints": hints}
         if self._error is not None:
             trace["error"] = self._error
         return trace
 
+    def _stop_message(self):
+        if isinstance(self._stop, StepLimit):
+            return f"Stopped: the run went past {self.limits.max_steps} Steps."
+        return f"Stopped: the Trace went past {self.limits.max_trace_bytes} bytes."
+
     # Tracing
 
     def _global_trace(self, frame, event, arg):
-        if event != "call" or not is_shown_code(frame.f_code):
+        if self._stop is not None or event != "call" or not is_shown_code(frame.f_code):
             return None
+        if len(self._stack) >= self.limits.recursion_limit:
+            self._recursion_error()
         record = self._records.get(id(frame))
         if record is None:
             record = self._register(frame)
         self._push(record)
         return record.local
+
+    def _recursion_error(self):
+        """The shown call stack is full: record a RecursionError Step at the caller, then raise it.
+
+        Raising from a trace function turns tracing off, so the Step is recorded here. Its
+        exception is then found by _finish_error, which keeps it as the uncaught exception Step.
+        """
+        exc = RecursionError("maximum recursion depth exceeded")
+        if self._stack:
+            self._on_exception(self._stack[-1], exc)
+        raise exc
 
     def _register(self, frame):
         code = frame.f_code
@@ -303,21 +382,66 @@ class Recorder:
         """
         text = self.stdout.drain()
         if line_key is not None and line_key == self._open_line:
-            merged = self.steps[-1]
-            merged["stack"] = step["stack"]
-            merged["frameDelta"] = _frame_delta(self._open_base, frames)
-            merged["heapDelta"].update(step["heapDelta"])
-            if text:
-                merged["stdoutDelta"] = merged.get("stdoutDelta", "") + text
-            self._prev = frames
+            self._merge_into_last(step, frames, text)
             return
+        if len(self.steps) >= self.limits.max_steps:
+            self._halt(StepLimit())
+        delta = {}
+        if self.heap.accept(step["heapDelta"], delta):
+            step["truncated"] = True
+        step["heapDelta"] = delta
         step["frameDelta"] = _frame_delta(self._prev, frames)
         if text:
             step["stdoutDelta"] = text
+        size = _step_size(step)
+        self._check_size(size)
         self.steps.append(step)
+        self._sizes.append(size)
+        self._bytes += size
         self._open_line = line_key
         self._open_base = self._prev
         self._prev = frames
+
+    def _merge_into_last(self, step, frames, text):
+        """Fold a same-line event into the last Step. Built as a copy, so a refused merge changes nothing."""
+        old = self.steps[-1]
+        delta = dict(old["heapDelta"])
+        dropped = self.heap.accept(step["heapDelta"], delta)
+        merged = {
+            **old,
+            "stack": step["stack"],
+            "frameDelta": _frame_delta(self._open_base, frames),
+            "heapDelta": delta,
+        }
+        if dropped or old.get("truncated"):
+            merged["truncated"] = True
+        if text:
+            merged["stdoutDelta"] = old.get("stdoutDelta", "") + text
+        self._set_last(merged, _step_size(merged))
+        self._prev = frames
+
+    def _check_size(self, size, replacing=0):
+        if self._bytes - replacing + size > self.limits.max_trace_bytes:
+            self._halt(TraceSizeLimit())
+
+    def _halt(self, stop):
+        """Stop recording for good. Recorded here, not only when it escapes, because user code can catch it."""
+        self._stop = stop
+        raise stop
+
+    def _resize_at(self, index):
+        """Re-measure a Step that was edited in place (its size may have changed)."""
+        size = _step_size(self.steps[index])
+        self._bytes += size - self._sizes[index]
+        self._sizes[index] = size
+
+    def _set_last(self, step, size, check=True):
+        """Replace the last committed Step, keeping the running size in step with it."""
+        if check:
+            self._check_size(size, replacing=self._sizes[-1])
+        self._bytes += size - self._sizes[-1]
+        self._sizes[-1] = size
+        self.steps[-1] = step
 
     def _module_step(self, event, exception=None):
         fid = self._module_fid if self._module_fid is not None else 1
@@ -345,6 +469,7 @@ class Recorder:
             _, index, frames = known
         exc_step = self.steps[index]
         exc_step["exception"]["caught"] = False
+        self._resize_at(index)
         if index != len(self.steps) - 1:
             # Cleanup Steps (finally blocks) ran after the raise. The uncaught exception must be the final Step,
             # with the Frames it had when it was raised.

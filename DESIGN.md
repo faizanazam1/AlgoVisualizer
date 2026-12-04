@@ -48,9 +48,9 @@ type Value =
   | { k: "prim"; v: Prim; truncated?: number }      // truncated: chars dropped from a long string
   | { k: "big"; v: string }                         // int beyond ±2^53, as decimal text
   | { k: "float"; v: "nan" | "inf" | "-inf" }
-  | { k: "tuple"; items: Value[] }
-  | { k: "frozenset"; items: Value[] }              // sorted for display
-  | { k: "opaque"; repr: string }                   // bytes, functions, anything unsupported
+  | { k: "tuple"; items: Value[]; truncated?: number }      // first 200 items kept; truncated: items dropped
+  | { k: "frozenset"; items: Value[]; truncated?: number }  // sorted for display; first 200 kept
+  | { k: "opaque"; repr: string; truncated?: number }       // bytes, functions, anything unsupported; repr cut at 200 chars
   | { k: "ref"; id: number };
 
 type HeapObj =
@@ -71,13 +71,14 @@ interface Step {
   returnValue?: Value;
   exception?: { type: string; msg: string; caught: boolean };
   stdoutDelta?: string;
+  truncated?: true;                      // some heapDelta objects were dropped by the 500-per-Step cap (section 9)
 }
 
 interface Trace {
   code: string;
   steps: Step[];
-  status: "ok" | "error" | "step_limit" | "timeout" | "size_limit";
-  error?: { type: string; msg: string; line: number };   // includes blocked imports and input()
+  status: "ok" | "error" | "step_limit" | "timeout" | "size_limit" | "code_too_large";
+  error?: { type: string; msg: string; line: number };   // blocked imports, input(), and limit stops (section 9)
   hints: StaticHints;
 }
 
@@ -202,15 +203,24 @@ Layout: trees are hand-written (binary: x = in-order position, y = depth; n-ary/
 
 | Limit | Value | Behaviour when hit |
 |---|---|---|
-| Code size | 300 lines / 15,000 characters | Run blocked with a message |
+| Code size | 300 lines / 15,000 characters | Run blocked before parsing: status `code_too_large`, no Steps, `error` names the limit |
 | Steps (after same-line merging) | 20,000 | Tracer raises `StepLimit`; partial Trace kept, status `step_limit` |
 | Wall clock | 5 s | Watchdog calls `worker.terminate()` and restarts the worker in the background ("Restarting Python…"); status `timeout` (ADR-0004) |
-| Items per collection | 200 | "+N more" |
-| Heap objects per Step | 500 | Truncated, marked |
-| String length | 200 characters | Truncated, marked |
+| Items per collection | 200 | First 200 kept; `truncated: N` (items dropped) on the HeapObj or Value |
+| Heap objects per Step | 500 | Excess dropped, Step marked `truncated: true` |
+| String length | 200 characters | First 200 kept; `truncated: N` (characters dropped) on the Value |
 | Trace size | 20 MB | Status `size_limit`, partial Trace kept |
-| Recursion | 1,000 (`sys.setrecursionlimit`) | Normal `RecursionError` Step |
-| stdout | 50 KB | Truncated, marked |
+| Recursion | 1,000 shown Frames, `<module>` included | Normal `RecursionError` exception Step at the deepest Frame |
+| stdout | 50 KB | First 50 KB (UTF-8) kept, then `"\n[output truncated]"` once; the rest is dropped |
+
+How the limits are enforced (ticket 04). All values come from one frozen `Limits` object (`tracer/algoviz_tracer/limits.py`), passed to `run()`, so tests can lower them.
+
+- **Code size** is checked before `ast.parse`. The message names the limit: "Code is 301 lines; the limit is 300."
+- **Step cap** counts Steps after same-line merging. The Step that would be number 20,001 is not recorded; the Trace keeps the first 20,000 and `error.type` is `StepLimit`.
+- **Trace size** is a running total of the JSON of each Step (plus its trailing comma), the code and the hints. A Step that would take the total past 20 MB is not recorded. The `status` and `error` fields add a few hundred bytes on top.
+- **Heap objects per Step.** Objects past the cap are left out and not marked as sent, so a later Step carries them if they are still reachable and changed. Collections are walked only up to 200 items, so objects inside items past the cap are never sent.
+- **Recursion.** The cap counts shown Frames on the Recorder's shadow stack (`<module>` included). The call that would exceed it records a `RecursionError` Step at the caller, then raises it, because raising from a trace function turns tracing off. The interpreter's own limit is set above the user limit with headroom for the tracer's callbacks, and restored after the run. If user code catches that `RecursionError`, tracing has already stopped: the run ends `ok` with the caught exception Step (`caught: true`) as its last recorded Step. Recording stops for good when the Step cap or the size cap is hit, even if user code catches `StepLimit` or `TraceSizeLimit` (both are `BaseException`s, so `except Exception` cannot catch them); the status is the limit either way.
+- **Limit stops** carry `error: { type: "StepLimit" | "TraceSizeLimit", msg, line }` so the banner can say why the run stopped.
 
 No warm spare worker (it would double memory use). Pyodide's interrupt buffer is not used (ADR-0004).
 
@@ -354,6 +364,7 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 ## 18. Open items
 
 - Check the recursion limit, timeout and Trace size cap against real Pyodide in the browser (stage 1, sessions 1–2).
+- Ticket 04 open items: exception messages and `error.msg` are not capped (only the Trace size bounds them); set members whose capped Values are equal share one entry (they differ only past 200 characters); a trace-callback failure inside deeply nested tuple serialisation could still raise `RecursionError` untraced; the recursion check counts shown Frames, so recursion through hidden lambdas or generator expressions is bounded only by the interpreter limit.
 - Confirm empirically which line events Python 3.14 emits inside inlined comprehensions, and that same-line merging behaves as intended. Checked on CPython 3.14.10: `[x*x for x in range(5)]`, a dict comprehension, and `for i in range(5): y = i` on one line each emit six line events for that line (one per iteration plus the loop check) and no comprehension frame, so they merge into one Step as intended. A call between iterations (`for i in range(2): f()`) keeps its Steps separate.
 - `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
 - **Trace size with deep recursion: resolved in ticket 29 (D54).** Frames are delta-encoded like the heap, so `f(900)` is about 4 MB of JSON (it was 64 MB with full stacks), under the 20 MB cap. The recursion limit and Trace size still need checking against real Pyodide in the browser (the first item above).
