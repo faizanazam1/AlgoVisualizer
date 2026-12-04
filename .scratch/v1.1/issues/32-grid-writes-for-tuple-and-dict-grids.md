@@ -1,6 +1,6 @@
 # 32: Outline written cells in tuple grids and dict grids
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 
