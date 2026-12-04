@@ -1,7 +1,7 @@
 # 43: "+ Add view": show a Structure in a View it is not a Candidate for
 
 Status: ready-for-human
-Blocked by: none
+Blocked by: 44, and the graph drawing ticket that follows it
 Stage: v1.1
 
 ## What to build
@@ -29,3 +29,5 @@ DESIGN.md §18, "Graph Views, '+ Add view' and the LLM feature: after v1." D9, D
 ## Decision
 
 Deferred to the user: a new feature, not an open bug. Recommendation: add it with the existing warning path for non-Candidate Views.
+
+User (2026-12-04): option 3. Build "+ Add view" only after graph Views exist (ticket 44's rule, then the drawing ticket), so the picker offers graphs too. Not built in this session.

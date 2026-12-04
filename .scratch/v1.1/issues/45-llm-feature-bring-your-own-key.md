@@ -31,3 +31,5 @@ DESIGN.md §18, "Graph Views, '+ Add view' and the LLM feature: after v1." D19 (
 ## Decision
 
 Deferred to the user: needs the user's call on API keys, privacy and any SDK. Recommendation: one "Explain this Step" button, key in session storage only, direct fetch.
+
+User (2026-12-04): skipped for now; the user may take it up separately. Agents do not build it. Note for whoever does: the project is TypeScript, so the Claude API's default client is the official `@anthropic-ai/sdk` (browser use needs its `dangerouslyAllowBrowser` option), and a raw `fetch` needs the `anthropic-dangerous-direct-browser-access: true` header; either way the dependency or network call needs the user's approval first (CLAUDE.md Stack rule).
