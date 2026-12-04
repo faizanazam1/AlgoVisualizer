@@ -89,7 +89,7 @@ function intLocal(value: Value | undefined): number | null {
 
 // Evaluates an index expression from the Selected Frame's locals (DESIGN.md section 6). Null when it is not plain
 // arithmetic on names and integers, a name is not an int, or the result is not computable (division by zero).
-function evaluateIndex(expr: IndexExpr, locals: Readonly<Record<string, Value>>): number | null {
+export function evaluateIndex(expr: IndexExpr, locals: Readonly<Record<string, Value>>): number | null {
   switch (expr.k) {
     case 'int':
       return expr.v
@@ -113,7 +113,7 @@ function evaluateIndex(expr: IndexExpr, locals: Readonly<Record<string, Value>>)
 
 // The Heap object a dotted name refers to in a Frame (`nums`, or `self.arr` through an instance attribute), or null.
 // A parameter that aliases the caller's array resolves to the same object, so its Labels land on the right Card.
-function refIn(frame: Frame, dotted: string, heap: ReadonlyMap<number, HeapObj>): number | null {
+export function refIn(frame: Frame, dotted: string, heap: ReadonlyMap<number, HeapObj>): number | null {
   const [head, ...attrs] = dotted.split('.')
   let value: Value | undefined = frame.locals[head]
   for (const attr of attrs) {
@@ -126,7 +126,7 @@ function refIn(frame: Frame, dotted: string, heap: ReadonlyMap<number, HeapObj>)
 }
 
 // Where an index of `value` goes on a row of `n` cells (DESIGN.md section 6, D37).
-function placeLabel(name: string, value: number, n: number): IndexLabel {
+export function placeLabel(name: string, value: number, n: number): IndexLabel {
   if (value > n) return { name, value, edge: 'end', text: `${name} → ${value}` }
   if (value < -n) return { name, value, edge: 'start', text: `${name}=${value} ←` }
   if (value < 0) return { name, value, cell: value + n, text: `${name}=${value}` }

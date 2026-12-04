@@ -8,6 +8,8 @@ import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
+import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
+import { gridMarksAt, type GridMarks } from './gridMarks'
 import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './linkedList'
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 import { structureChanges } from './changes'
@@ -27,7 +29,7 @@ export interface CardPref {
 export type CardPrefs = Readonly<Record<string, CardPref>>
 
 export interface ArrayRow {
-  // A list's Heap object id, or an indexed string's identity key (ticket 13).
+  // A list's (or an int-keyed dict's, D59) Heap object id, or an indexed string's identity key (ticket 13).
   readonly id: RowId
   // The items drawn as cells, one per item, then a "…+N" marker when items were dropped.
   readonly cells: readonly string[]
@@ -189,7 +191,18 @@ export interface CardScene {
   readonly changes: { readonly back: boolean; readonly forward: boolean }
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody
+  readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody | GridBody
+}
+
+// A set, queue or stack drawn as the visited overlay on a grid Card (ticket 22). It has no Card of its own while it is
+// drawn on the grid; this control sits under that grid's Card, with its View choice.
+export interface OverlayControl {
+  readonly key: string
+  readonly title: string
+  // The identity key of the grid Card it is drawn on.
+  readonly onto: string
+  readonly view: ViewId
+  readonly views: readonly { readonly view: ViewId; readonly label: string }[]
 }
 
 export interface CanvasScene {
@@ -198,9 +211,10 @@ export interface CanvasScene {
   // The variables of the Selected Frame drawn at this Step, as Index Labels or as an indexed string's Card (ticket 13):
   // the Value strip leaves them out (D37).
   readonly labelled: readonly string[]
+  readonly overlays: readonly OverlayControl[]
 }
 
-export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [] }
+export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [], overlays: [] }
 
 function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined, chip: ChipText): LinkedBody {
   const layout = layoutLinked(members, heap)
@@ -295,7 +309,13 @@ function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, Heap
   return { kind: 'record', tables }
 }
 
-// The array rows of the lists among `roots` at Step k (tickets 11 to 13 and 20). The array and heap Views share them.
+// The Heap id of the node a cell draws as a Chip (ticket 17), or null for a value drawn as text.
+function chipIdOf(value: Value, heap: ReadonlyMap<number, HeapObj>): number | null {
+  return value.k === 'ref' && heap.get(value.id)?.t === 'instance' ? value.id : null
+}
+
+// The array rows of the lists and int-keyed dicts among `roots` at Step k (tickets 11 to 13, 20 and 22; D59). The array
+// and heap Views share them.
 function arrayRowsAt(
   roots: readonly number[],
   heap: ReadonlyMap<number, HeapObj>,
@@ -307,10 +327,15 @@ function arrayRowsAt(
   const rows: ArrayRow[] = []
   for (const id of roots) {
     const obj = heap.get(id)!
+    // A dict with int keys is drawn as an array of its values (D59); it has no Labels, reads or slides of its own.
+    if (obj.t === 'dict') {
+      rows.push(intKeyRow(id, obj, heap, k, chip))
+      continue
+    }
     if (obj.t !== 'list') continue
     const cells = obj.items.map((v) => inlineText(v, heap, 0, chip))
     if (obj.truncated !== undefined) cells.push(`…+${obj.truncated}`)
-    const chipIds = obj.items.map((v) => (v.k === 'ref' && heap.get(v.id)?.t === 'instance' ? v.id : null))
+    const chipIds = obj.items.map((v) => chipIdOf(v, heap))
     const row = marks.get(id) ?? NO_ROW_MARKS
     const slide = slides.get(id) ?? { previous: null, from: [], sorted: [] }
     rows.push({
@@ -329,6 +354,61 @@ function arrayRowsAt(
     })
   }
   return rows
+}
+
+// A dict with int keys drawn as an array (D59): cell i is the value of key i, and an empty cell where the key is missing.
+function intKeyRow(id: number, obj: HeapObj & { t: 'dict' }, heap: ReadonlyMap<number, HeapObj>, k: number, chip: ChipText): ArrayRow {
+  const count = intKeyCells(obj) ?? 0
+  const cells = Array.from({ length: count }, () => '')
+  const chipIds: (number | null)[] = Array.from({ length: count }, () => null)
+  for (const [key, value] of obj.entries) {
+    if (key.k === 'prim' && typeof key.v === 'number') {
+      cells[key.v] = inlineText(value, heap, 0, chip)
+      chipIds[key.v] = chipIdOf(value, heap)
+    }
+  }
+  return {
+    id,
+    cells,
+    chipIds,
+    count,
+    labels: [],
+    bands: [],
+    reads: [],
+    writes: [],
+    step: k,
+    previous: null,
+    from: [],
+    sorted: [],
+  }
+}
+
+// The body of a grid Card (tickets 21 and 22): each cell's text, the Labels, the highlights and the overlay cells. A grid
+// cell is never a node (gridFits takes primitives only), so its text is the value's text; `chip` keeps the node rule of
+// the other Views if one ever is. `grid` is undefined only when the Structure is not a grid at this Step.
+function gridBodyAt(
+  grid: GridMatrix | undefined,
+  marks: GridMarks | undefined,
+  overlays: readonly GridOverlay[],
+  heap: ReadonlyMap<number, HeapObj>,
+  chip: ChipText,
+): GridBody {
+  const cells = (grid?.cells ?? []).map((row) => row.map((value) => (value === undefined ? '' : inlineText(value, heap, 0, chip))))
+  const inside = (labels: readonly IndexLabel[] = []) =>
+    labels.flatMap((label) => (label.edge === undefined ? [{ at: label.cell ?? 0, text: label.text }] : []))
+  const edges = [...(marks?.rows ?? []), ...(marks?.cols ?? [])].flatMap((label) => (label.edge === undefined ? [] : [label.text]))
+  return {
+    kind: 'grid',
+    rowCount: cells.length,
+    colCount: grid?.cols ?? 0,
+    cells,
+    rowLabels: inside(marks?.rows),
+    colLabels: inside(marks?.cols),
+    edges,
+    reads: marks?.reads ?? [],
+    writes: marks?.writes ?? [],
+    overlays,
+  }
 }
 
 function bodyAt(
@@ -471,6 +551,41 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
   }
   const stringOf = new Map(stringStructuresOf(store).map((s) => [s.key, s]))
 
+  // Ticket 22: a set, queue or stack of int pairs is drawn as the visited overlay on a grid Card that holds all its pairs
+  // (analysis.ts), unless its View is chosen otherwise. Overlaid, it has no Card: the control under the grid offers the
+  // overlay and its own View. Not overlaid, its Card offers the overlay among its Views.
+  const pendingByKey = new Map(pending.map((card) => [card.key, card]))
+  const overlays: OverlayControl[] = []
+  const overlayCells = new Map<string, GridOverlay[]>()
+  const option = { view: 'overlay' as const, label: VIEW_LABEL.overlay }
+  for (const info of analysis.structures) {
+    const target = info.overlayOn === undefined ? undefined : pendingByKey.get(info.overlayOn)
+    const own = pendingByKey.get(info.key)
+    if (!target || target.view !== 'grid' || !own) continue
+    const pref = prefs[info.key] ?? {}
+    const index = pending.indexOf(own)
+    if (pref.view !== undefined && pref.view !== 'overlay') {
+      pending[index] = { ...own, views: [...own.views, option] }
+      continue
+    }
+    pending.splice(index, 1)
+    const natural = info.candidates[0].view
+    overlays.push({
+      key: info.key,
+      title: own.title,
+      onto: target.key,
+      view: 'overlay',
+      views: [option, { view: natural, label: VIEW_LABEL[natural] }],
+    })
+    // Visited cells (a set) are shaded; a queue's or stack's cells are numbered in their order.
+    const kind = natural === 'set' ? 'visited' : 'queued'
+    const cells = overlayCells.get(target.key) ?? []
+    for (const id of presentRoots(info.members, heap).present) {
+      ;(pairItemsOf(heap.get(id)!) ?? []).forEach(([row, col], i) => cells.push({ row, col, kind, order: i + 1, key: info.key }))
+    }
+    overlayCells.set(target.key, cells)
+  }
+
   // The lists drawn in the array View at this Step, with their items: the rows that Labels and highlights attach to.
   const rows = new Map<RowId, readonly Value[]>()
   const slides = new Map<number, Slide>()
@@ -494,21 +609,36 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
   }
   const marks = arrayMarks(store, k, selected, rows, stringKeys)
 
+  // The grids drawn at this Step, by root id (ticket 21), and their Labels, highlights and writes.
+  const grids = new Map<number, GridMatrix>()
+  for (const card of pending) {
+    if (card.view !== 'grid') continue
+    const ids = roots.get(card.key)!
+    const matrix = gridMatrixAt(ids, heap)
+    if (matrix !== null) grids.set(ids[0], matrix)
+  }
+  const gridMarks = gridMarksAt(store, k, selected, grids)
+
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
     if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows) }
+    if (card.view === 'grid') {
+      const rootId = roots.get(card.key)![0]
+      const body = gridBodyAt(grids.get(rootId), gridMarks.marks.get(rootId), overlayCells.get(card.key) ?? [], heap, chip)
+      return { ...card, body }
+    }
     return {
       ...card,
       body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected, analysis.trees, k, slides, chip),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13).
-  const labelled = new Set(marks.labelled)
+  const labelled = new Set([...marks.labelled, ...gridMarks.labelled])
   for (const card of cards) {
     const structure = stringOf.get(card.key)
     if (structure && strings.get(card.key)?.present && holdsString(selected, structure.func, structure.keyVar)) labelled.add(structure.keyVar)
   }
-  return { cards: orderCards(cards), hidden, labelled: [...labelled].sort() }
+  return { cards: orderCards(cards), hidden, labelled: [...labelled].sort(), overlays }
 }
 
 // Whether the Selected Frame itself holds a string in `name` (ticket 13): an outer Frame of the same function may hold

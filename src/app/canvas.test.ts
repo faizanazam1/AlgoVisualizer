@@ -67,8 +67,12 @@ describe('grouping and merging (ADR-0001)', () => {
     const scene = sceneAtEnd('structures_nested')
     expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::grid', '<module>::groups'])
     const grid = cardByKey(scene, '<module>::grid')
-    // One row: the outer list. Its inner lists are drawn inline inside the cells.
-    expect(grid.body.kind === 'array' && rowsOf(grid.body)).toEqual([{ id: 1, cells: ['[0, 0]', '[5, 0]'] }])
+    // A list of two lists of primitives is a grid (ticket 21): one row per inner list, the cell changed by grid[1][0] = 5.
+    expect(grid.view).toBe('grid')
+    expect(grid.body.kind === 'grid' && grid.body.cells).toEqual([
+      ['0', '0'],
+      ['5', '0'],
+    ])
     // The defaultdict is a hash map whose value cell holds the list inline as a mini View (ticket 14).
     const groups = cardByKey(scene, '<module>::groups')
     expect(groups.body.kind === 'hashMap' && groups.body.maps.map((m) => m.id)).toEqual([4])

@@ -88,6 +88,8 @@ export interface StaticHints {
     lower?: IndexExpr
     upper?: IndexExpr
     stepped?: true
+    // Only in a chain of 2+ subscripts whose outermost level is read: every level's index, outermost first (ticket 21).
+    chain?: IndexExpr[]
   }[]
   usage: { func: string; var: string; ops: string[] }[]
   // Assignments to plain names, one per (function, target, line): the names the value uses, in first-seen order

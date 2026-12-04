@@ -274,7 +274,8 @@ function validateHints(x: unknown, path: string, out: string[]): void {
     x.subscripts.forEach((f, i) => {
       const at = `${path}.subscripts[${i}]`
       if (!expectObj(f, at, 'a subscript fact', out)) return
-      checkKeys(f, at, ['func', 'array', 'line', 'kind'], ['dim', 'index', 'lower', 'upper', 'stepped'], out)
+      checkKeys(f, at, ['func', 'array', 'line', 'kind'], ['dim', 'index', 'lower', 'upper', 'stepped', 'chain'], out)
+      if ('chain' in f && expectArray(f.chain, `${at}.chain`, out)) f.chain.forEach((e, j) => validateIndexExpr(e, `${at}.chain[${j}]`, out))
       expectString(f.func, `${at}.func`, out)
       expectString(f.array, `${at}.array`, out)
       expectInt(f.line, `${at}.line`, 1, out)

@@ -45,6 +45,15 @@ describe('detection: a heapq call, then the name hints (D34)', () => {
     expect(card.views.map((v) => v.view)).toEqual(['heap', 'array', 'raw'])
   })
 
+  it('lists that only heapq.merge, nlargest and nsmallest read are not heaps: they are arrays (D34)', () => {
+    const state = openTrace(loadFixture('heaps_merge_only'))
+    const scene = sceneAt(state, state.trace!.length - 1)
+    for (const key of ['<module>::a', '<module>::b', '<module>::merged']) {
+      expect(cardByKey(scene.canvas, key).views.map((v) => v.view)).not.toContain('heap')
+    }
+    expect(cardByKey(scene.canvas, '<module>::merged').view).toBe('array')
+  })
+
   it('a magic comment ranks the array above a heap that heapq uses', () => {
     const state = openTrace(loadFixture('heaps_magic'))
     const card = cardByKey(sceneAt(state, state.trace!.length - 1).canvas, '<module>::items')

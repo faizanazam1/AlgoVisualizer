@@ -1,0 +1,358 @@
+{
+ "code": "# Heaps: heapq.merge, nlargest and nsmallest take any iterable, so the lists they read are not heaps (ticket 19, D34).\nimport heapq\n\na = [1, 4, 9]\nb = [2, 3, 8]\nmerged = list(heapq.merge(a, b))\ntop = heapq.nlargest(2, merged)\nlow = heapq.nsmallest(2, merged)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 4
+      },
+      {
+       "k": "prim",
+       "v": 9
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 8
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      },
+      {
+       "k": "prim",
+       "v": 8
+      },
+      {
+       "k": "prim",
+       "v": 9
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      },
+      "merged": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 9
+      },
+      {
+       "k": "prim",
+       "v": 8
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      },
+      "merged": {
+       "k": "ref",
+       "id": 3
+      },
+      "top": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "5": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      },
+      "merged": {
+       "k": "ref",
+       "id": 3
+      },
+      "top": {
+       "k": "ref",
+       "id": 4
+      },
+      "low": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "a",
+    "ops": [
+     "heapq.merge"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "b",
+    "ops": [
+     "heapq.merge"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "merged",
+    "ops": [
+     "heapq.nlargest",
+     "heapq.nsmallest"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "a",
+    "line": 4,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "b",
+    "line": 5,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "merged",
+    "line": 6,
+    "names": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "top",
+    "line": 7,
+    "names": [
+     "merged"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "low",
+    "line": 8,
+    "names": [
+     "merged"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

@@ -9,6 +9,7 @@ import { loadFixture } from '../testing/fixtures'
 import type { Frame } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
 import { canvasAt, type ArrayBody, type CardScene, type LinkedBody } from '../structures/cards'
+import type { GridBody } from '../structures/grid'
 import { EXAMPLES, parseExample } from './gallery'
 
 const PROGRAMS = fileURLToPath(new URL('../../fixtures/programs/', import.meta.url))
@@ -21,6 +22,13 @@ function cardsAt(name: string, k: number): { title: string; view: string; greyed
     view: card.view,
     greyed: card.greyed,
   }))
+}
+
+// The body of the one grid Card drawn at Step k of a gallery fixture (tickets 21 and 22).
+function gridAt(name: string, k: number): GridBody {
+  const card = canvasAt(new TraceStore(loadFixture(name)), k, {}).cards.find((c) => c.view === 'grid')
+  if (card?.body.kind !== 'grid') throw new Error(`${name} at ${k}: no grid Card`)
+  return card.body
 }
 
 describe('the gallery menu reads the fixtures folder', () => {
@@ -281,19 +289,35 @@ describe('gallery 14: Climbing stairs (one-dimensional DP)', () => {
   it('ways is an array Card', () => {
     expect(cardsAt('gallery_climbing_stairs', 3)).toEqual([{ title: 'ways', view: 'array', greyed: false }])
   })
-  it.todo('the read highlights of ways[i - 1] and ways[i - 2] are drawn (ticket 21)')
+  it('ways[i - 1] and ways[i - 2] are read highlights on the line that computes ways[i] (ticket 21)', () => {
+    // Line 7 (ways[i] = ways[i - 1] + ways[i - 2]) with i = 3 reads cells 2 and 1.
+    const k = firstStepWhere('gallery_climbing_stairs', (frame) => frame.func === 'climb_stairs' && frame.line === 7 && frame.locals.i?.k === 'prim' && frame.locals.i.v === 3)
+    const ways = canvasAt(new TraceStore(loadFixture('gallery_climbing_stairs')), k, {}).cards[0].body as ArrayBody
+    expect(ways.rows[0].reads).toEqual([1, 2])
+  })
 })
 
 describe('gallery 14: Longest common subsequence (two-dimensional DP)', () => {
   it('dp is a Card (its grid View is ticket 21)', () => {
     expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => c.title)).toEqual(['a', 'b', 'dp'])
   })
-  it.todo('dp is drawn as a grid with read highlights (ticket 21)')
+  it('dp is drawn as a grid, and the cells it reads on a line are highlighted (ticket 21)', () => {
+    // Line 7 (dp[i][j] = dp[i - 1][j - 1] + 1, when the characters match) at i = 1, j = 1 reads cell (0, 0) only.
+    const k = firstStepWhere('gallery_longest_common_subsequence', (frame) => frame.func === 'lcs' && frame.line === 7 && frame.locals.i?.k === 'prim' && frame.locals.i.v === 1 && frame.locals.j?.k === 'prim' && frame.locals.j.v === 1)
+    expect(cardsAt('gallery_longest_common_subsequence', k).find((c) => c.title === 'dp')?.view).toBe('grid')
+    expect(gridAt('gallery_longest_common_subsequence', k).reads).toEqual([[0, 0]])
+    // Line 9 (the else branch) at i = 2, j = 2 reads the cell above (1, 2) and the cell to the left (2, 1).
+    const other = firstStepWhere('gallery_longest_common_subsequence', (frame) => frame.func === 'lcs' && frame.line === 9 && frame.locals.i?.k === 'prim' && frame.locals.i.v === 2 && frame.locals.j?.k === 'prim' && frame.locals.j.v === 2)
+    expect(gridAt('gallery_longest_common_subsequence', other).reads).toEqual([
+      [1, 2],
+      [2, 1],
+    ])
+  })
   it('a and b are indexed strings: array-View Cards of their characters (ticket 13)', () => {
     expect(cardsAt('gallery_longest_common_subsequence', 3).map((c) => [c.title, c.view])).toEqual([
       ['a', 'array'],
       ['b', 'array'],
-      ['dp', 'array'],
+      ['dp', 'grid'],
     ])
     const store = new TraceStore(loadFixture('gallery_longest_common_subsequence'))
     const cards = canvasAt(store, 3, {}).cards
@@ -310,6 +334,18 @@ describe('gallery 15: Number of islands (visited overlay)', () => {
   it('grid is a Card', () => {
     expect(cardsAt('gallery_number_of_islands', 3).map((c) => c.title)).toEqual(['grid'])
   })
-  it.todo('grid is drawn as a grid (ticket 21)')
-  it.todo('visited cells are shaded as the search runs (ticket 22)')
+  it('grid is drawn as a grid (ticket 21)', () => {
+    expect(cardsAt('gallery_number_of_islands', 3)).toEqual([{ title: 'grid', view: 'grid', greyed: false }])
+  })
+  it('visited cells are shaded as the search runs, and the visited set is an overlay on the grid, not a Card (ticket 22)', () => {
+    const store = new TraceStore(loadFixture('gallery_number_of_islands'))
+    // The first Step where the search has visited a cell: dfs first visits (0, 0), the top-left island cell. (The
+    // control is there from the Step the set exists, even while it is empty.)
+    const k = [...Array(store.length).keys()].find((i) => canvasAt(store, i, {}).cards.some((c) => c.body.kind === 'grid' && c.body.overlays.length > 0))!
+    const scene = canvasAt(store, k, {})
+    expect(scene.cards.map((c) => c.title)).toEqual(['grid'])
+    expect(scene.overlays.map((o) => [o.key, o.onto])).toEqual([['num_islands::visited', 'num_islands::grid']])
+    const body = scene.cards[0].body as GridBody
+    expect(body.overlays.filter((o) => o.kind === 'visited').map((o) => [o.row, o.col])).toContainEqual([0, 0])
+  })
 })

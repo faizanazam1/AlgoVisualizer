@@ -61,9 +61,19 @@ describe('sizes and detection', () => {
     expect(size.height).toBeGreaterThan(56 * 2)
   })
 
-  it('a heapq call on a list makes it a heap, whatever function it is and however it is imported', () => {
-    expect(isHeapUsage(new Set(['heapq.heappush']))).toBe(true)
-    expect(isHeapUsage(new Set(['heapq.nlargest', 'len']))).toBe(true)
+  it('a list that heappush, heappop, heapify, heappushpop or heapreplace works on is a heap', () => {
+    for (const fn of ['heappush', 'heappop', 'heapify', 'heappushpop', 'heapreplace']) {
+      expect(isHeapUsage(new Set([`heapq.${fn}`]))).toBe(true)
+    }
+    expect(isHeapUsage(new Set(['heapq.heappush', 'len']))).toBe(true)
     expect(isHeapUsage(new Set(['append', 'pop']))).toBe(false)
+  })
+
+  it('merge, nlargest and nsmallest take any iterable, so a call to one of them is not heap evidence (D34)', () => {
+    expect(isHeapUsage(new Set(['heapq.merge']))).toBe(false)
+    expect(isHeapUsage(new Set(['heapq.nlargest', 'len']))).toBe(false)
+    expect(isHeapUsage(new Set(['heapq.nsmallest']))).toBe(false)
+    // A list that is also heappush'ed is still a heap, whichever other heapq call reads it.
+    expect(isHeapUsage(new Set(['heapq.nlargest', 'heapq.heappush']))).toBe(true)
   })
 })

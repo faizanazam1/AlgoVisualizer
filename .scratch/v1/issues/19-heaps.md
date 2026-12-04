@@ -10,7 +10,7 @@ A list used with `heapq` drawn as a heap: the array and a mirrored binary tree, 
 
 ## Acceptance criteria
 
-- [x] Any list passed to a `heapq.*` function is detected as a heap (static usage, top priority after `# viz:`); name hints `heap`/`pq` as a fallback.
+- [x] Any list that `heappush`, `heappop`, `heapify`, `heappushpop` or `heapreplace` works on is detected as a heap (static usage, top priority after `# viz:`); `heapq.merge`, `nlargest` and `nsmallest` do not count (D34); name hints `heap`/`pq` as a fallback.
 - [x] Heap View: array plus mirrored tree (index i's children at 2i+1, 2i+2); hovering a cell highlights its tree node and the reverse.
 - [x] Tuple items like `(priority, item)` shown inline in both halves.
 - [x] `heapq.*` calls are single Steps showing before/after (D12); the UI says so.

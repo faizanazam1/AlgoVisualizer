@@ -13,10 +13,15 @@ export const HEAP_GAP = 24 // between a heap's array and its tree
 // The name hints that make a list a heap when no heapq call does (DESIGN.md section 6, rule 6).
 export const HEAP_NAMES: readonly string[] = ['heap', 'pq']
 
-// Whether the static usage of a list has a heapq call (`heapq.heappush`, `heapq.heapify` and the rest): the strongest
-// evidence a list is a heap (tracer section 4).
+// The heapq functions whose container argument must be a heap: they keep the list ordered as a heap (heappush, heappop,
+// heapify, heappushpop, heapreplace). heapq.merge, nlargest and nsmallest take any iterable, so a list they read is not
+// a heap by that call (DESIGN.md section 6, D34). The tracer records all of them; this list is the rule (ADR-0003).
+export const HEAP_FUNCTIONS: ReadonlySet<string> = new Set(['heappush', 'heappop', 'heapify', 'heappushpop', 'heapreplace'])
+
+// Whether the static usage of a list has a heapq call on one of HEAP_FUNCTIONS: the strongest evidence a list is a heap
+// (tracer section 4).
 export function isHeapUsage(ops: ReadonlySet<string>): boolean {
-  return [...ops].some((op) => op.startsWith('heapq.'))
+  return [...ops].some((op) => op.startsWith('heapq.') && HEAP_FUNCTIONS.has(op.slice('heapq.'.length)))
 }
 
 // Item `index`'s parent in the tree, or null at the root (the array's own layout: children at 2i+1 and 2i+2).

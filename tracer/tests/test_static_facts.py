@@ -578,6 +578,24 @@ def test_nested_reads_carry_their_dimension_and_repeats_are_deduplicated():
     ]
 
 
+def test_a_read_chain_carries_every_level_index_on_each_of_its_dimensions():
+    code = "def f(dp, i, j):\n    x = dp[i - 1][j]\n    dp[i][j] = 0\n    y = dp[i][1:]\n"
+    facts = subscripts_of(code)
+    # Line 2 is a read chain: both dimensions carry the whole chain, outermost level first.
+    row = {"k": "bin", "op": "-", "left": {"k": "name", "id": "i"}, "right": {"k": "int", "v": 1}}
+    assert [fact.get("chain") for fact in facts if fact["line"] == 2] == [
+        [row, {"k": "name", "id": "j"}],
+        [row, {"k": "name", "id": "j"}],
+    ]
+    # Line 3 is a store to dp[i][j]: its inner dp[i] is a read of a row, but the chain is not a read of a cell.
+    assert [fact.get("chain") for fact in facts if fact["line"] == 3] == [None]
+    # A slice in the chain is "other" in the chain, and the chain is still a read.
+    assert [fact.get("chain") for fact in facts if fact["line"] == 4] == [
+        [{"k": "name", "id": "i"}, {"k": "other"}],
+        [{"k": "name", "id": "i"}, {"k": "other"}],
+    ]
+
+
 def test_expressions_outside_the_arithmetic_are_marked_other():
     code = (
         "def f(nums, i, s):\n"

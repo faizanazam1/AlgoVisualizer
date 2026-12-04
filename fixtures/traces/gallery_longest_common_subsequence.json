@@ -2544,7 +2544,33 @@
       "v": 1
      }
     },
-    "dim": 0
+    "dim": 0,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2563,7 +2589,33 @@
       "v": 1
      }
     },
-    "dim": 1
+    "dim": 1,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2593,7 +2645,25 @@
       "v": 1
      }
     },
-    "dim": 0
+    "dim": 0,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "name",
+      "id": "j"
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2604,7 +2674,54 @@
      "k": "name",
      "id": "j"
     },
-    "dim": 1
+    "dim": 1,
+    "chain": [
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "i"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     },
+     {
+      "k": "name",
+      "id": "j"
+     }
+    ]
+   },
+   {
+    "func": "lcs",
+    "array": "dp",
+    "line": 9,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    },
+    "dim": 0,
+    "chain": [
+     {
+      "k": "name",
+      "id": "i"
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2623,7 +2740,25 @@
       "v": 1
      }
     },
-    "dim": 1
+    "dim": 1,
+    "chain": [
+     {
+      "k": "name",
+      "id": "i"
+     },
+     {
+      "k": "bin",
+      "op": "-",
+      "left": {
+       "k": "name",
+       "id": "j"
+      },
+      "right": {
+       "k": "int",
+       "v": 1
+      }
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2633,7 +2768,15 @@
     "index": {
      "k": "other"
     },
-    "dim": 0
+    "dim": 0,
+    "chain": [
+     {
+      "k": "other"
+     },
+     {
+      "k": "other"
+     }
+    ]
    },
    {
     "func": "lcs",
@@ -2643,7 +2786,15 @@
     "index": {
      "k": "other"
     },
-    "dim": 1
+    "dim": 1,
+    "chain": [
+     {
+      "k": "other"
+     },
+     {
+      "k": "other"
+     }
+    ]
    }
   ],
   "usage": [
