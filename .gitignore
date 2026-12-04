@@ -11,3 +11,9 @@ tracer/.venv/
 tracer/*.egg-info/
 *.egg-info/
 .claude/worktrees/
+
+# Documentation stays local: only README.md is tracked.
+*.md
+!README.md
+docs/
+.scratch/
