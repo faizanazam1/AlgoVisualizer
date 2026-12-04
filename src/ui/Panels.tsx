@@ -34,7 +34,7 @@ export function ValueStrip({ values }: { values: Scene['values'] }) {
       <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
         {values.frame === null ? 'Values' : `Values in ${values.frame}`}
       </h2>
-      {values.items.length === 0 && values.hiddenObjects === 0 ? (
+      {values.items.length === 0 && values.objects.onCanvas.length === 0 && values.objects.hidden.length === 0 ? (
         <p className="text-sm text-neutral-500">No plain values yet.</p>
       ) : (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm">
@@ -45,9 +45,14 @@ export function ValueStrip({ values }: { values: Scene['values'] }) {
           ))}
         </ul>
       )}
-      {values.hiddenObjects > 0 && (
-        <p className="mt-1 text-xs text-neutral-500" data-testid="hidden-objects">
-          {values.hiddenObjects} {values.hiddenObjects === 1 ? 'object is' : 'objects are'} drawn on the canvas.
+      {values.objects.onCanvas.length > 0 && (
+        <p className="mt-1 text-xs text-neutral-500" data-testid="strip-objects">
+          On the canvas: {values.objects.onCanvas.join(', ')}
+        </p>
+      )}
+      {values.objects.hidden.length > 0 && (
+        <p className="mt-1 text-xs text-neutral-500" data-testid="strip-hidden-objects">
+          On hidden Cards: {values.objects.hidden.join(', ')}
         </p>
       )}
     </section>
