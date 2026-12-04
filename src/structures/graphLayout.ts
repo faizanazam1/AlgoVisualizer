@@ -1,7 +1,8 @@
 // The graph View's layout and per-Step drawing (DESIGN.md sections 6 and 7; ticket 52; D16, D73). Pure.
 //
 // A graph is laid out once over its whole lifetime (D16, the same positions at every Step): its vertices, in order of first
-// appearance, sit on one circle, the first at the top and the rest clockwise (circleLayout). At one Step, graphStepOf reads
+// appearance, sit on one circle, the first at the top and the rest clockwise (circleLayout), or, for an acyclic directed graph,
+// in layers from the top down (layeredLayout, ticket 69). At one Step, graphStepOf reads
 // the vertices present and their arrows from the Heap, and graphEdgesOf merges a pair of opposite arrows into one mutual edge.
 // Vertices are keyed by their text for an adjacency dict or list (`3`, `'a'`, `0`), and by Heap id for a node graph.
 import type { HeapObj, Value } from '../trace/types'
@@ -18,6 +19,13 @@ export const GRAPH_PAD = 32
 // The circle is at least this big, and its neighbours on it are at least GRAPH_SPACING apart.
 const GRAPH_MIN_RADIUS = 80
 const GRAPH_SPACING = 64
+// A layered graph's rows are this far apart, top to bottom (ticket 69).
+const LAYER_GAP = 72
+// An arrow whose straight line comes within BEND_CLEAR px of another vertex's centre is bent (ticket 69). A bent arrow's
+// control point is BEND_OFFSET px to one side of the midpoint, and its curve is sampled BEND_SAMPLES times to check it.
+const BEND_CLEAR = 22
+const BEND_OFFSET = 48
+const BEND_SAMPLES = 32
 
 export interface GraphPlace {
   readonly id: string
@@ -40,7 +48,17 @@ export interface GraphLayout {
   readonly pairs: readonly WeightedPair[]
   // How far each vertex's self-loop reaches out from its circle, in px, for every vertex that has one at some Step (ticket 68).
   readonly loops: ReadonlyMap<string, number>
+  // The edges drawn as a curve instead of a straight line, keyed by edge id (`from->to`): the curve's control point (ticket 69).
+  readonly bends: ReadonlyMap<string, Bend>
 }
+
+// The control point of a quadratic curve that replaces a straight edge, in the Card's pixels (ticket 69).
+export interface Bend {
+  readonly cx: number
+  readonly cy: number
+}
+
+const NO_BENDS: ReadonlyMap<string, Bend> = new Map()
 
 // A pair of vertices with a weight at some Step. `from` is the end lower in the layout; `width` is the widest weight pill the
 // pair takes at any Step.
@@ -71,7 +89,7 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
   const padY = Math.max(GRAPH_PAD, stackHeight(tags.count) + 8)
   const padX = Math.max(GRAPH_PAD, tags.width + 8)
   const n = ids.length
-  if (n === 0) return { places: [], size: NO_SIZE, tags, pairs: [], loops: NO_LOOPS }
+  if (n === 0) return { places: [], size: NO_SIZE, tags, pairs: [], loops: NO_LOOPS, bends: NO_BENDS }
   const radius = n === 1 ? 0 : Math.max(GRAPH_MIN_RADIUS, (n * GRAPH_SPACING) / (2 * Math.PI))
   const raw = ids.map((id, i) => {
     if (n === 1) return { id, x: 0, y: 0, side: 'above' as TagSide }
@@ -101,7 +119,138 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
     width: round(maxX - minX + GRAPH_VERTEX_SIZE + 2 * padX),
     height: round(maxY - minY + GRAPH_VERTEX_SIZE + 2 * padY),
   }
-  return { places, size, tags, pairs: [], loops: NO_LOOPS }
+  return { places, size, tags, pairs: [], loops: NO_LOOPS, bends: NO_BENDS }
+}
+
+// The layered layout of a graph with arrows and no cycle (ticket 69). A vertex's layer is its longest path from a source (a
+// vertex with no incoming arrow; an isolated vertex is in layer 0). Each layer is a row, top to bottom, 72 px apart. A row starts
+// in the order of `ids` (first appearance), then one barycentre pass down (by the mean index of the parents in the row above)
+// and one up (by the children in the row below). Every row is centred on the widest one. An arrow whose straight line comes
+// within 22 px of another vertex's centre is bent into a curve (layoutBends). Returns null when `arrows` hold a cycle; a mutual
+// pair is a cycle of two, so it is null too. `arrows` run between vertices of `ids`.
+export function layeredLayout(
+  ids: readonly string[],
+  arrows: readonly (readonly [string, string])[],
+  tags: LabelRoom = NO_ROOM,
+): GraphLayout | null {
+  if (ids.length === 0) return null
+  const parents = new Map(ids.map((id) => [id, [] as string[]] as const))
+  const children = new Map(ids.map((id) => [id, [] as string[]] as const))
+  for (const [from, to] of arrows) {
+    children.get(from)!.push(to)
+    parents.get(to)!.push(from)
+  }
+  // Kahn's order: a vertex is reached after all its parents, so its layer is one more than its highest parent's.
+  const layer = new Map<string, number>(ids.map((id) => [id, 0] as const))
+  const waiting = new Map(ids.map((id) => [id, parents.get(id)!.length] as const))
+  const reached = ids.filter((id) => waiting.get(id) === 0)
+  for (let i = 0; i < reached.length; i++) {
+    const v = reached[i]
+    for (const c of children.get(v)!) {
+      layer.set(c, Math.max(layer.get(c)!, layer.get(v)! + 1))
+      waiting.set(c, waiting.get(c)! - 1)
+      if (waiting.get(c) === 0) reached.push(c)
+    }
+  }
+  if (reached.length < ids.length) return null
+  const count = Math.max(...layer.values()) + 1
+  const rows: string[][] = Array.from({ length: count }, () => [])
+  for (const id of ids) rows[layer.get(id)!].push(id)
+  for (let k = 1; k < count; k++) rows[k] = barycentreOrder(rows[k], parents, rows[k - 1])
+  for (let k = count - 2; k >= 0; k--) rows[k] = barycentreOrder(rows[k], children, rows[k + 1])
+  // Neighbours sit 64 px apart, or further when a vertex's tags (on its right) need room to reach no further than the next one.
+  const r = GRAPH_VERTEX_SIZE / 2
+  const spacing = Math.max(GRAPH_SPACING, GRAPH_VERTEX_SIZE + 4 + tags.width + 16)
+  const span = (Math.max(...rows.map((row) => row.length)) - 1) * spacing
+  // A tag stack centred on a vertex must fit above and below the top and bottom rows.
+  const padY = Math.max(GRAPH_PAD, stackHeight(tags.count) / 2 + 8 - r)
+  const at = new Map<string, { x: number; y: number }>()
+  rows.forEach((row, k) => {
+    const left = GRAPH_PAD + r + (span - (row.length - 1) * spacing) / 2
+    row.forEach((id, j) => at.set(id, { x: round(left + j * spacing), y: round(padY + r + k * LAYER_GAP) }))
+  })
+  const places: GraphPlace[] = ids.map((id) => ({ id, ...at.get(id)!, side: 'right' as const }))
+  // The last vertex's tags need room on the right of the widest row (ticket 60).
+  const rightRoom = tags.count > 0 ? tags.width + 8 : 0
+  const size = {
+    width: round(2 * GRAPH_PAD + 2 * r + span + rightRoom),
+    height: round(2 * padY + 2 * r + (count - 1) * LAYER_GAP),
+  }
+  const bends = layoutBends(places, arrows)
+  return { places, size, tags, pairs: [], loops: NO_LOOPS, bends }
+}
+
+// A row in barycentre order: each vertex is keyed by the mean index of its neighbours in `reference` (the row above, or below),
+// and a vertex with none there keeps its index in its own row. The sort is stable, so ties keep the row's order.
+function barycentreOrder(
+  row: readonly string[],
+  neighbours: ReadonlyMap<string, readonly string[]>,
+  reference: readonly string[],
+): string[] {
+  const at = new Map(reference.map((id, i) => [id, i] as const))
+  const keyed = row.map((id, i) => {
+    const seats = neighbours.get(id)!.flatMap((n) => (at.has(n) ? [at.get(n)!] : []))
+    const key = seats.length === 0 ? i : seats.reduce((sum, seat) => sum + seat, 0) / seats.length
+    return { id, key, i }
+  })
+  return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map((k) => k.id)
+}
+
+// The arrows of a layered graph that bend (ticket 69), keyed by `from->to`: an arrow whose straight line passes within 22 px of
+// another vertex's centre. Its control point is 48 px to one side of the midpoint, on the side where the curve keeps further
+// from the other vertices (the sides are tried right first, and a tie keeps the right side).
+function layoutBends(places: readonly GraphPlace[], arrows: readonly (readonly [string, string])[]): ReadonlyMap<string, Bend> {
+  const at = new Map(places.map((p) => [p.id, p] as const))
+  const bends = new Map<string, Bend>()
+  for (const [from, to] of arrows) {
+    const a = at.get(from)!
+    const b = at.get(to)!
+    const chord: Chord = [a.x, a.y, b.x, b.y]
+    const others = places.filter((p) => p.id !== from && p.id !== to)
+    if (!others.some((p) => distanceToChord([p.x, p.y], chord) < BEND_CLEAR)) continue
+    const mid = { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }
+    const options = [BEND_OFFSET, -BEND_OFFSET].map((dx) => {
+      const control = { cx: round(mid.cx + dx), cy: round(mid.cy) }
+      return { control, room: clearanceOf(a, control, b, others) }
+    })
+    bends.set(`${from}->${to}`, options[0].room >= options[1].room ? options[0].control : options[1].control)
+  }
+  return bends
+}
+
+// The least distance from any of `others` to the curve from `a` through `control` to `b`, sampled along its length.
+function clearanceOf(a: Pick<GraphPlace, 'x' | 'y'>, control: Bend, b: Pick<GraphPlace, 'x' | 'y'>, others: readonly GraphPlace[]): number {
+  let least = Infinity
+  for (let i = 0; i <= BEND_SAMPLES; i++) {
+    const [px, py] = curveAt([a.x, a.y], control, [b.x, b.y], i / BEND_SAMPLES)
+    for (const p of others) least = Math.min(least, Math.hypot(px - p.x, py - p.y))
+  }
+  return least
+}
+
+type Point = readonly [number, number]
+
+// The point at fraction `t` of the quadratic curve from `a` through `control` to `b` (t = 0 at a, 1 at b).
+function curveAt(a: Point, control: Bend, b: Point, t: number): [number, number] {
+  const m = 1 - t
+  return [
+    m * m * a[0] + 2 * m * t * control.cx + t * t * b[0],
+    m * m * a[1] + 2 * m * t * control.cy + t * t * b[1],
+  ]
+}
+
+// The point `r` px from a vertex's centre, on the line toward `toward`: where a bent edge leaves or reaches the vertex's circle.
+function towardOnCircle(p: Pick<GraphPlace, 'x' | 'y'>, toward: Bend, r: number): Point {
+  const dx = toward.cx - p.x
+  const dy = toward.cy - p.y
+  const length = Math.hypot(dx, dy)
+  return [p.x + (dx / length) * r, p.y + (dy / length) * r]
+}
+
+// The two ends of a bent edge drawn from `from` to `to`: where its curve leaves `from`'s circle and reaches `to`'s.
+function bentEnds(from: Pick<GraphPlace, 'x' | 'y'>, to: Pick<GraphPlace, 'x' | 'y'>, bend: Bend): [Point, Point] {
+  const r = GRAPH_VERTEX_SIZE / 2
+  return [towardOnCircle(from, bend, r), towardOnCircle(to, bend, r)]
 }
 
 // One Step of a graph: the vertices present (in order), and the arrows between them (one per ordered pair).
@@ -212,7 +361,10 @@ export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[], tags: L
       else chords.set(`${arrow.from}\u0000${arrow.to}`, [arrow.from, arrow.to])
     }
   }
-  const layout = circleLayout(ids, tags)
+  // A graph with arrows, no self-loop and no cycle (a mutual pair is one) is laid out in layers (ticket 69); any other on a circle.
+  const arrows = [...chords.values()].filter(([a, b]) => seen.has(a) && seen.has(b))
+  const layered = loopIds.size === 0 && arrows.length > 0 ? layeredLayout(ids, arrows, tags) : null
+  const layout = layered ?? circleLayout(ids, tags)
   // Every weighted pair over the lifetime (ticket 67), sized for its widest weight text, so its pill never moves.
   const order = new Map(layout.places.map((p, i) => [p.id, i] as const))
   const pairs = new Map<string, WeightedPair>()
@@ -277,9 +429,21 @@ export function graphEdgesOf(step: GraphStep, order: ReadonlyMap<string, number>
 
 // The drawn path of an edge between two vertex centres: a straight line from one circle's edge to the other's. (lx, ly) is
 // where its weight sits. A self-loop is drawn by selfLoopGeometry instead (ticket 68).
-export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace, 'side'>): { d: string; lx: number; ly: number } {
+// A bent edge (ticket 69) is a quadratic curve from one circle's edge to the other's, through its control point; the arrowhead
+// lands on the circle, and the weight sits at the curve's midpoint.
+export function edgeGeometry(
+  from: Omit<GraphPlace, 'side'>,
+  to: Omit<GraphPlace, 'side'>,
+  bend?: Bend,
+): { d: string; lx: number; ly: number } {
   const r = GRAPH_VERTEX_SIZE / 2
   if (from.id === to.id) throw new Error(`a self-loop is drawn by selfLoopGeometry, not edgeGeometry (vertex ${from.id})`)
+  if (bend !== undefined) {
+    const [start, end] = bentEnds(from, to, bend)
+    const [lx, ly] = curveAt(start, bend, end, 0.5)
+    const d = `M ${round(start[0])} ${round(start[1])} Q ${bend.cx} ${bend.cy} ${round(end[0])} ${round(end[1])}`
+    return { d, lx: round(lx), ly: round(ly) }
+  }
   const dx = to.x - from.x
   const dy = to.y - from.y
   const length = Math.hypot(dx, dy)
@@ -490,10 +654,21 @@ export function graphWeightBoxes(layout: GraphLayout): ReadonlyMap<string, Box> 
     const b = byId.get(pair.to)
     if (a === undefined || b === undefined) continue
     const loop = a.id === b.id ? selfLoopGeometry(a, layout.loops.get(a.id) ?? SELF_LOOP_SIZE) : undefined
+    // A bent edge's candidates lie along its drawn curve (ticket 69), so its midpoint is tried first, as on a straight edge.
+    const forward = layout.bends.get(`${a.id}->${b.id}`)
+    const backward = forward === undefined ? layout.bends.get(`${b.id}->${a.id}`) : undefined
+    const bend = forward ?? backward
+    const ends = bend === undefined ? undefined : backward === undefined ? bentEnds(a, b, bend) : bentEnds(b, a, bend)
     const centres =
       loop !== undefined
         ? [{ x: loop.lx, y: loop.ly }]
-        : WEIGHT_STEPS.map((t) => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }))
+        : WEIGHT_STEPS.map((t) => {
+            if (bend !== undefined && ends !== undefined) {
+              const [x, y] = curveAt(ends[0], bend, ends[1], t)
+              return { x, y }
+            }
+            return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }
+          })
     const boxAt = (c: { x: number; y: number }): Box => ({
       x: c.x - pair.width / 2,
       y: c.y - TAG_HEIGHT / 2,

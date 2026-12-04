@@ -159,8 +159,15 @@ describe('trees and tries: tags beside nodes, off every edge; trie edge labels a
   })
 })
 
-describe('graphs: tags sit outside the circle, off its edges (ticket 60)', () => {
-  for (const fixture of ['graphs_clone_node', 'graphs_shared_child', 'graphs_adjacency_dict', 'labels_global_graph', 'graphs_self_loop']) {
+describe('graphs: tags sit beside their vertex, off its edges (tickets 60 and 69)', () => {
+  for (const fixture of [
+    'graphs_clone_node',
+    'graphs_shared_child',
+    'graphs_adjacency_dict',
+    'labels_global_graph',
+    'graphs_self_loop',
+    'gallery_course_schedule',
+  ]) {
     it(fixture, () => {
       checkFixture(fixture)
     })
@@ -175,6 +182,7 @@ const GRAPH_FIXTURES = [
   'graphs_weighted_cross',
   'labels_global_graph',
   'labels_tags',
+  'gallery_course_schedule',
 ]
 
 describe('graph weight pills never overlap a pill, a vertex or a tag, at any Step (ticket 67)', () => {
