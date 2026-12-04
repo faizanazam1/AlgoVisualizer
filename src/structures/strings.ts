@@ -134,7 +134,7 @@ function computeStrings(store: TraceStore): StringStructure[] {
       func: entry.func,
       index: analysis.structures.length + i,
       runs: entry.runs,
-      size: arraySize([longest + ghost]),
+      size: arraySize([longest + ghost], true), // an Index Label past either end is drawn under the row (ticket 53, D75)
     }
   })
 }

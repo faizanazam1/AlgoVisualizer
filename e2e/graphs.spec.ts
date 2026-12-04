@@ -1,7 +1,7 @@
 // Graphs in the browser (DESIGN.md sections 6, 7 and 10; ticket 52): a BFS over an adjacency dict is drawn as a graph, with
 // its arrows (a mutual pair is one line with no arrowheads), the BFS's current node as a Label on its vertex, and "View as"
 // to the hash map and back. The spec steps until the Label is drawn, so it does not depend on exact Step numbers.
-import { expect, openRunner, test } from './fixtures'
+import { expect, expectCardBodiesFit, openRunner, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
 const BFS = [
@@ -68,4 +68,22 @@ test('a BFS over an adjacency dict is a graph: its arrows, its mutual pair, the 
   await card.getByTestId('view-select').selectOption('graph')
   await expect(card).toHaveAttribute('data-view', 'graph')
   await expect(card.getByTestId('graph-vertex')).not.toHaveCount(0)
+})
+
+test('the BFS over an adjacency dict: each Card body fits its content at the first, middle and last Step (ticket 53, D75)', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 900 }) // one wide canvas column; see cardOverflow.spec.ts
+  await openRunner(page)
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('Control+A')
+  await page.keyboard.insertText(BFS)
+  await page.getByTestId('run').click()
+  const label = page.getByTestId('step-label')
+  await expect(label).toHaveText(/^Step 1 of \d+$/)
+  const total = Number((await label.textContent())?.match(/of (\d+)$/)?.[1])
+  for (const step of [1, Math.ceil(total / 2), total]) {
+    await page.getByTestId('scrubber').fill(String(step - 1))
+    await expect(label).toHaveText(`Step ${step} of ${total}`)
+    const checked = await expectCardBodiesFit(page, `BFS at Step ${step} of ${total}`)
+    if (step === total) expect(checked).toBeGreaterThan(0)
+  }
 })

@@ -49,6 +49,19 @@ export function rowsSize(counts: readonly number[]): { width: number; height: nu
   }
 }
 
+// A set row is drawn with its two braces and the gap on either side of each item and brace (SetView.tsx). The braces are
+// about 9 px wide in the UI font, so the row is widened by this much; without it the last cell wraps onto a second line,
+// which the Card does not have room for (ticket 53, D75).
+const SET_BRACE_WIDTH = 12
+const SET_ROW_GAP = 8
+export const SET_ROW_FRAME = 2 * SET_BRACE_WIDTH + 2 * SET_ROW_GAP
+
+// The content size of a set View: the queue's rows, each wide enough for its braces and gaps.
+export function setSize(counts: readonly number[]): { width: number; height: number } {
+  const size = rowsSize(counts)
+  return counts.length === 0 ? size : { ...size, width: size.width + SET_ROW_FRAME }
+}
+
 // The content size of a hash map View: one key and value table per root, one above the other.
 export function hashSize(counts: readonly number[]): { width: number; height: number } {
   if (counts.length === 0) return { width: 0, height: 0 }

@@ -19,6 +19,10 @@ import { GraphView } from '../views/GraphView'
 import { SetView } from '../views/SetView'
 import { StackView } from '../views/StackView'
 
+// The padding of the Card body (`p-2`, 8 px a side). The body's box is the content size plus this, so the content fits
+// and does not scroll (ticket 53, D75).
+const CARD_BODY_PADDING = 16 // 2 × the p-2 padding
+
 // The body of a Card, drawn in its View (DESIGN.md section 7).
 function BodyView({ body, highlight }: { body: CardScene['body']; highlight: number | null }) {
   switch (body.kind) {
@@ -140,7 +144,11 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
         data-testid="card-body"
         data-no-swipe
         className="overflow-auto p-2"
-        style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
+        style={{
+          width: card.size.width + CARD_BODY_PADDING,
+          height: card.size.height + CARD_BODY_PADDING,
+          maxWidth: '100%',
+        }}
       >
         <BodyView body={card.body} highlight={card.highlight} />
       </div>

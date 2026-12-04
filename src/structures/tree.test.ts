@@ -201,9 +201,10 @@ describe('the record View (D36; ticket 16)', () => {
     expect(holdsAsRecord([{ t: 'instance', cls: 'Config', attrs: { name: int(1) } }])).toBe(true)
     expect(holdsAsRecord([{ t: 'list', items: [] }])).toBe(false)
     expect(holdsAsRecord([])).toBe(false)
-    // One table with two attributes: a title row and two rows, 24 px each; then a second table with none (one row).
-    expect(recordSize([2])).toEqual({ width: 360, height: 72 })
-    expect(recordSize([2, 0])).toEqual({ width: 360, height: 128 })
+    // One table with two attributes: a title row and two rows, 24 px each, and 2 px for the table's border (ticket 53, D75);
+    // then a second table with none (one row), with its own border.
+    expect(recordSize([2])).toEqual({ width: 360, height: 74 })
+    expect(recordSize([2, 0])).toEqual({ width: 360, height: 132 })
   })
 })
 
