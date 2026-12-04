@@ -80,3 +80,17 @@ describe('user program with a heap of dataclass records (ticket 71)', () => {
     }
   })
 })
+
+// The Task records are held by the global `tasks` while `run` is the Selected Frame: no local holds them, so their Cards are
+// titled where the global holds them, as Python resolves the name (ticket 71, D77).
+describe('records held by a global container while another function runs (ticket 71)', () => {
+  const trace = loadFixture('titles_held_global')
+  const store = new TraceStore(trace)
+
+  it('titles the Task Cards tasks[0] and tasks[1] inside run', () => {
+    const inRun = trace.steps.findIndex((_step, k) => store.stackAt(k).at(-1)?.func === 'run')
+    expect(inRun).toBeGreaterThan(0)
+    const records = canvasAt(store, inRun, {}).cards.filter((card) => card.view === 'record').map((card) => card.title)
+    expect(records).toEqual(['tasks[0]', 'tasks[1]'])
+  })
+})
