@@ -29,6 +29,14 @@ describe('grouping over the whole Trace (ADR-0001)', () => {
     expect(groupOf('structures_children', 2)).toEqual([1, 2, 3, 4, 5, 6])
     expect(groupOf('structures_attr_list', 2)).toEqual([1, 2])
   })
+
+  // Ticket 70: build() returns {"stack": stack} straight to print, so the dict (2) is only a return value and links
+  // nothing; keep() returns {"items": items} to `res`, so that dict (4) holds items (3) as one group, as before (D28).
+  it('a dict that only a return value refers to links nothing; one the caller binds still holds what it refers to', () => {
+    expect(groupOf('structures_return_wrapper', 1)).toEqual([1])
+    expect(groupOf('structures_return_wrapper', 2)).toEqual([2])
+    expect(groupOf('structures_return_wrapper', 3)).toEqual([3, 4])
+  })
 })
 
 describe('Candidates (D34)', () => {

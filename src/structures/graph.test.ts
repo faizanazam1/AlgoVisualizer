@@ -94,6 +94,8 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
 const EXISTING: Record<string, Record<string, Tier>> = {
   // A binary-named node class whose nodes form a cycle (root.left.left = root): the tree shape fails by a cycle, rule 3b.
   structures_tree_cycle: { '<module>::root': 'runtime' },
+  // The user's program (ticket 70): `adj_graph` is passed to a parameter named `graph`, so it is a graph at the name tier.
+  user_typing_and_return: { '<module>::adj_graph': 'name' },
 }
 
 describe('graph candidates on the graph fixtures (ticket 44)', () => {

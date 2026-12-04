@@ -8,6 +8,9 @@
 //   `children` list belongs to its nodes' Structure; D36).
 // - A free-standing container that holds instances is its own Structure (D28): a list `nodes = [a, b]` is
 //   drawn as a Card of its own, with the nodes as Chips, and does not merge with the nodes' own chain.
+// - An object that only a return value ever refers to (no Frame variable and no other object does) links nothing
+//   (ticket 70): `return {"stack": stack}` passed straight to `print` does not pull `stack` into a dict Structure.
+//   Bound by the caller (`res = f()`) or stored in another object, it links as above.
 import type { HeapObj, Step, Value } from '../trace/types'
 
 export type HeapKind = 'container' | 'instance'
@@ -59,6 +62,16 @@ export function groupHeap(steps: readonly Step[]): Membership {
     }
   }
 
+  // Objects some Frame variable or some other object refers to at some Step (ticket 70). The rest are reached only as a
+  // Step's return value: they link nothing.
+  const referred = new Set<number>()
+  for (const step of steps) {
+    for (const frame of Object.values(step.frameDelta)) {
+      for (const value of Object.values(frame.locals)) addValueRefs(value, referred)
+    }
+  }
+  for (const [from, targets] of links) for (const to of targets) if (to !== from) referred.add(to)
+
   // Containers owned by an instance (its attribute, such as an n-ary tree's children list).
   const owned = new Set<number>()
   for (const [from, targets] of links) {
@@ -88,7 +101,7 @@ export function groupHeap(steps: readonly Step[]): Membership {
 
   for (const id of kinds.keys()) parent.set(id, id)
   for (const [from, targets] of links) {
-    if (!kinds.has(from)) continue
+    if (!kinds.has(from) || !referred.has(from)) continue
     for (const to of targets) {
       // A reference to an object that was never delivered (the per-Step cap) draws nothing, so it links nothing.
       if (!kinds.has(to)) continue

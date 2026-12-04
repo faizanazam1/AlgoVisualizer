@@ -12,6 +12,7 @@ import math
 import operator
 import re
 import types
+import typing
 from collections import deque
 
 from algoviz_tracer.limits import Limits
@@ -32,12 +33,29 @@ _HIDDEN_VALUE_TYPES = (
 )
 
 
+# Type hints are not data (ticket 70): `from typing import List` binds an object, and so do `T = TypeVar("T")`,
+# `IntList = list[int]` and `MaybeInt = int | None`. Anything whose type comes from the typing module is one too
+# (`_SpecialGenericAlias`, `_SpecialForm`, `_TupleType`, `_CallableType`, `Union`, ...).
+_TYPING_VALUE_TYPES = (
+    typing.TypeVar,
+    typing.ParamSpec,
+    typing.TypeVarTuple,
+    typing.TypeAliasType,
+    types.GenericAlias,
+    types.UnionType,
+)
+
+
+def _is_type_hint(value):
+    return isinstance(value, _TYPING_VALUE_TYPES) or type(value).__module__ == "typing"
+
+
 def visible_items(mapping):
-    """Locals (or globals) that the trace shows (D32): no dunder names, functions, classes or modules."""
+    """Locals (or globals) that the trace shows (D32): no dunder names, functions, classes, modules or type hints."""
     for name, value in mapping.items():
         if name.startswith("__") and name.endswith("__"):
             continue
-        if isinstance(value, _HIDDEN_VALUE_TYPES):
+        if isinstance(value, _HIDDEN_VALUE_TYPES) or _is_type_hint(value):
             continue
         yield str(name), value
 
