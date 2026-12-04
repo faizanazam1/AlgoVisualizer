@@ -57,6 +57,10 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
     'bfs::seen': null,
     'bfs::queue': null,
   },
+  // A weighted adjacency dict named `graph` (ticket 67): the diagonals of the circle cross at its centre, both weighted.
+  graphs_weighted_cross: {
+    '<module>::graph': 'name',
+  },
 }
 
 // Existing fixtures whose Structures get a graph tier, each with its reason. Any other `name` or `runtime` graph tier fails

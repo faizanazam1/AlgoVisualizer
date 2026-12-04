@@ -12,13 +12,14 @@ import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix,
 import { gridMarksAt, type GridMarks } from './gridMarks'
 import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode, type LinkedRoom } from './linkedList'
 import { NO_STRUCTURE_ROOM, type StructureRoom } from './rooms'
+import type { Box } from './tags'
 import type { TagSide } from './graphLayout'
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos, type TreeRoom } from './tree'
 import { structureChanges } from './changes'
 import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { indexBindingsOf, labelLinesOf, type IndexBinding } from './indexBindings'
-import { edgeGeometry, graphEdgesOf, graphStepOf, type GraphPlan } from './graphLayout'
+import { edgeGeometry, graphEdgesOf, graphStepOf, weightPillOf, type GraphPlan } from './graphLayout'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
@@ -197,8 +198,8 @@ export interface GraphEdgeScene {
   readonly d: string
   // The weight of a weighted edge (`(v, w)` or an inner dict's value), or null.
   readonly weight: string | null
-  readonly lx: number
-  readonly ly: number
+  // The weight's pill (ticket 67): its box in the Card, or null when there is no weight.
+  readonly pill: Box | null
 }
 
 export interface GraphBody {
@@ -430,7 +431,8 @@ function graphBodyAt(
   })
   const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
     const geometry = edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
-    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, lx: geometry.lx, ly: geometry.ly }
+    const pill = edge.weight === null ? null : weightPillOf(plan.layout, edge.from, edge.to, edge.weight)
+    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill }
   })
   return { body: { kind: 'graph', width: plan.layout.size.width, height: plan.layout.size.height, vertices, edges }, labelled }
 }

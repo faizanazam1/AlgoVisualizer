@@ -1,6 +1,7 @@
 // Label tags and the drawing overlaps (ticket 60, D83; ticket 51), on the layout output of golden Traces. At every Step,
 // with every Frame on the stack as the Selected Frame (D27), no tag overlaps a node or crosses an edge or arrow, no two tags
-// overlap, tags stay inside the Card's reserved size, and no two trie edge labels overlap.
+// overlap, tags stay inside the Card's reserved size, and no two trie edge labels overlap. Graph weight pills (ticket 67) never
+// overlap each other, a vertex or a tag, and each keeps its place at every Step.
 import { describe, expect, it } from 'vitest'
 import { loadFixture, openTrace } from '../testing/fixtures'
 import type { CardScene } from '../structures/cards'
@@ -29,6 +30,8 @@ interface Drawing {
   readonly nodes: Box[]
   readonly edges: string[]
   readonly edgeLabels: Box[]
+  // The weight pills of a graph (ticket 67).
+  readonly weights: Box[]
 }
 
 function drawingOf(card: CardScene): Drawing | null {
@@ -39,6 +42,7 @@ function drawingOf(card: CardScene): Drawing | null {
       nodes: body.nodes.map((node) => ({ x: node.x, y: node.y, width: NODE_WIDTH, height: NODE_HEIGHT })),
       edges: body.edges.map((edge) => edge.d),
       edgeLabels: [],
+      weights: [],
     }
   }
   if (body.kind === 'tree') {
@@ -47,6 +51,7 @@ function drawingOf(card: CardScene): Drawing | null {
       nodes: body.nodes.map((node) => ({ x: node.x, y: node.y, width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT })),
       edges: body.edges.map((edge) => edge.d),
       edgeLabels: body.edges.flatMap((edge) => edgeLabelBox(edge) ?? []),
+      weights: [],
     }
   }
   if (body.kind === 'graph') {
@@ -56,6 +61,7 @@ function drawingOf(card: CardScene): Drawing | null {
       nodes: body.vertices.map((v) => ({ x: v.x - r, y: v.y - r, width: 2 * r, height: 2 * r })),
       edges: body.edges.map((edge) => edge.d),
       edgeLabels: [],
+      weights: body.edges.flatMap((edge) => (edge.pill === null ? [] : [edge.pill])),
     }
   }
   return null
@@ -80,10 +86,19 @@ function* drawings(fixture: string): Generator<{ where: string; card: CardScene;
   }
 }
 
-function checkFixture(fixture: string): { tags: number; edgeLabels: number } {
+function checkFixture(fixture: string): { tags: number; edgeLabels: number; weights: number } {
   let tags = 0
   let edgeLabels = 0
+  let weights = 0
   for (const { where, drawing, reserved } of drawings(fixture)) {
+    drawing.weights.forEach((pill, i) => {
+      weights += 1
+      for (const node of drawing.nodes) expect(overlaps(pill, node), `${where}: a weight pill on a node`).toBe(false)
+      for (const tag of drawing.tags) expect(overlaps(pill, tag.box), `${where}: a weight pill on tag ${tag.name}`).toBe(false)
+      drawing.weights.slice(i + 1).forEach((other) => expect(overlaps(pill, other), `${where}: two weight pills`).toBe(false))
+      expect(pill.x >= 0 && pill.y >= 0, `${where}: a weight pill starts outside the Card`).toBe(true)
+      expect(pill.x + pill.width <= reserved.width && pill.y + pill.height <= reserved.height, `${where}: a weight pill past the Card`).toBe(true)
+    })
     const paths = drawing.edges.map(pathPoints)
     drawing.tags.forEach(({ name, box }, i) => {
       tags += 1
@@ -100,7 +115,7 @@ function checkFixture(fixture: string): { tags: number; edgeLabels: number } {
       for (const node of drawing.nodes) expect(overlaps(label, node), `${where}: a trie edge label on a node`).toBe(false)
     })
   }
-  return { tags, edgeLabels }
+  return { tags, edgeLabels, weights }
 }
 
 describe('linked lists: tags stay off nodes and arrows (ticket 60; ticket 51)', () => {
@@ -148,6 +163,48 @@ describe('graphs: tags sit outside the circle, off its edges (ticket 60)', () =>
   for (const fixture of ['graphs_clone_node', 'graphs_shared_child', 'graphs_adjacency_dict', 'labels_global_graph']) {
     it(fixture, () => {
       checkFixture(fixture)
+    })
+  }
+})
+
+const GRAPH_FIXTURES = [
+  'graphs_adjacency_dict',
+  'graphs_adjacency_list',
+  'graphs_clone_node',
+  'graphs_shared_child',
+  'graphs_weighted_cross',
+  'labels_global_graph',
+  'labels_tags',
+]
+
+describe('graph weight pills never overlap a pill, a vertex or a tag, at any Step (ticket 67)', () => {
+  for (const fixture of GRAPH_FIXTURES) {
+    it(fixture, () => {
+      checkFixture(fixture)
+    })
+  }
+
+  it('the crossing diagonals of graphs_weighted_cross are both weighted, so both pills are checked', () => {
+    expect(checkFixture('graphs_weighted_cross').weights).toBeGreaterThan(0)
+  })
+})
+
+describe('graph weight pills keep their place at every Step (ticket 67; D16)', () => {
+  for (const fixture of GRAPH_FIXTURES) {
+    it(fixture, () => {
+      // Each pair of vertices, by its two ids in either order, has one pill centre over the whole Trace.
+      const centres = new Map<string, Set<string>>()
+      for (const { card } of drawings(fixture)) {
+        if (card.body.kind !== 'graph') continue
+        for (const edge of card.body.edges) {
+          if (edge.pill === null) continue
+          const key = edge.id.split('->').sort().join(' ')
+          const set = centres.get(key) ?? new Set<string>()
+          set.add(`${edge.pill.x + edge.pill.width / 2},${edge.pill.y + edge.pill.height / 2}`)
+          centres.set(key, set)
+        }
+      }
+      for (const [key, set] of centres) expect(set.size, `pill ${key} moves`).toBe(1)
     })
   }
 })

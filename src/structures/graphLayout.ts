@@ -34,6 +34,18 @@ export interface GraphLayout {
   readonly places: readonly GraphPlace[]
   // The bounding box of the vertices, with their circles and the padding.
   readonly size: Size
+  // The room the tags take at every vertex over the Trace (ticket 60).
+  readonly tags: LabelRoom
+  // The pairs of vertices joined by a weighted edge at some Step, in order of first appearance (ticket 67).
+  readonly pairs: readonly WeightedPair[]
+}
+
+// A pair of vertices with a weight at some Step. `from` is the end lower in the layout; `width` is the widest weight pill the
+// pair takes at any Step.
+export interface WeightedPair {
+  readonly from: string
+  readonly to: string
+  readonly width: number
 }
 
 // The kind of graph a Structure is, and its layout over the lifetime (the analysis keeps it per Structure).
@@ -55,7 +67,7 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
   const padY = Math.max(GRAPH_PAD, stackHeight(tags.count) + 8)
   const padX = Math.max(GRAPH_PAD, tags.width + 8)
   const n = ids.length
-  if (n === 0) return { places: [], size: NO_SIZE }
+  if (n === 0) return { places: [], size: NO_SIZE, tags, pairs: [] }
   const radius = n === 1 ? 0 : Math.max(GRAPH_MIN_RADIUS, (n * GRAPH_SPACING) / (2 * Math.PI))
   const raw = ids.map((id, i) => {
     if (n === 1) return { id, x: 0, y: 0, side: 'above' as TagSide }
@@ -85,7 +97,7 @@ export function circleLayout(ids: readonly string[], tags: LabelRoom = NO_ROOM):
     width: round(maxX - minX + GRAPH_VERTEX_SIZE + 2 * padX),
     height: round(maxY - minY + GRAPH_VERTEX_SIZE + 2 * padY),
   }
-  return { places, size }
+  return { places, size, tags, pairs: [] }
 }
 
 // One Step of a graph: the vertices present (in order), and the arrows between them (one per ordered pair).
@@ -178,17 +190,40 @@ export function graphStepOf(
 // The layout of a graph over its whole lifetime (D16): its vertices in order of first appearance, on one circle.
 // `shapes` are the Structure's shapes at every Step (analysis, lifetimeOf); `tags` is the room its tags need (rooms.ts).
 export function graphLayoutOf(kind: GraphKind, shapes: readonly Shape[], tags: LabelRoom = NO_ROOM): GraphLayout {
+  const steps = shapes.map((shape) => graphStepOf(kind, shape.roots, shape.ids, shape.ctx.heap))
   const seen = new Set<string>()
   const ids: string[] = []
-  for (const shape of shapes) {
-    for (const id of graphStepOf(kind, shape.roots, shape.ids, shape.ctx.heap).vertices) {
+  for (const step of steps) {
+    for (const id of step.vertices) {
       if (!seen.has(id)) {
         seen.add(id)
         ids.push(id)
       }
     }
   }
-  return circleLayout(ids, tags)
+  const layout = circleLayout(ids, tags)
+  // Every weighted pair over the lifetime (ticket 67), sized for its widest weight text, so its pill never moves.
+  const order = new Map(layout.places.map((p, i) => [p.id, i] as const))
+  const pairs = new Map<string, WeightedPair>()
+  for (const step of steps) {
+    for (const edge of graphEdgesOf(step, order)) {
+      if (edge.weight === null) continue
+      const [from, to] = orderedPair(order, edge.from, edge.to)
+      const width = tagWidth(edge.weight)
+      const known = pairs.get(pairKey(from, to))
+      if (known === undefined || width > known.width) pairs.set(pairKey(from, to), { from, to, width })
+    }
+  }
+  return { ...layout, pairs: [...pairs.values()] }
+}
+
+// The two ends of a pair, the one lower in the layout first (the order a mutual edge is named in, graphEdgesOf).
+function orderedPair(order: ReadonlyMap<string, number>, a: string, b: string): [string, string] {
+  return (order.get(a) ?? Infinity) <= (order.get(b) ?? Infinity) ? [a, b] : [b, a]
+}
+
+function pairKey(from: string, to: string): string {
+  return `${from}\u0000${to}`
 }
 
 // An arrow between two vertices of one Step, after mutual pairs are merged. A mutual edge has no arrowheads, one entry, and
@@ -251,13 +286,83 @@ export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace
 // The boxes of a vertex's tags, top first (ticket 60): a stack on the vertex's side away from the circle's centre, 4 px off
 // its circle; beside it, the stack is centred on it.
 export function graphTagBoxes(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, labels: readonly string[]): Box[] {
+  return stackBoxes(place, labels.map(tagWidth))
+}
+
+// The room a vertex keeps for its tags over the whole Trace (ticket 67): `room.count` tags of `room.width`. Every tag the vertex
+// draws at any Step fits in these boxes.
+export function reservedTagBoxes(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, room: LabelRoom): Box[] {
+  return stackBoxes(place, Array.from({ length: room.count }, () => room.width))
+}
+
+// A stack of tags of the given widths on a vertex's side (graphTagBoxes).
+function stackBoxes(place: Pick<GraphPlace, 'x' | 'y' | 'side'>, widths: readonly number[]): Box[] {
   const r = GRAPH_VERTEX_SIZE / 2
-  const height = stackHeight(labels.length)
+  const height = stackHeight(widths.length)
   const top =
     place.side === 'above' ? place.y - r - 4 - height : place.side === 'below' ? place.y + r + 4 : place.y - height / 2
-  return labels.map((name, i) => {
-    const width = tagWidth(name)
+  return widths.map((width, i) => {
     const x = place.side === 'left' ? place.x - r - 4 - width : place.side === 'right' ? place.x + r + 4 : place.x - width / 2
     return { x, y: top + i * (TAG_HEIGHT + TAG_GAP), width, height: TAG_HEIGHT }
   })
+}
+
+// The fractions along an edge, from its lower end, where its weight pill is tried: the midpoint first.
+const WEIGHT_STEPS = [0.5, 0.4, 0.6, 0.3, 0.7]
+
+// Whether two boxes overlap (touching edges do not count).
+function boxesOverlap(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
+
+const weightBoxesCache = new WeakMap<GraphLayout, ReadonlyMap<string, Box>>()
+
+// The reserved box of every weight pill, keyed by its pair of vertices (ticket 67). Worked out once over the whole Trace from
+// the layout, so a weight never moves while scrubbing. A pill is centred on the midpoint of its edge. If that would overlap a
+// pill already placed, a vertex circle (its square) or a vertex's reserved tag boxes, the pill tries 40%, 60%, 30% and 70%
+// along the edge from its lower end, and keeps the first clear one; if none is clear it keeps the midpoint. A self-loop's pill
+// sits at the loop's apex. Pills are placed in the order of `layout.pairs`.
+export function graphWeightBoxes(layout: GraphLayout): ReadonlyMap<string, Box> {
+  const cached = weightBoxesCache.get(layout)
+  if (cached !== undefined) return cached
+  const r = GRAPH_VERTEX_SIZE / 2
+  const byId = new Map(layout.places.map((p) => [p.id, p] as const))
+  const obstacles: Box[] = []
+  for (const p of layout.places) {
+    obstacles.push({ x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r }, ...reservedTagBoxes(p, layout.tags))
+  }
+  const placed: Box[] = []
+  const boxes = new Map<string, Box>()
+  for (const pair of layout.pairs) {
+    const a = byId.get(pair.from)
+    const b = byId.get(pair.to)
+    if (a === undefined || b === undefined) continue
+    const loop = a.id === b.id ? edgeGeometry(a, b) : undefined
+    const centres =
+      loop !== undefined
+        ? [{ x: loop.lx, y: loop.ly }]
+        : WEIGHT_STEPS.map((t) => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }))
+    const boxAt = (c: { x: number; y: number }): Box => ({
+      x: c.x - pair.width / 2,
+      y: c.y - TAG_HEIGHT / 2,
+      width: pair.width,
+      height: TAG_HEIGHT,
+    })
+    const blocked = (box: Box) => [...placed, ...obstacles].some((other) => boxesOverlap(box, other))
+    const chosen = centres.map(boxAt).find((box) => !blocked(box)) ?? boxAt(centres[0])
+    placed.push(chosen)
+    boxes.set(pairKey(pair.from, pair.to), chosen)
+  }
+  weightBoxesCache.set(layout, boxes)
+  return boxes
+}
+
+// The pill of one edge's weight at one Step: the text's width, centred on the pair's reserved box (ticket 67). Null when the
+// pair has no pill, that is when it has no weight at any Step.
+export function weightPillOf(layout: GraphLayout, from: string, to: string, text: string): Box | null {
+  const [lo, hi] = orderedPair(new Map(layout.places.map((p, i) => [p.id, i] as const)), from, to)
+  const reserved = graphWeightBoxes(layout).get(pairKey(lo, hi))
+  if (reserved === undefined) return null
+  const width = tagWidth(text)
+  return { x: reserved.x + (reserved.width - width) / 2, y: reserved.y, width, height: TAG_HEIGHT }
 }

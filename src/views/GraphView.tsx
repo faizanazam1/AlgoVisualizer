@@ -1,6 +1,7 @@
 // The graph View (DESIGN.md sections 7 and 10; ticket 52): one circle per vertex, on the place it has in the layout worked out
 // over the whole Trace (D16), and straight arrows between the circles in SVG. A mutual pair is one line with no arrowheads.
-// A weight sits at the middle of its edge. Vertices that are not present at this Step are not drawn. The Labels of the
+// A weight sits on a pill at the middle of its edge, moved clear of other pills, vertices and tags (ticket 67). Vertices that
+// are not present at this Step are not drawn. The Labels of the
 // Selected Frame are tags on the side of the vertex away from the circle's centre, off the edges (ticket 60).
 import { useId } from 'react'
 import type { GraphBody } from '../structures/cards'
@@ -42,12 +43,12 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
         ))}
       </svg>
       {body.edges.map((edge) =>
-        edge.weight === null ? null : (
+        edge.weight === null || edge.pill === null ? null : (
           <span
             key={`weight-${edge.id}`}
             data-testid="graph-weight"
-            className="absolute rounded bg-white px-1 font-mono text-xs text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
-            style={{ left: edge.lx, top: edge.ly, transform: 'translate(-50%, -50%)' }}
+            className="absolute box-border flex items-center justify-center whitespace-nowrap rounded-md border border-line bg-panel font-mono text-[11px] leading-none text-neutral-300"
+            style={{ left: edge.pill.x, top: edge.pill.y, width: edge.pill.width, height: edge.pill.height }}
           >
             {edge.weight}
           </span>
