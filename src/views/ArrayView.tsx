@@ -11,6 +11,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ArrayBody, ArrayRow } from '../structures/cards'
 import { CELLS_PER_ROW, CELL_BOX_HEIGHT, CELL_HEIGHT, CELL_WIDTH, LABEL_LINE_HEIGHT, ROW_GAP, TRANSITION_MS } from '../structures/layout'
 import type { IndexLabel } from '../structures/labels'
+import { ChipView } from './ChipView'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms, opacity ${TRANSITION_MS}ms`
 const READ_OUTLINE = '2px solid #2563eb'
@@ -19,6 +20,8 @@ const WRITE_OUTLINE = '2px dashed #dc2626'
 const BAND_EDGE = 'inset 0 4px 0 #d97706'
 // A sorted cell has a thick bottom edge as well as its shading (ticket 20).
 const SORTED_EDGE = 'inset 0 -4px 0 #059669'
+// A cell the pointer is on, in a heap, is ringed; its tree node is ringed too (ticket 19).
+const HOVER_RING = '0 0 0 3px #2563eb'
 
 // The element keys of a row's item cells, from the Step the row was last drawn at.
 interface Drawn {
@@ -41,7 +44,16 @@ export function cellKeys(row: ArrayRow, drawn: Drawn | null): string[] {
   })
 }
 
-function ArrayRowView({ row }: { row: ArrayRow }) {
+// `hovered` and `onHover` let a heap link a cell to its tree node (ticket 19). They are optional: the array View has neither.
+export function ArrayRowView({
+  row,
+  hovered = null,
+  onHover,
+}: {
+  row: ArrayRow
+  hovered?: number | null
+  onHover?: (index: number | null) => void
+}) {
   const drawn = useRef<Drawn | null>(null)
   const keys = cellKeys(row, drawn.current)
   useLayoutEffect(() => {
@@ -71,7 +83,7 @@ function ArrayRowView({ row }: { row: ArrayRow }) {
           const band = row.bands.some((b) => i >= b.from && i < b.to)
           const sorted = row.sorted.includes(i)
           const outline = written ? WRITE_OUTLINE : read ? READ_OUTLINE : undefined
-          const shadows = [band ? BAND_EDGE : null, sorted ? SORTED_EDGE : null].filter(Boolean)
+          const shadows = [band ? BAND_EDGE : null, sorted ? SORTED_EDGE : null, hovered === i ? HOVER_RING : null].filter(Boolean)
           return (
             <div
               key={key}
@@ -88,6 +100,9 @@ function ArrayRowView({ row }: { row: ArrayRow }) {
               <div
                 data-testid={isGhost ? 'ghost-cell' : 'cell'}
                 data-index={i}
+                data-hover={hovered === i ? 'true' : undefined}
+                onMouseEnter={onHover && isItem ? () => onHover(i) : undefined}
+                onMouseLeave={onHover && isItem ? () => onHover(null) : undefined}
                 data-from={isItem && row.previous !== null ? row.from[i] : undefined}
                 data-read={read ? 'true' : undefined}
                 data-written={written ? 'true' : undefined}
@@ -107,7 +122,11 @@ function ArrayRowView({ row }: { row: ArrayRow }) {
                   opacity: isGhost ? 0.5 : 1,
                 }}
               >
-                <span className="truncate">{placeholder ? 'empty' : text}</span>
+                {!placeholder && isItem && row.chipIds[i] !== null ? (
+                  <ChipView id={row.chipIds[i]!} text={text} />
+                ) : (
+                  <span className="truncate">{placeholder ? 'empty' : text}</span>
+                )}
               </div>
               <div className="flex w-full flex-col items-center overflow-hidden" style={{ height: LABEL_LINE_HEIGHT }}>
                 {labelsAt(i).map((label) => (

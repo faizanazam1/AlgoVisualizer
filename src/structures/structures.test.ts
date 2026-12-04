@@ -36,7 +36,7 @@ describe('Candidates (D34)', () => {
   const fits = (...views: ViewId[]) => DETECTORS.map((d) => views.includes(d.view))
 
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
-    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'record', 'raw'])
+    expect(DETECTORS.map((d) => d.view)).toEqual(['stack', 'queue', 'heap', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'record', 'raw'])
     expect(rankCandidates(fits('array', 'raw'), none, new Set())).toEqual([
       { view: 'array', tier: 'default' },
       { view: 'raw', tier: 'fallback' },

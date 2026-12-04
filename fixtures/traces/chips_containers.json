@@ -1,0 +1,1937 @@
+{
+ "code": "# Chips: nodes held by containers and records (ticket 17).\nfrom collections import deque\n\n\nclass TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\nclass Link:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n\n\nclass Cursor:\n    def __init__(self, node):\n        self.node = node\n        self.moves = 0\n\n\nroot = TreeNode(1)\nroot.left = TreeNode(2)\nroot.right = TreeNode(3)\n\nstack = [root]\nstack.append(root.left)\ntop = stack.pop()\n\nqueue = deque([(root, 0)])\nqueue.append((root.right, 1))\nitem, depth = queue.popleft()\n\nseen = {root.left}\nseen.add(root.right)\nby_val = {3: root.right}\n\nnodes = [root.left, root.right]\n\nhead = Link(7)\nhead.next = Link(8)\ncursor = Cursor(head)\ncursor.moves = 1\nprint(top.val, item.val, depth, len(seen), by_val[3].val, nodes[0].val, cursor.node.val)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 12,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 24,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 24,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 25,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 25,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 9,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "ref",
+       "id": 2
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 26,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 7,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 9,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "ref",
+       "id": 2
+      },
+      "right": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 28,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 29,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 30,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      },
+      {
+       "k": "ref",
+       "id": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 30,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 32,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 32,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 33,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "ref",
+         "id": 1
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 33,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 34,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "ref",
+         "id": 1
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "ref",
+         "id": 3
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 34,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 36,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "ref",
+         "id": 3
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 36,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 37,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "set",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 37,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 38,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "set",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      },
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 38,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 40,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 3
+       },
+       {
+        "k": "ref",
+        "id": 3
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 40,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 42,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      },
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 42,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      },
+      "nodes": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Link.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 14,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Link.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 15,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 15,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 7
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 43,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 43,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      },
+      "nodes": {
+       "k": "ref",
+       "id": 8
+      },
+      "head": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Link.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 14,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      },
+      "val": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Link.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 15,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      },
+      "val": {
+       "k": "prim",
+       "v": 8
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 8
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 44,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Link",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 7
+      },
+      "next": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 44,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      },
+      "nodes": {
+       "k": "ref",
+       "id": 8
+      },
+      "head": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Cursor",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "Cursor.__init__",
+     "params": [
+      "self",
+      "node"
+     ],
+     "line": 20,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 11
+      },
+      "node": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Cursor",
+     "attrs": {
+      "node": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "Cursor.__init__",
+     "params": [
+      "self",
+      "node"
+     ],
+     "line": 21,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 11
+      },
+      "node": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 21,
+   "stack": [
+    1,
+    7
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Cursor",
+     "attrs": {
+      "node": {
+       "k": "ref",
+       "id": 9
+      },
+      "moves": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 45,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 45,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      },
+      "nodes": {
+       "k": "ref",
+       "id": 8
+      },
+      "head": {
+       "k": "ref",
+       "id": 9
+      },
+      "cursor": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 46,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Cursor",
+     "attrs": {
+      "node": {
+       "k": "ref",
+       "id": 9
+      },
+      "moves": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 46,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 4
+      },
+      "top": {
+       "k": "ref",
+       "id": 2
+      },
+      "queue": {
+       "k": "ref",
+       "id": 5
+      },
+      "item": {
+       "k": "ref",
+       "id": 1
+      },
+      "depth": {
+       "k": "prim",
+       "v": 0
+      },
+      "seen": {
+       "k": "ref",
+       "id": 6
+      },
+      "by_val": {
+       "k": "ref",
+       "id": 7
+      },
+      "nodes": {
+       "k": "ref",
+       "id": 8
+      },
+      "head": {
+       "k": "ref",
+       "id": 9
+      },
+      "cursor": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 46,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "2 1 0 2 3 2 7\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [
+   {
+    "func": "<module>",
+    "array": "by_val",
+    "line": 46,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 3
+    }
+   },
+   {
+    "func": "<module>",
+    "array": "nodes",
+    "line": 46,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 0
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "stack",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "queue",
+    "ops": [
+     "append",
+     "popleft"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "seen",
+    "ops": [
+     "len"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "by_val",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "nodes",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "root",
+    "line": 24,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "stack",
+    "line": 28,
+    "names": [
+     "root"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "top",
+    "line": 30,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "queue",
+    "line": 32,
+    "names": [
+     "root"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "seen",
+    "line": 36,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "by_val",
+    "line": 38,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "nodes",
+    "line": 40,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "head",
+    "line": 42,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "cursor",
+    "line": 44,
+    "names": [
+     "head"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

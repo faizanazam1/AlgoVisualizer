@@ -207,7 +207,7 @@ export function selectScene(state: AppState): Scene {
     const frames = trace.stackAt(index)
     const innermost = frames[frames.length - 1]
     // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37).
-    canvas = canvasAt(trace, index, state.cardPrefs)
+    canvas = canvasAt(trace, index, state.cardPrefs, state.hoveredNode)
     const items: ValueItem[] = []
     let hiddenObjects = 0
     for (const [name, value] of Object.entries(innermost.locals)) {

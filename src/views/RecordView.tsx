@@ -5,11 +5,19 @@ import type { RecordBody } from '../structures/cards'
 import { RECORD_GAP, RECORD_ROW_HEIGHT, RECORD_WIDTH } from '../structures/record'
 import { InlineView } from './InlineView'
 
-export function RecordView({ body }: { body: RecordBody }) {
+// `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): its table gets a thick outline.
+export function RecordView({ body, highlight }: { body: RecordBody; highlight: number | null }) {
   return (
     <div className="flex flex-col" style={{ gap: RECORD_GAP, width: RECORD_WIDTH }}>
       {body.tables.map((table) => (
-        <table key={table.id} data-testid="record" data-id={table.id} className="w-full table-fixed border-collapse text-sm">
+        <table
+          key={table.id}
+          data-testid="record"
+          data-id={table.id}
+          data-highlight={table.id === highlight ? 'true' : undefined}
+          className="w-full table-fixed border-collapse text-sm"
+          style={table.id === highlight ? { outline: '3px solid #4f46e5', outlineOffset: 2 } : undefined}
+        >
           <caption className="sr-only">{table.cls}</caption>
           <thead>
             <tr style={{ height: RECORD_ROW_HEIGHT }} className="border-b border-neutral-400 text-left dark:border-neutral-600">

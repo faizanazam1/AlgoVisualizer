@@ -8,7 +8,8 @@ import { TRANSITION_MS } from '../structures/layout'
 
 const TRANSITION = `transform ${TRANSITION_MS}ms`
 
-export function TreeView({ body }: { body: TreeBody }) {
+// `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): it is drawn with a thick outline.
+export function TreeView({ body, highlight }: { body: TreeBody; highlight: number | null }) {
   return (
     <div
       data-testid="tree"
@@ -47,6 +48,7 @@ export function TreeView({ body }: { body: TreeBody }) {
           data-testid="tree-node"
           data-id={node.id}
           data-labels={node.labels.join(',') || undefined}
+          data-highlight={node.id === highlight ? 'true' : undefined}
           className="absolute left-0 top-0"
           style={{ width: TREE_NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
         >
@@ -61,7 +63,7 @@ export function TreeView({ body }: { body: TreeBody }) {
           )}
           <div
             className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
-            style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT }}
+            style={{ width: TREE_NODE_WIDTH, height: TREE_NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}
             title={node.title}
           >
             <span className="truncate">{node.text}</span>

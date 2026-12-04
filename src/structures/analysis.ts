@@ -8,6 +8,7 @@ import { DETECTORS, rankCandidates, viewNamed, type Candidate, type Evidence, ty
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
+import { heapSize } from './heap'
 import { layoutLinked, linkNodeClasses } from './linkedList'
 import { recordSize } from './record'
 import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
@@ -35,6 +36,8 @@ export interface Analysis {
   readonly structureOf: ReadonlyMap<number, number>
   // The Trace-wide tree facts (ticket 16), which the tree Views need to lay out a Step.
   readonly trees: TreeFacts
+  // The classes that have a list node at some Step (linkNodeClasses), which Chip text needs (ticket 17).
+  readonly linkClasses: ReadonlySet<string>
 }
 
 export interface LabelRef {
@@ -129,6 +132,7 @@ const NO_SIZES: Record<ViewId, Size> = {
   array: NO_SIZE,
   stack: NO_SIZE,
   queue: NO_SIZE,
+  heap: NO_SIZE,
   hashMap: NO_SIZE,
   set: NO_SIZE,
   linked: NO_SIZE,
@@ -176,7 +180,8 @@ function analyse(trace: Trace): Analysis {
   const heap = new Map<number, HeapObj>()
   const frames = new Map<number, Frame>()
   const trees = treeFactsOf(trace.steps)
-  const ctx = { heap, nodeClasses: linkNodeClasses(trace.steps), ...trees }
+  const linkClasses = linkNodeClasses(trace.steps)
+  const ctx = { heap, nodeClasses: linkClasses, ...trees }
   // The current roots of each Structure, as of the last Step that changed it.
   const rootsOf = new Map<number, Set<number>>()
 
@@ -226,6 +231,12 @@ function analyse(trace: Trace): Analysis {
         array: maxSize(w.size.array, arraySize(lists.map((obj) => arrayCellCount(obj) + ghostCells))),
         stack: maxSize(w.size.stack, stackSize(sequences.map((obj) => itemCount(obj)))),
         queue: maxSize(w.size.queue, rowsSize(sequences.map((obj) => itemCount(obj)))),
+        heap: maxSize(
+          w.size.heap,
+          heapSize(
+            rootObjs.flatMap((obj) => (obj.t === 'list' ? [{ cells: arrayCellCount(obj) + ghostCells, items: obj.items.length }] : [])),
+          ),
+        ),
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
         set: maxSize(w.size.set, rowsSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
@@ -284,7 +295,7 @@ function analyse(trace: Trace): Analysis {
       size: w.size,
     }
   })
-  return { structures, structureOf, trees }
+  return { structures, structureOf, trees, linkClasses }
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()

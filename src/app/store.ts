@@ -59,6 +59,8 @@ export interface AppState {
   landStep: number | null
   // The URL hash named a share link that could not be read (ticket 26). Cleared by the next run.
   shareLinkRejected: boolean
+  // The node whose Chip the pointer or focus is on, highlighted on its own Card (ticket 17); null when none.
+  hoveredNode: number | null
 }
 
 export type Action =
@@ -83,6 +85,8 @@ export type Action =
   | { type: 'changeJumped'; key: string; direction: Direction }
   | { type: 'shareOpened'; shared: SharedState }
   | { type: 'shareRejected' }
+  // The pointer or focus reached a Chip (or left it, with null): the node it stands for (ticket 17).
+  | { type: 'chipHovered'; id: number | null }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -100,6 +104,7 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     motion: 'step',
     landStep: null,
     shareLinkRejected: false,
+    hoveredNode: null,
   }
 }
 
@@ -141,6 +146,8 @@ export function reducer(state: AppState, action: Action): AppState {
         motion: 'step' as const,
         play: PAUSED,
         landStep: null,
+        // A node id belongs to one run's Trace, so a hover does not carry over to the next run (ticket 17).
+        hoveredNode: null,
       }
       const { outcome } = action
       if (outcome.kind === 'trace') {
@@ -218,6 +225,9 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'cardHiddenToggled':
       return { ...state, cardPrefs: withHiddenToggled(state.cardPrefs, action.key) }
+
+    case 'chipHovered':
+      return state.hoveredNode === action.id ? state : { ...state, hoveredNode: action.id }
     case 'chooseEntry': {
       const count = offeredEntries(state.trace, state.code).length
       if (count === 0) return state

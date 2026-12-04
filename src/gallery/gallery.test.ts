@@ -204,7 +204,26 @@ describe('gallery 10: Level-order BFS (queue of Chips)', () => {
   it('queue is drawn as a queue View (ticket 14)', () => {
     expect(cardsAt('gallery_level_order_bfs', 73).find((c) => c.title === 'queue')?.view).toBe('queue')
   })
-  it.todo('the nodes in the queue are drawn as Chips (ticket 17)')
+  it('the nodes in the queue are drawn as Chips, each standing for a node of the tree (ticket 17)', () => {
+    const store = new TraceStore(loadFixture('gallery_level_order_bfs'))
+    const queueOf = (k: number) => canvasAt(store, k, {}).cards.find((c) => c.title === 'queue')
+    const k = [...Array(store.length).keys()].find((step) => {
+      const body = queueOf(step)?.body
+      return body?.kind === 'queue' && body.rows[0].items.length > 0
+    })
+    expect(k).toBeDefined()
+    const scene = canvasAt(store, k!, {})
+    const queue = scene.cards.find((c) => c.title === 'queue')!
+    const tree = scene.cards.find((c) => c.title === 'root')!
+    if (queue.body.kind !== 'queue' || tree.body.kind !== 'tree') throw new Error('queue or tree View is missing')
+    const nodes = new Map(tree.body.nodes.map((node) => [node.id, node.text]))
+    expect(queue.body.rows[0].items.length).toBeGreaterThan(0)
+    for (const item of queue.body.rows[0].items) {
+      expect(item.kind).toBe('chip')
+      if (item.kind !== 'chip') continue
+      expect(nodes.get(item.id)).toBe(item.text)
+    }
+  })
   it('the tree is drawn as a binary tree (ticket 16)', () => {
     expect(cardsAt('gallery_level_order_bfs', 73).find((c) => c.title === 'root')).toEqual({ title: 'root', view: 'binary', greyed: false })
   })
@@ -224,10 +243,16 @@ describe('gallery 12: Kth largest element (heap)', () => {
   it('nums is an array Card and heap is a Card while the heap fills', () => {
     expect(cardsAt('gallery_kth_largest', 4)).toEqual([
       { title: 'nums', view: 'array', greyed: false },
-      { title: 'heap', view: 'array', greyed: false },
+      { title: 'heap', view: 'heap', greyed: false },
     ])
   })
-  it.todo('heap is drawn as a heap (ticket 19)')
+  it('heap is drawn as a heap: the array, and under it the mirrored tree of the same two items (ticket 19)', () => {
+    const store = new TraceStore(loadFixture('gallery_kth_largest'))
+    const card = canvasAt(store, store.length - 1, {}).cards.find((c) => c.title === 'heap')!
+    if (card.body.kind !== 'heap') throw new Error('heap is not drawn as a heap')
+    expect(card.body.rows[0].cells).toEqual(['5', '6'])
+    expect(card.body.trees[0].nodes.map((node) => node.text)).toEqual(['5', '6'])
+  })
 })
 
 describe('gallery 13: Insertion sort (sliding cells)', () => {

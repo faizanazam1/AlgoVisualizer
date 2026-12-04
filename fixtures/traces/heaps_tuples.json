@@ -1,0 +1,423 @@
+{
+ "code": "# Heaps: tuples as items, and heapq calls that show before and after (ticket 19).\nimport heapq\n\ntasks = []\nheapq.heappush(tasks, (3, \"write\"))\nheapq.heappush(tasks, (1, \"read\"))\nheapq.heappush(tasks, (2, \"test\"))\nfirst = heapq.heappop(tasks)\nheapq.heapreplace(tasks, (5, \"ship\"))\nprint(first, tasks[0])\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": "write"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": "read"
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": "write"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": "read"
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": "write"
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": "test"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": "test"
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": "write"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      },
+      "first": {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": "read"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": "write"
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 5
+        },
+        {
+         "k": "prim",
+         "v": "ship"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 10,
+     "locals": {
+      "tasks": {
+       "k": "ref",
+       "id": 1
+      },
+      "first": {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": "read"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "(1, 'read') (3, 'write')\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [
+   {
+    "func": "<module>",
+    "array": "tasks",
+    "line": 10,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 0
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "tasks",
+    "ops": [
+     "heapq.heappush",
+     "heapq.heappop",
+     "heapq.heapreplace",
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "tasks",
+    "line": 4,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "first",
+    "line": 8,
+    "names": [
+     "tasks"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
+}

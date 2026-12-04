@@ -8,9 +8,11 @@ import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
-import { chainNamesOf, layoutLinked, nodeValueAttrs, type LinkedEdge, type LinkedNode } from './linkedList'
-import { layoutTree, PARENT, type Instance, type NodeSlots, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
+import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './linkedList'
+import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 import { structureChanges } from './changes'
+import { chipTextAt, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
+import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
 import { stringCells, stringItems, stringRefKey, stringStateAt, stringStructuresOf, type StringRun } from './strings'
@@ -29,6 +31,8 @@ export interface ArrayRow {
   readonly id: RowId
   // The items drawn as cells, one per item, then a "…+N" marker when items were dropped.
   readonly cells: readonly string[]
+  // For each item, the Heap id of the node it draws as a Chip (ticket 17), or null for a value drawn as text.
+  readonly chipIds: readonly (number | null)[]
   // How many items there are; a ghost cell (D37) sits at index `count`, just past the last item.
   readonly count: number
   // Index Labels on this row's cells (or at its edges), and slice bands (ticket 12).
@@ -58,6 +62,13 @@ export interface ArrayBody {
   readonly rows: readonly ArrayRow[]
 }
 
+// A heap (ticket 19): each heap's array row, and the same items as its mirrored tree (heap.ts).
+export interface HeapBody {
+  readonly kind: 'heap'
+  readonly rows: readonly ArrayRow[]
+  readonly trees: readonly HeapTreeScene[]
+}
+
 export interface RawBlock {
   readonly id: number
   readonly lines: readonly string[]
@@ -74,6 +85,10 @@ export type Inline =
   | { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'seq'; readonly type: 'list' | 'deque' | 'set'; readonly items: readonly Inline[]; readonly more: number }
   | { readonly kind: 'map'; readonly entries: readonly HashEntry[]; readonly more: number }
+  // A node (an instance) drawn as a Chip: its Heap id and its text (ticket 17).
+  | { readonly kind: 'chip'; readonly id: number; readonly text: string }
+  // A tuple that holds a reference, such as `(node, depth)`, with its items drawn inline (ticket 17).
+  | { readonly kind: 'tuple'; readonly items: readonly Inline[]; readonly more: number }
 
 export interface HashEntry {
   readonly key: string
@@ -168,11 +183,13 @@ export interface CardScene {
   readonly views: readonly { readonly view: ViewId; readonly label: string }[]
   readonly greyed: boolean
   readonly pinned: boolean
+  // The node the pointer hovers, when this Structure holds it: its Card draws it highlighted (ticket 17), or null.
+  readonly highlight: number | null
   // Whether the Structure changed at an earlier or a later Step: enables the "◀ change" and "change ▶" buttons (ticket 24).
   readonly changes: { readonly back: boolean; readonly forward: boolean }
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody
+  readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody
 }
 
 export interface CanvasScene {
@@ -185,69 +202,7 @@ export interface CanvasScene {
 
 export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [] }
 
-const MAX_INLINE_DEPTH = 2 // containers inside containers are drawn inline up to two levels (D28)
-
-// A Heap object as compact text. Containers nest inline up to MAX_INLINE_DEPTH; deeper ones show as "…".
-export function objectText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>, depth: number): string {
-  if (obj.t === 'instance') return `<${obj.cls}>`
-  const shown = (items: string[], truncated: number | undefined) =>
-    truncated === undefined ? items : [...items, `…+${truncated}`]
-  if (depth >= MAX_INLINE_DEPTH) {
-    if (obj.t === 'dict' || obj.t === 'set') return '{…}'
-    return obj.t === 'deque' ? 'deque([…])' : '[…]'
-  }
-  if (obj.t === 'dict') {
-    const entries = obj.entries.map(([k, v]) => `${inlineText(k, heap, depth + 1)}: ${inlineText(v, heap, depth + 1)}`)
-    return `{${shown(entries, obj.truncated).join(', ')}}`
-  }
-  const items = shown(
-    obj.items.map((v) => inlineText(v, heap, depth + 1)),
-    obj.truncated,
-  )
-  if (obj.t === 'set') return items.length === 0 ? 'set()' : `{${items.join(', ')}}`
-  if (obj.t === 'deque') return `deque([${items.join(', ')}])`
-  return `[${items.join(', ')}]`
-}
-
-// A Value as text; a reference shows its object inline (containers) or as its class (instances).
-export function inlineText(value: Value, heap: ReadonlyMap<number, HeapObj>, depth: number): string {
-  if (value.k !== 'ref') return formatValue(value)
-  const obj = heap.get(value.id)
-  return obj ? objectText(obj, heap, depth) : '<not recorded>'
-}
-
-// Containers nest inline up to this level below the Card's own container (ticket 14; D28).
-const MAX_NESTED_LEVEL = 2
-
-// A Value drawn at `level` (the Card's own container is level 0): a container at a level up to MAX_NESTED_LEVEL is a
-// mini View, deeper ones are text. Instances are never inlined; they show their class (Chips are ticket 17).
-export function inlineAt(value: Value, heap: ReadonlyMap<number, HeapObj>, level: number): Inline {
-  if (value.k !== 'ref') return { kind: 'text', text: formatValue(value) }
-  const obj = heap.get(value.id)
-  if (!obj) return { kind: 'text', text: '<not recorded>' }
-  if (obj.t === 'instance') return { kind: 'text', text: `<${obj.cls}>` }
-  if (level > MAX_NESTED_LEVEL) return { kind: 'text', text: objectText(obj, heap, MAX_INLINE_DEPTH) }
-  const more = obj.truncated ?? 0
-  if (obj.t === 'dict') {
-    const entries = obj.entries.map(([k, v]) => ({
-      key: inlineText(k, heap, MAX_INLINE_DEPTH),
-      value: inlineAt(v, heap, level + 1),
-    }))
-    return { kind: 'map', entries, more }
-  }
-  return { kind: 'seq', type: obj.t, items: obj.items.map((v) => inlineAt(v, heap, level + 1)), more }
-}
-
-// A linked list node as text: its values that are not links (ticket 15). Several values show as name=value.
-export function nodeText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>, chain: string | undefined): string {
-  if (obj.t !== 'instance') return objectText(obj, heap, 0)
-  const values = nodeValueAttrs(obj, heap, chain)
-  if (values.length === 0) return obj.cls
-  if (values.length === 1) return inlineText(values[0][1], heap, 1)
-  return values.map(([name, value]) => `${name}=${inlineText(value, heap, 1)}`).join(' ')
-}
-
-function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined): LinkedBody {
+function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined, chip: ChipText): LinkedBody {
   const layout = layoutLinked(members, heap)
   const chains = chainNamesOf(members, heap)
   // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15).
@@ -265,24 +220,12 @@ function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapOb
       const obj = heap.get(node.id)!
       return {
         ...node,
-        text: nodeText(obj, heap, obj.t === 'instance' ? chains.get(obj.cls) : undefined),
+        text: nodeText(obj, heap, obj.t === 'instance' ? chains.get(obj.cls) : undefined, chip),
         labels: labels.get(node.id) ?? [],
       }
     }),
     edges: layout.edges,
   }
-}
-
-// The text of a tree node: its values that are not children and not `parent`, as a linked list node shows its values
-// (ticket 15). A trie node names each value (`is_word=True`), since a bare boolean says nothing about the node.
-function treeNodeText(obj: Instance, slots: NodeSlots, heap: ReadonlyMap<number, HeapObj>): string {
-  const values = Object.entries(obj.attrs).filter(([name, value]) => {
-    const target = value.k === 'ref' ? heap.get(value.id) : undefined
-    return !slots.slots.includes(name) && name !== PARENT && target?.t !== 'instance'
-  })
-  if (values.length === 0) return obj.cls
-  if (slots.kind === 'trie' || values.length > 1) return values.map(([name, value]) => `${name}=${inlineText(value, heap, 1)}`).join(' ')
-  return inlineText(values[0][1], heap, 1)
 }
 
 // What a handle shows above its tree: its class, and its plain attributes, as in `BST (size=3)`.
@@ -298,6 +241,7 @@ function treeBodyAt(
   heap: ReadonlyMap<number, HeapObj>,
   facts: TreeFacts,
   selected: Frame | undefined,
+  chip: ChipText,
 ): TreeBody {
   const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
   const layout = layoutTree(members, ctx, view)
@@ -311,7 +255,7 @@ function treeBodyAt(
     const targets = byId.has(value.id) ? [value.id] : (handleNodes.get(value.id) ?? [])
     for (const id of targets) labels.set(id, [...(labels.get(id) ?? []), name])
   }
-  const textOf = (node: TreeNodePos) => treeNodeText(node.obj, node.slots, heap)
+  const textOf = (node: TreeNodePos) => treeNodeText(node.obj, node.slots, heap, chip)
   const nodes: TreeNodeScene[] = layout.nodes.map((node) => {
     const text = textOf(node)
     const parent = node.obj.attrs[PARENT] as Value | undefined
@@ -341,14 +285,50 @@ function treeBodyAt(
 }
 
 // The record View (ticket 16): one table per instance, its attributes as rows; containers are drawn inline (D28).
-function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, HeapObj>): RecordBody {
+function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, chip: ChipText): RecordBody {
   const tables = members.flatMap((id): RecordTable[] => {
     const obj = heap.get(id)
     if (obj?.t !== 'instance') return []
-    const rows = Object.entries(obj.attrs).map(([name, value]) => ({ name, value: inlineAt(value, heap, 1) }))
+    const rows = Object.entries(obj.attrs).map(([name, value]) => ({ name, value: inlineAt(value, heap, 1, chip) }))
     return [{ id, cls: obj.cls, rows }]
   })
   return { kind: 'record', tables }
+}
+
+// The array rows of the lists among `roots` at Step k (tickets 11 to 13 and 20). The array and heap Views share them.
+function arrayRowsAt(
+  roots: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  marks: ReadonlyMap<RowId, RowMarks>,
+  slides: ReadonlyMap<number, Slide>,
+  k: number,
+  chip: ChipText,
+): ArrayRow[] {
+  const rows: ArrayRow[] = []
+  for (const id of roots) {
+    const obj = heap.get(id)!
+    if (obj.t !== 'list') continue
+    const cells = obj.items.map((v) => inlineText(v, heap, 0, chip))
+    if (obj.truncated !== undefined) cells.push(`…+${obj.truncated}`)
+    const chipIds = obj.items.map((v) => (v.k === 'ref' && heap.get(v.id)?.t === 'instance' ? v.id : null))
+    const row = marks.get(id) ?? NO_ROW_MARKS
+    const slide = slides.get(id) ?? { previous: null, from: [], sorted: [] }
+    rows.push({
+      id,
+      cells,
+      chipIds,
+      count: obj.items.length,
+      labels: row.labels,
+      bands: row.bands,
+      reads: row.reads,
+      writes: row.writes,
+      step: k,
+      previous: slide.previous,
+      from: slide.from,
+      sorted: slide.sorted,
+    })
+  }
+  return rows
 }
 
 function bodyAt(
@@ -361,16 +341,17 @@ function bodyAt(
   trees: TreeFacts,
   k: number,
   slides: ReadonlyMap<number, Slide>,
+  chip: ChipText,
 ): CardScene['body'] {
-  if (view === 'linked') return linkedBody(members, heap, selected)
-  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, selected)
-  if (view === 'record') return recordBodyAt(members, heap)
+  if (view === 'linked') return linkedBody(members, heap, selected, chip)
+  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, selected, chip)
+  if (view === 'record') return recordBodyAt(members, heap, chip)
   if (view === 'stack' || view === 'queue' || view === 'set') {
     const rows = roots.flatMap((id): SeqRow[] => {
       const obj = heap.get(id)!
       const holds = view === 'set' ? obj.t === 'set' : isSequence(obj)
       if (!holds || obj.t === 'instance' || obj.t === 'dict') return []
-      return [{ id, items: obj.items.map((v) => inlineAt(v, heap, 1)), more: obj.truncated ?? 0 }]
+      return [{ id, items: obj.items.map((v) => inlineAt(v, heap, 1, chip)), more: obj.truncated ?? 0 }]
     })
     return { kind: view, rows }
   }
@@ -378,40 +359,24 @@ function bodyAt(
     const maps = roots.flatMap((id) => {
       const obj = heap.get(id)!
       if (obj.t !== 'dict') return []
-      const entries = obj.entries.map(([k, v]) => ({ key: inlineText(k, heap, MAX_INLINE_DEPTH), value: inlineAt(v, heap, 1) }))
+      const entries = obj.entries.map(([k, v]) => ({
+        key: inlineText(k, heap, MAX_INLINE_DEPTH, chip),
+        value: inlineAt(v, heap, 1, chip),
+      }))
       return [{ id, entries, more: obj.truncated ?? 0 }]
     })
     return { kind: 'hashMap', maps }
   }
-  if (view === 'array') {
-    const rows: ArrayRow[] = []
-    for (const id of roots) {
-      const obj = heap.get(id)!
-      if (obj.t !== 'list') continue
-      const cells = obj.items.map((v) => inlineText(v, heap, 0))
-      if (obj.truncated !== undefined) cells.push(`…+${obj.truncated}`)
-      const row = marks.get(id) ?? NO_ROW_MARKS
-      const slide = slides.get(id) ?? { previous: null, from: [], sorted: [] }
-      rows.push({
-        id,
-        cells,
-        count: obj.items.length,
-        labels: row.labels,
-        bands: row.bands,
-        reads: row.reads,
-        writes: row.writes,
-        step: k,
-        previous: slide.previous,
-        from: slide.from,
-        sorted: slide.sorted,
-      })
-    }
-    return { kind: 'array', rows }
+  if (view === 'array') return { kind: 'array', rows: arrayRowsAt(roots, heap, marks, slides, k, chip) }
+  if (view === 'heap') {
+    // A heap is never shaded as sorted: heappush and heappop reorder it, and it is not a sorted list (ticket 19).
+    const rows = arrayRowsAt(roots, heap, marks, slides, k, chip).map((row) => ({ ...row, sorted: [] }))
+    return { kind: 'heap', rows, trees: rows.map(heapTreeOf) }
   }
   const blocks = members.map((id) => {
     const obj = heap.get(id)!
-    if (obj.t !== 'instance') return { id, lines: [objectText(obj, heap, 0)] }
-    const attrs = Object.entries(obj.attrs).map(([name, v]) => `${name} = ${inlineText(v, heap, 1)}`)
+    if (obj.t !== 'instance') return { id, lines: [objectText(obj, heap, 0, chip)] }
+    const attrs = Object.entries(obj.attrs).map(([name, v]) => `${name} = ${inlineText(v, heap, 1, chip)}`)
     return { id, lines: [obj.cls, ...attrs] }
   })
   return { kind: 'raw', blocks }
@@ -435,9 +400,11 @@ function slideOf(store: TraceStore, k: number, id: number, items: readonly Value
 }
 
 // The Cards at Step k, in the order they are drawn, and the hidden ones that can be shown again.
-export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): CanvasScene {
+// `hovered` is the node the pointer is on (a Chip elsewhere, ticket 17): the Card holding it draws it highlighted.
+export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered: number | null = null): CanvasScene {
   const analysis = analysisOf(store)
   const heap = store.heapAt(k)
+  const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses })
   const stack = store.stackAt(k)
   const selected = stack[stack.length - 1]
   const reached = reachableOwners(heap, stack)
@@ -465,6 +432,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
       appearsAt: info.appearsAt,
       title,
       view,
+      highlight: hovered !== null && present.includes(hovered) ? hovered : null,
       views: info.candidates.map((c) => ({ view: c.view, label: VIEW_LABEL[c.view] })),
       greyed: !present.some((id) => reached.has(id)),
       pinned: pref.pinned === true,
@@ -493,6 +461,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
       appearsAt: structure.runs[0].from,
       title: structure.keyVar,
       view: 'array',
+      highlight: null,
       views: [{ view: 'array', label: VIEW_LABEL.array }],
       greyed: !state.present,
       pinned: pref.pinned === true,
@@ -507,7 +476,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
   const slides = new Map<number, Slide>()
   const stringKeys = new Map<string, string>()
   for (const card of pending) {
-    if (card.view !== 'array') continue
+    if (card.view !== 'array' && card.view !== 'heap') continue
     const string = strings.get(card.key)
     if (string) {
       rows.set(card.key, stringItems(string.run))
@@ -530,7 +499,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
     if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows) }
     return {
       ...card,
-      body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected, analysis.trees, k, slides),
+      body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected, analysis.trees, k, slides, chip),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13).
@@ -559,6 +528,7 @@ function stringBodyAt(key: string, run: StringRun, k: number, marks: ReadonlyMap
       {
         id: key,
         cells: stringCells(run),
+        chipIds: Array.from({ length: count }, () => null),
         count,
         labels: row.labels,
         bands: row.bands,

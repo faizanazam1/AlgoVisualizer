@@ -12,9 +12,10 @@
 import type { HeapObj } from '../trace/types'
 import { holdsAsLinkedList, type LinkedContext } from './linkedList'
 import { holdsAsRecord } from './record'
+import { HEAP_NAMES, isHeapUsage } from './heap'
 import { treeShape, type TreeFacts } from './tree'
 
-export type ViewId = 'array' | 'stack' | 'queue' | 'hashMap' | 'set' | 'linked' | 'binary' | 'nary' | 'trie' | 'record' | 'raw'
+export type ViewId = 'array' | 'stack' | 'queue' | 'heap' | 'hashMap' | 'set' | 'linked' | 'binary' | 'nary' | 'trie' | 'record' | 'raw'
 
 export type Tier = 'magic' | 'static' | 'runtime' | 'name' | 'default' | 'fallback'
 
@@ -24,6 +25,7 @@ export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   array: 'Array',
   stack: 'Stack',
   queue: 'Queue',
+  heap: 'Heap',
   hashMap: 'Hash map',
   set: 'Set',
   linked: 'Linked list',
@@ -108,6 +110,13 @@ export const DETECTORS: readonly Detector[] = [
       isQueueUsage(ops) ? 'static' : deque ? 'runtime' : namedAny(names, QUEUE_NAMES) ? 'name' : null,
   },
   {
+    // A list used with heapq is a heap (ticket 19; D34). A heapq call is static evidence; the name hints heap and pq are the
+    // fallback. Any list fits, as it does an array, and the rank puts the heap ahead of the array.
+    view: 'heap',
+    fits: ({ members }) => members.length > 0 && members.every((m) => m.t === 'list'),
+    tierOf: ({ ops, names }) => (isHeapUsage(ops) ? 'static' : namedAny(names, HEAP_NAMES) ? 'name' : null),
+  },
+  {
     // A list of lists is an array of lists here; the grid View takes over those once it exists (ticket 21).
     view: 'array',
     fits: ({ members }) => members.length > 0 && members.every((m) => m.t === 'list'),
@@ -151,6 +160,7 @@ export function viewNamed(text: string): ViewId | null {
   if (words === 'array') return 'array'
   if (words === 'stack') return 'stack'
   if (words === 'queue') return 'queue'
+  if (words === 'heap') return 'heap'
   if (words === 'hash map') return 'hashMap'
   if (words === 'set') return 'set'
   if (words === 'raw' || words === 'raw value') return 'raw'

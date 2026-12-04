@@ -1,6 +1,6 @@
 # 17: Chips for containers that hold nodes
 
-Status: ready-for-agent
+Status: done
 Blocked by: 14, 16
 Stage: 3
 
@@ -10,12 +10,12 @@ A container holding nodes (a BFS queue of tree nodes, a set of visited nodes, a 
 
 ## Acceptance criteria
 
-- [ ] Containers of nodes are separate Structures from the nodes' Structure.
-- [ ] Each node reference is drawn as a Chip showing the node's value.
-- [ ] Hovering a Chip highlights the matching node on its own Card; no arrows between Cards.
-- [ ] Works for queues, stacks, lists, sets, dict values, tuple items (`(node, depth)`) and record attributes.
-- [ ] Gallery program added with Scene tests: level-order BFS over a binary tree.
-- [ ] Vitest through the app store covers Structure separation and the Chip-to-node mapping in the Scene.
+- [x] Containers of nodes are separate Structures from the nodes' Structure.
+- [x] Each node reference is drawn as a Chip showing the node's value.
+- [x] Hovering a Chip highlights the matching node on its own Card; no arrows between Cards.
+- [x] Works for queues, stacks, lists, sets, dict values, tuple items (`(node, depth)`) and record attributes.
+- [x] Gallery program added with Scene tests: level-order BFS over a binary tree.
+- [x] Vitest through the app store covers Structure separation and the Chip-to-node mapping in the Scene.
 
 ## References
 

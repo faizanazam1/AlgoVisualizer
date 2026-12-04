@@ -16,7 +16,8 @@ const EDGE_STYLE: Readonly<Record<LinkKind, { stroke: string; dash?: string }>> 
   other: { stroke: '#7c3aed', dash: '2 3' },
 }
 
-export function LinkedListView({ body }: { body: LinkedBody }) {
+// `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): it is drawn with a thick outline.
+export function LinkedListView({ body, highlight }: { body: LinkedBody; highlight: number | null }) {
   return (
     <div
       data-testid="linked-list"
@@ -51,6 +52,7 @@ export function LinkedListView({ body }: { body: LinkedBody }) {
           data-testid="node"
           data-id={node.id}
           data-labels={node.labels.join(',') || undefined}
+          data-highlight={node.id === highlight ? 'true' : undefined}
           className="absolute left-0 top-0"
           style={{ width: NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
         >
@@ -65,7 +67,7 @@ export function LinkedListView({ body }: { body: LinkedBody }) {
           )}
           <div
             className="flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
-            style={{ width: NODE_WIDTH, height: NODE_HEIGHT }}
+            style={{ width: NODE_WIDTH, height: NODE_HEIGHT, outline: node.id === highlight ? '3px solid #4f46e5' : undefined, outlineOffset: 2 }}
             title={node.text}
           >
             <span className="truncate">{node.text}</span>

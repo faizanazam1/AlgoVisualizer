@@ -58,7 +58,9 @@ describe('grouping and merging (ADR-0001)', () => {
     const scene = sceneAtEnd('structures_nodes_in_list')
     expect(scene.canvas.cards.map((c) => c.title)).toEqual(['first', 'nodes'])
     const nodes = cardByKey(scene, '<module>::nodes')
-    expect(nodes.body.kind === 'array' && rowsOf(nodes.body)).toEqual([{ id: 3, cells: ['<Node>', '<Node>'] }])
+    // Each node is a Chip showing its value (ticket 17), standing for the node with that Heap id.
+    expect(nodes.body.kind === 'array' && rowsOf(nodes.body)).toEqual([{ id: 3, cells: ['1', '2'] }])
+    expect(nodes.body.kind === 'array' && nodes.body.rows[0].chipIds).toEqual([1, 2])
   })
 
   it('containers of containers are one Card: a grid of lists, and a defaultdict of a list', () => {

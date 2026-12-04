@@ -4,8 +4,10 @@ import type { Dispatch } from 'react'
 import type { CanvasScene, CardScene } from '../structures/cards'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
+import { ChipHoverContext } from '../views/chipHover'
 import { ArrayView } from '../views/ArrayView'
 import { HashMapView } from '../views/HashMapView'
+import { HeapView } from '../views/HeapView'
 import { LinkedListView } from '../views/LinkedListView'
 import { QueueView } from '../views/QueueView'
 import { RawView } from '../views/RawView'
@@ -15,10 +17,12 @@ import { SetView } from '../views/SetView'
 import { StackView } from '../views/StackView'
 
 // The body of a Card, drawn in its View (DESIGN.md section 7).
-function BodyView({ body }: { body: CardScene['body'] }) {
+function BodyView({ body, highlight }: { body: CardScene['body']; highlight: number | null }) {
   switch (body.kind) {
     case 'array':
       return <ArrayView body={body} />
+    case 'heap':
+      return <HeapView body={body} />
     case 'stack':
       return <StackView body={body} />
     case 'queue':
@@ -28,13 +32,13 @@ function BodyView({ body }: { body: CardScene['body'] }) {
     case 'hashMap':
       return <HashMapView body={body} />
     case 'linked':
-      return <LinkedListView body={body} />
+      return <LinkedListView body={body} highlight={highlight} />
     case 'tree':
-      return <TreeView body={body} />
+      return <TreeView body={body} highlight={highlight} />
     case 'record':
-      return <RecordView body={body} />
+      return <RecordView body={body} highlight={highlight} />
     case 'raw':
-      return <RawView body={body} />
+      return <RawView body={body} highlight={highlight} />
   }
 }
 
@@ -115,7 +119,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
         className="overflow-auto p-2"
         style={{ width: card.size.width, height: card.size.height, maxWidth: '100%' }}
       >
-        <BodyView body={card.body} />
+        <BodyView body={card.body} highlight={card.highlight} />
       </div>
     </section>
   )
@@ -126,32 +130,41 @@ export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Di
     return <p className="text-sm text-neutral-500">Structures appear here as the code builds them.</p>
   }
   const drawsArrays = canvas.cards.some((card) => card.body.kind === 'array')
+  const drawsHeaps = canvas.cards.some((card) => card.body.kind === 'heap')
   return (
-    <div className="flex flex-col gap-3">
-      {canvas.cards.map((card) => (
-        <CardView key={card.key} card={card} dispatch={dispatch} />
-      ))}
-      {drawsArrays && (
-        <p data-testid="sort-note" className="text-xs text-neutral-600 dark:text-neutral-400">
-          Built-in sorts such as sorted() and list.sort() happen in one Step, so they are not animated. Shaded cells already hold
-          their final value and never change again.
-        </p>
-      )}
-      {canvas.hidden.length > 0 && (
-        <div data-testid="hidden-cards" className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-          <span>Hidden:</span>
-          {canvas.hidden.map((card) => (
-            <button
-              key={card.key}
-              type="button"
-              onClick={() => dispatch({ type: 'cardHiddenToggled', key: card.key })}
-              className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-800"
-            >
-              Show {card.title}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <ChipHoverContext.Provider value={(id) => dispatch({ type: 'chipHovered', id })}>
+      <div className="flex flex-col gap-3">
+        {canvas.cards.map((card) => (
+          <CardView key={card.key} card={card} dispatch={dispatch} />
+        ))}
+        {drawsArrays && (
+          <p data-testid="sort-note" className="text-xs text-neutral-600 dark:text-neutral-400">
+            Built-in sorts such as sorted() and list.sort() happen in one Step, so they are not animated. Shaded cells already hold
+            their final value and never change again.
+          </p>
+        )}
+        {drawsHeaps && (
+          <p data-testid="heap-note" className="text-xs text-neutral-600 dark:text-neutral-400">
+            heapq calls such as heappush and heappop happen in one Step, so a heap is drawn before and after each call, not while it
+            runs.
+          </p>
+        )}
+        {canvas.hidden.length > 0 && (
+          <div data-testid="hidden-cards" className="flex flex-wrap items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+            <span>Hidden:</span>
+            {canvas.hidden.map((card) => (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => dispatch({ type: 'cardHiddenToggled', key: card.key })}
+                className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 dark:hover:bg-neutral-800"
+              >
+                Show {card.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </ChipHoverContext.Provider>
   )
 }

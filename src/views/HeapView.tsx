@@ -1,0 +1,70 @@
+// The heap View (DESIGN.md sections 6, 7 and 10; ticket 19): the list drawn as an array, and under it the same items as a
+// binary tree that mirrors it (item i's children at 2i+1 and 2i+2). Hovering a cell highlights its tree node, and hovering
+// a node highlights its cell. The link is local to the heap; a Chip in a cell or node still reports to the canvas (ticket 17).
+import { useState } from 'react'
+import type { ArrayRow, HeapBody } from '../structures/cards'
+import { HEAP_GAP, HEAP_NODE_HEIGHT, HEAP_NODE_WIDTH, type HeapTreeScene } from '../structures/heap'
+import { ROW_GAP, TRANSITION_MS } from '../structures/layout'
+import { ArrayRowView } from './ArrayView'
+import { ChipView } from './ChipView'
+
+const TRANSITION = `transform ${TRANSITION_MS}ms`
+
+export function HeapView({ body }: { body: HeapBody }) {
+  return (
+    <div className="flex flex-col" style={{ gap: ROW_GAP }}>
+      {body.rows.map((row, r) => (
+        <HeapRowView key={row.id} row={row} tree={body.trees[r]} />
+      ))}
+    </div>
+  )
+}
+
+function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
+  const [hovered, setHovered] = useState<number | null>(null)
+  return (
+    <div data-testid="heap" data-id={row.id} className="flex flex-col" style={{ gap: HEAP_GAP }}>
+      <ArrayRowView row={row} hovered={hovered} onHover={setHovered} />
+      <div data-testid="heap-tree" className="relative" style={{ width: tree.width, height: tree.height }}>
+        <svg aria-hidden="true" width={tree.width} height={tree.height} className="absolute left-0 top-0 overflow-visible">
+          {tree.edges.map((edge) => (
+            <path
+              key={`${edge.from}-${edge.to}`}
+              data-testid="heap-edge"
+              d={edge.d}
+              fill="none"
+              stroke="#404040"
+              strokeWidth={1.5}
+            />
+          ))}
+        </svg>
+        {tree.nodes.map((node) => (
+          <div
+            key={node.index}
+            data-testid="heap-node"
+            data-index={node.index}
+            data-hover={hovered === node.index ? 'true' : undefined}
+            title={node.text}
+            onMouseEnter={() => setHovered(node.index)}
+            onMouseLeave={() => setHovered(null)}
+            className="absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded border border-neutral-500 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            style={{
+              width: HEAP_NODE_WIDTH,
+              height: HEAP_NODE_HEIGHT,
+              transform: `translate(${node.x}px, ${node.y}px)`,
+              transition: TRANSITION,
+              outline: hovered === node.index ? '3px solid #2563eb' : undefined,
+              outlineOffset: 2,
+            }}
+          >
+            {node.chipId !== null ? (
+              <ChipView id={node.chipId} text={node.text} />
+            ) : (
+              <span className="truncate">{node.text}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

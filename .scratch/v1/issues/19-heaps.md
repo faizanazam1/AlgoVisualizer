@@ -1,6 +1,6 @@
 # 19: Heaps
 
-Status: ready-for-agent
+Status: done
 Blocked by: 14, 16
 Stage: 4
 
@@ -10,12 +10,12 @@ A list used with `heapq` drawn as a heap: the array and a mirrored binary tree, 
 
 ## Acceptance criteria
 
-- [ ] Any list passed to a `heapq.*` function is detected as a heap (static usage, top priority after `# viz:`); name hints `heap`/`pq` as a fallback.
-- [ ] Heap View: array plus mirrored tree (index i's children at 2i+1, 2i+2); hovering a cell highlights its tree node and the reverse.
-- [ ] Tuple items like `(priority, item)` shown inline in both halves.
-- [ ] `heapq.*` calls are single Steps showing before/after (D12); the UI says so.
-- [ ] Gallery program added with Scene tests: kth largest element with `heapq`.
-- [ ] Vitest through the app store covers detection and the array/tree mapping.
+- [x] Any list passed to a `heapq.*` function is detected as a heap (static usage, top priority after `# viz:`); name hints `heap`/`pq` as a fallback.
+- [x] Heap View: array plus mirrored tree (index i's children at 2i+1, 2i+2); hovering a cell highlights its tree node and the reverse.
+- [x] Tuple items like `(priority, item)` shown inline in both halves.
+- [x] `heapq.*` calls are single Steps showing before/after (D12); the UI says so.
+- [x] Gallery program added with Scene tests: kth largest element with `heapq`.
+- [x] Vitest through the app store covers detection and the array/tree mapping.
 
 ## References
 
