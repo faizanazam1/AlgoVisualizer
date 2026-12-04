@@ -1,6 +1,6 @@
 # 42: For-loop targets in derived Index bindings
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

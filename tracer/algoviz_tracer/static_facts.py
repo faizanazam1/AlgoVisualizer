@@ -229,6 +229,27 @@ class _Facts(ast.NodeVisitor):
             self._record_assignment(node.target, node.value, node.lineno)
             self.visit(node.value)
 
+    def visit_For(self, node: ast.For) -> None:
+        self._record_range_target(node)
+        self.generic_visit(node)
+
+    def _record_range_target(self, node: ast.For) -> None:
+        """`for j in range(lo, hi[, step])` binds j to the names in lo only (ticket 42; D57).
+
+        The upper bound is a length, not an index, so it is never linked. `range(hi)` has a literal lower bound 0 and
+        records nothing, and so does any lower bound that uses no names (`range(0, n)`). Other iterables record nothing.
+        """
+        call = node.iter
+        if not (isinstance(node.target, ast.Name) and isinstance(call, ast.Call)):
+            return
+        if not (isinstance(call.func, ast.Name) and call.func.id == "range" and len(call.args) in (2, 3)):
+            return
+        if any(isinstance(arg, ast.Starred) for arg in call.args):
+            return
+        lower = call.args[0]
+        if _index_names(lower, array=""):
+            self._add_assignment(node.target.id, lower, node.lineno)
+
     def visit_TypeAlias(self, node: ast.TypeAlias) -> None:
         # `type X[T] = list[T]` is entirely a type expression.
         return

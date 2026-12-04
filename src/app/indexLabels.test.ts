@@ -131,6 +131,18 @@ describe('Index Labels on the Card of the array they index (D37)', () => {
     const later = stepWhere(state, (frame, k) => frame.func === 'window_sum' && frame.line === 3 && k > onLine)
     expect(rowOf(cardByKey(sceneAt(state, later).canvas, '<module>::nums')).bands).toEqual([])
   })
+
+  it('a for-loop target over range(i, n) gets its Index Label (ticket 42): j is a Label, and n, the length, is not', () => {
+    const state = openTrace(loadFixture('labels_for_range'))
+    const k = stepWhere(state, (frame) => frame.func === 'window' && frame.line === 4 && intOf(frame, 'j') === 3)
+    const row = rowOf(cardByKey(sceneAt(state, k).canvas, 'window::nums'))
+    // i = 2 is linked to j through the loop, so both are Labels; n = 5 would be an end-edge Label if it were linked.
+    expect([...row.labels].sort((a, b) => a.name.localeCompare(b.name))).toEqual([
+      { name: 'i', value: 2, cell: 2, text: 'i' },
+      { name: 'j', value: 3, cell: 3, text: 'j' },
+    ])
+    expect(row.labels.some((label) => label.name === 'n')).toBe(false)
+  })
 })
 
 describe('read highlights on the current line (D18, D37)', () => {

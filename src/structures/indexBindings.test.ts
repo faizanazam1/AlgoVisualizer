@@ -73,6 +73,16 @@ describe('derived Index bindings (D57)', () => {
     expect(pairs(facts)).toEqual(['mid@nums', 'lo@nums', 'hi@nums'])
   })
 
+  it('a for-loop target over range(lo, hi) takes the lower bound only (ticket 42): j gets i, and n gets nothing', () => {
+    // The tracer's facts for `for j in range(i, n): arr[j]`: j is linked to i, and n (the length) is not linked to j.
+    const facts: Facts = {
+      indexBindings: [bind('f', 'j', 'arr', 3)],
+      assignments: [assign('f', 'j', 2, ['i'])],
+    }
+    expect(pairs(facts)).toEqual(['j@arr', 'i@arr'])
+    expect(pairs(facts)).not.toContain('n@arr')
+  })
+
   it('a derived binding keeps the dimension and kind of the binding it came from', () => {
     const facts: Facts = {
       indexBindings: [bind('f', 'r', 'grid', 2, 'index', 0), bind('f', 'lo', 'arr', 3, 'slice')],
