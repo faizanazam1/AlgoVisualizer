@@ -17,6 +17,7 @@ import { gridMatrixAt, gridSizeOf, intKeyCells, pairItemsOf, pairsInside } from 
 import { indexBindingsOf, labelLinesOf } from './indexBindings'
 import { graphRuleOf, type GraphRule } from './graph'
 import { graphLayoutOf, type GraphPlan } from './graphLayout'
+import { memberIdsOf, MODULE_FUNC } from './graphMarks'
 import { roomsOf, type StructureRoom } from './rooms'
 import { maxRoom, NO_ROOM, tagWidth } from './tags'
 
@@ -42,6 +43,9 @@ export interface StructureInfo {
   // The key of the grid Structure this set, queue or stack is drawn on as the visited overlay (ticket 22), when its pairs
   // are cells of that grid at every Step of its lifetime. Undefined otherwise.
   readonly overlayOn?: string
+  // The key of the graph Structure whose vertices this set, dict or queue marks (ticket 64): visited for a set or hash map,
+  // queued for a queue. It keeps its own Card. Undefined otherwise.
+  readonly graphOn?: string
   // Forced Views (`# viz:`, ticket 23) that cannot take effect for this Structure: one warning each, for its Card.
   readonly warnings: readonly string[]
   // The graph layout of this Structure (ticket 52), when a graph shape holds at every Step of its lifetime. Undefined otherwise.
@@ -149,6 +153,8 @@ interface Working {
   labels: Set<string>
   // The (function, variable) pairs, as labelKey keys them, under which a Label of this Structure is a local (ticket 37).
   labelIn: Set<string>
+  // The functions (Frames) a Label of this Structure is a local of, over the lifetime (ticket 64: the frame a graph overlay needs).
+  funcs: Set<string>
   // The (function, variable) pairs of the locals that point straight at a member (ticket 14: usage is per variable).
   refs: Map<string, LabelRef>
   // The Heap object types among the members, over the lifetime (a deque is a runtime shape, ticket 14).
@@ -241,6 +247,7 @@ function analyse(trace: Trace): Analysis {
     appearsAt: -1,
     labels: new Set<string>(),
     labelIn: new Set<string>(),
+    funcs: new Set<string>(),
     refs: new Map<string, LabelRef>(),
     kinds: new Set<string>(),
     nodes: false,
@@ -291,6 +298,7 @@ function analyse(trace: Trace): Analysis {
       w.fallbackLabel ??= owner
       w.labels.add(owner.name)
       w.labelIn.add(labelKey(owner.func, owner.name))
+      w.funcs.add(owner.func)
     }
 
     // The Structures that changed: their roots, which Candidates still hold, and their sizes at this Step.
@@ -370,6 +378,7 @@ function analyse(trace: Trace): Analysis {
         const w = work[s]
         w.labels.add(name)
         w.labelIn.add(labelKey(frame.func, name))
+        w.funcs.add(frame.func)
         w.refs.set(labelKey(frame.func, name), { func: frame.func, name })
         if (!w.rootLabel && !KEY_SKIPPED.has(name) && rootsOf.get(s)!.has(value.id)) w.rootLabel = { func: frame.func, name }
       }
@@ -493,6 +502,26 @@ function analyse(trace: Trace): Analysis {
   }
 
   const overlayOns = new Map<number, string | undefined>(ordered.map((s) => [s, overlayTarget(s)]))
+  // The graph overlays (ticket 64): a set, dict or queue whose members are a graph's vertices. A graph in the same function as
+  // the Structure, or in the module Frame (visible from every Frame), is a candidate; one in the same function is tried first,
+  // then the first to appear, as the grid overlay does (ticket 50). Graphs themselves and grid overlays are never graph overlays.
+  const graphOns = new Map<number, string>()
+  if (graphOf.size > 0) {
+    const sameFrame = (a: number, b: number) => [...work[a].funcs].some((func) => work[b].funcs.has(func))
+    for (const s of ordered) {
+      const top = candidatesOf.get(s)![0]?.view
+      if (graphOf.has(s) || overlayOns.get(s) !== undefined) continue
+      if (top !== 'set' && top !== 'hashMap' && top !== 'queue') continue
+      const targets = ordered.filter(
+        (g) => g !== s && graphOf.has(g) && (sameFrame(s, g) || work[s].funcs.has(MODULE_FUNC) || work[g].funcs.has(MODULE_FUNC)),
+      )
+      if (targets.length === 0) continue
+      targets.sort((a, b) => Number(!sameFrame(s, a)) - Number(!sameFrame(s, b)))
+      const life = lifetimeFrom(trace.steps, members[s], facts, work[s].labels)
+      const g = targets.find((t) => overlaysGraph(life, graphOf.get(t)!.plan, work[t].appearsAt, trace.steps.length))
+      if (g !== undefined) graphOns.set(s, keys.get(g)!.key)
+    }
+  }
   const structures: StructureInfo[] = ordered.map((s) => {
     const w = work[s]
     const { key, keyVar } = keys.get(s)!
@@ -514,6 +543,7 @@ function analyse(trace: Trace): Analysis {
       size: { ...w.size, graph: graphOf.get(s)?.plan.layout.size ?? NO_SIZE },
       warnings: [...new Set(warnings)],
       ...(overlayOn !== undefined ? { overlayOn } : {}),
+      ...(graphOns.has(s) ? { graphOn: graphOns.get(s)! } : {}),
       ...(graphOf.has(s) ? { graph: graphOf.get(s)!.plan } : {}),
       room: rooms[s],
     }
@@ -521,6 +551,28 @@ function analyse(trace: Trace): Analysis {
   // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.
   const holds = (fact: MagicFact) => ordered.some((s) => appliesTo(fact, work[s].labels, work[s].labelIn))
   return { structures, structureOf, trees, linkClasses, graphClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
+}
+
+// Whether a set, dict or queue overlays a graph (ticket 64): at every Step where the graph exists (from `graphAppears`), each
+// member the Structure holds is one of the graph's vertices over its lifetime (its layout's places), and some Step holds one.
+// `life` is the Structure's own lifetime; each Shape holds from its Step to the Step before the next one.
+function overlaysGraph(life: Lifetime, plan: GraphPlan, graphAppears: number, steps: number): boolean {
+  const vertices = new Set(plan.layout.places.map((place) => place.id))
+  let linked = false
+  for (let i = 0; i < life.shapes.length; i++) {
+    const last = i + 1 < life.shapes.length ? life.at[i + 1] - 1 : steps - 1
+    if (last < graphAppears) continue
+    const shape = life.shapes[i]
+    for (const root of shape.roots) {
+      const ids = memberIdsOf(root, plan.kind, shape.ctx.heap)
+      if (ids === null) return false
+      for (const id of ids) {
+        if (id === null || !vertices.has(id)) return false
+        linked = true
+      }
+    }
+  }
+  return linked
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()
@@ -539,6 +591,8 @@ export function analysisOf(store: TraceStore): Analysis {
 export interface Lifetime {
   readonly shapes: readonly Shape[]
   readonly labels: ReadonlySet<string>
+  // The Step of each Shape (ticket 64): a Shape holds from its Step until the next one.
+  readonly at: readonly number[]
 }
 
 // The Trace-wide facts a Shape carries besides its Heap (the same for every Step of the Trace).
@@ -553,7 +607,9 @@ function lifetimeFrom(steps: readonly Step[], members: readonly number[], facts:
   const frames = new Map<number, Frame>()
   const names = new Set<string>()
   const shapes: Shape[] = []
-  for (const step of steps) {
+  const at: number[] = []
+  for (let k = 0; k < steps.length; k++) {
+    const step = steps[k]
     let changed = false
     for (const [key, obj] of Object.entries(step.heapDelta)) {
       heap.set(Number(key), obj)
@@ -580,14 +636,15 @@ function lifetimeFrom(steps: readonly Step[], members: readonly number[], facts:
       roots: roots.map((id) => own.get(id)!),
       ctx: { heap: own, ...facts },
     })
+    at.push(k)
   }
-  return { shapes, labels: labels ?? names }
+  return { shapes, labels: labels ?? names, at }
 }
 
 export function lifetimeOf(store: TraceStore, index: number): Lifetime {
   const analysis = analysisOf(store)
   const info = analysis.structures.find((s) => s.index === index)
-  if (info === undefined) return { shapes: [], labels: new Set<string>() }
+  if (info === undefined) return { shapes: [], labels: new Set<string>(), at: [] }
   const facts = { nodeClasses: analysis.linkClasses, classes: analysis.trees.classes, handleClasses: analysis.trees.handleClasses }
   return lifetimeFrom(store.trace.steps, info.members, facts)
 }

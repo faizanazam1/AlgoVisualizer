@@ -36,6 +36,12 @@ function collect(body: CardScene['body'], found: Set<LegendMark>): void {
       if (body.writes.length > 0) found.add('write')
       for (const overlay of body.overlays) found.add(overlay.kind)
       return
+    case 'graph':
+      for (const vertex of body.vertices) {
+        if (vertex.visited) found.add('visited')
+        if (vertex.queued) found.add('queued')
+      }
+      return
     default:
       return
   }
@@ -47,7 +53,8 @@ function collect(body: CardScene['body'], found: Set<LegendMark>): void {
 // can add a mark, and stops once every mark the program can draw is found. A read or a band is drawn only on a line
 // with a subscript (of the innermost Frame, which is selected by default); a write, a sorted cell, a visited or queued
 // pair and a changed string only at a Step where its Structure changes (structureChanges). The cell marks need an array,
-// heap or grid Card, or an indexed string; a sorted cell a list that some Step rearranges; a band needs a slice without a step, and visited and queued an overlay.
+// heap or grid Card, or an indexed string; a sorted cell a list that some Step rearranges; a band needs a slice without a step;
+// visited and queued need a grid overlay or a graph overlay (ticket 64), and a graph's marks also change when its vertices do.
 export function legendMarksOf(store: TraceStore): readonly LegendMark[] {
   const cached = cache.get(store)
   if (cached) return cached
@@ -68,10 +75,15 @@ export function legendMarksOf(store: TraceStore): readonly LegendMark[] {
       if (info.overlayOn !== undefined) possible.add(info.candidates[0]?.view === 'set' ? 'visited' : 'queued')
     }
   }
+  // A graph overlay (ticket 64) marks its graph's vertices: visited for a set or dict, queued for a queue. It can be the only mark.
+  const overlaid = analysis.structures.filter((info) => info.graphOn !== undefined)
+  for (const info of overlaid) possible.add(info.candidates[0]?.view === 'queue' ? 'queued' : 'visited')
 
   const changes = structureChanges(store)
   const steps = new Set<number>()
-  for (const key of [...marked.map((info) => info.key), ...strings.map((s) => s.key)]) {
+  // A graph overlay's marks change with its Structure and with the graph's vertices (a vertex drawn later shows a mark).
+  const changing = [...marked.map((info) => info.key), ...overlaid.flatMap((info) => [info.key, info.graphOn!]), ...strings.map((s) => s.key)]
+  for (const key of changing) {
     for (const k of changes.get(key) ?? []) steps.add(k)
   }
   const lines = new Set(subscripts.map((sub) => `${sub.func}:${sub.line}`))

@@ -35,6 +35,11 @@ describe('legendMarksOf', () => {
     expect(marksOf('grids_overlay_bfs')).toEqual(expect.arrayContaining(['visited', 'queued']))
   })
 
+  // Ticket 64: the graph BFS's dist and queue mark its vertices, and no grid or array is needed for the marks.
+  it('finds visited and queued in the BFS over a graph (ticket 64)', () => {
+    expect(marksOf('gallery_shortest_path_bfs')).toEqual(['current', 'visited', 'queued'])
+  })
+
   it('finds only the current line where nothing is drawn with a mark', () => {
     expect(marksOf('gallery_reverse_linked_list')).toEqual(['current'])
   })
@@ -63,6 +68,12 @@ function fullWalk(store: TraceStore): LegendMark[] {
       add('read', body.reads.length > 0)
       add('write', body.writes.length > 0)
       for (const overlay of body.overlays) found.add(overlay.kind)
+    }
+    if (body.kind === 'graph') {
+      for (const vertex of body.vertices) {
+        add('visited', vertex.visited)
+        add('queued', vertex.queued)
+      }
     }
   }
   for (let k = 0; k < store.length; k++) {
