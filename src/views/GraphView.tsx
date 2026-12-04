@@ -15,6 +15,7 @@ const HALF = GRAPH_VERTEX_SIZE / 2
 // `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): its vertex is drawn with a thick outline.
 export function GraphView({ body, highlight }: { body: GraphBody; highlight: number | null }) {
   const markerId = `arrow-${useId().replace(/:/g, '')}`
+  const exploredMarkerId = `${markerId}-explored`
   return (
     <div data-testid="graph" className="relative" style={{ width: body.width, height: body.height }}>
       <svg
@@ -27,6 +28,9 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
           <marker id={markerId} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
             <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
           </marker>
+          <marker id={exploredMarkerId} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" style={{ fill: 'var(--color-accent)' }} />
+          </marker>
         </defs>
         {body.edges.map((edge) => (
           <path
@@ -34,11 +38,13 @@ export function GraphView({ body, highlight }: { body: GraphBody; highlight: num
             data-testid="graph-edge"
             data-edge={edge.id}
             data-mutual={edge.mutual ? 'true' : undefined}
+            data-explored={edge.explored ? 'true' : undefined}
             d={edge.d}
             fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            markerEnd={edge.mutual ? undefined : `url(#${markerId})`}
+            stroke={edge.explored ? undefined : 'currentColor'}
+            style={edge.explored ? { stroke: 'var(--color-accent)' } : undefined}
+            strokeWidth={edge.explored ? 2.5 : 1.5}
+            markerEnd={edge.mutual ? undefined : `url(#${edge.explored ? exploredMarkerId : markerId})`}
           />
         ))}
       </svg>

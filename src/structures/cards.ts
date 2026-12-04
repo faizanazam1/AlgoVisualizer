@@ -1,7 +1,7 @@
 // The Cards drawn at one Step (DESIGN.md sections 5 and 10; tickets 11 and 12). Pure: it reads the whole-Trace
 // analysis (analysis.ts) and the Step's heap and Frames, and returns a plain, serialisable description for the views.
 import { formatValue } from '../app/format'
-import type { Frame, HeapObj, Value } from '../trace/types'
+import type { Frame, ForLoop, HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { DETECTORS, VIEW_LABEL, type ShapeContext, type ViewId } from './detect'
 import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
@@ -20,6 +20,7 @@ import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { indexBindingsOf, labelLinesOf, type IndexBinding } from './indexBindings'
 import { edgeGeometry, graphEdgesOf, graphStepOf, SELF_LOOP_SIZE, selfLoopGeometry, weightPillOf, type GraphPlan } from './graphLayout'
+import { exploredEdgeOf } from './explored'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
@@ -200,6 +201,8 @@ export interface GraphEdgeScene {
   readonly weight: string | null
   // The weight's pill (ticket 67): its box in the Card, or null when there is no weight.
   readonly pill: Box | null
+  // The edge the Selected Frame's loop is walking along (ticket 66, explored.ts): drawn in the accent colour, thicker.
+  readonly explored: boolean
 }
 
 export interface GraphBody {
@@ -381,7 +384,7 @@ function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, Heap
 // Trace, and the arrows between them. A node graph labels a vertex with the Selected Frame's variables that point at its node
 // (D27). An adjacency dict or list labels the vertex whose key is the value of a Selected Frame variable that subscripts the
 // graph (`graph[node]`, an Index binding, D57); those names are left out of the Value strip, as index Labels are (D37).
-// Returns the names drawn that way, for the caller.
+// Returns the names drawn that way, for the caller. The edge the Selected Frame's loop walks along is explored (ticket 66).
 function graphBodyAt(
   plan: GraphPlan,
   roots: readonly number[],
@@ -391,10 +394,14 @@ function graphBodyAt(
   labelFrame: Frame | undefined,
   moduleFrame: Frame | undefined,
   bindings: readonly IndexBinding[],
+  selected: Frame,
+  loops: readonly ForLoop[],
 ): { body: GraphBody; labelled: string[] } {
   const step = graphStepOf(plan.kind, roots.map((id) => heap.get(id)!), present, heap)
   const places = new Map(plan.layout.places.map((p) => [p.id, p] as const))
   const order = new Map(plan.layout.places.map((p, i) => [p.id, i] as const))
+  const edgeList = graphEdgesOf(step, order)
+  const exploredId = exploredEdgeOf({ kind: plan.kind, selected, moduleFrame, loops, heap, roots, edges: edgeList })
   const vertexIds = step.vertices.filter((id) => places.has(id))
   const drawn = new Set(vertexIds)
   const presentSet = new Set(present)
@@ -429,13 +436,13 @@ function graphBodyAt(
     const text = obj === undefined ? id : graphNodeText(obj, heap, facts)
     return { id, node, x: place.x, y: place.y, side: place.side, text, labels: labels.get(id) ?? [] }
   })
-  const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
+  const edges: GraphEdgeScene[] = edgeList.map((edge) => {
     const geometry =
       edge.from === edge.to
         ? selfLoopGeometry(places.get(edge.from)!, plan.layout.loops.get(edge.from) ?? SELF_LOOP_SIZE)
         : edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
     const pill = edge.weight === null ? null : weightPillOf(plan.layout, edge.from, edge.to, edge.weight)
-    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill }
+    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill, explored: edge.id === exploredId }
   })
   return { body: { kind: 'graph', width: plan.layout.size.width, height: plan.layout.size.height, vertices, edges }, labelled }
 }
@@ -805,6 +812,7 @@ export function canvasAt(
   const infoOf = new Map(analysis.structures.map((info) => [info.key, info] as const))
   const lines = labelLinesOf(store.trace.hints)
   const bindings = indexBindingsOf(store.trace.hints)
+  const forLoops = store.trace.hints.forLoops ?? []
   const graphLabelled: string[] = []
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
@@ -818,7 +826,7 @@ export function canvasAt(
     if (drawn === 'graph') {
       const plan = infoOf.get(card.key)?.graph
       if (plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
-      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, moduleFrame, bindings)
+      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, moduleFrame, bindings, selected, forLoops)
       graphLabelled.push(...drawn.labelled)
       return { ...card, body: drawn.body }
     }

@@ -87,3 +87,13 @@ test('the BFS over an adjacency dict: each Card body fits its content at the fir
     if (step === total) expect(checked).toBeGreaterThan(0)
   }
 })
+
+// Ticket 66: the edge a BFS loop is walking along is drawn in the accent colour and thicker, on the neighbour loop's body.
+test('the edge a BFS loop is walking along is the one explored edge: one accent edge inside the neighbour loop', async ({ page }) => {
+  await openRunner(page)
+  await page.getByTestId('gallery').selectOption('gallery_shortest_path_bfs')
+  await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
+  await stepUntilVisible(page, '[data-explored="true"]')
+  await expect(page.locator('[data-testid="card"][data-view="graph"] [data-explored="true"]')).toHaveCount(1)
+  await expect(page.locator('[data-explored="true"]')).toHaveCount(1)
+})
