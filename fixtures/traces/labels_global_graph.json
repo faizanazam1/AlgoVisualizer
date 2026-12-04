@@ -1642,6 +1642,19 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "bfs",
+    "line": 14,
+    "endLine": 17,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "node"
+    }
+   }
+  ],
   "entry": []
  }
 }

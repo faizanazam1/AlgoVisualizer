@@ -45,7 +45,7 @@ def static_hints(code: str) -> dict:
 
 def _empty_shape() -> dict:
     return {
-        "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [],
+        "indexBindings": [], "subscripts": [], "usage": [], "assignments": [], "magic": [], "entry": [], "forLoops": [],
     }
 
 
@@ -60,6 +60,7 @@ def _analyse(code: str) -> dict:
         "usage": [{"func": func, "var": var, "ops": ops} for (func, var), ops in facts.usage.items()],
         "assignments": facts.assignments,
         "magic": _magic_comments(code, tree),
+        "forLoops": facts.loops,
         "entry": _entry_candidates(tree, code, facts),
     }
 
@@ -160,6 +161,7 @@ class _Facts(ast.NodeVisitor):
         self._assignment_keys: set[str] = set()
         self.name_calls: list[tuple[str, str]] = []  # (callee name, unit)
         self.attr_calls: list[tuple[str, str]] = []  # (method name, unit)
+        self.loops: list[dict] = []  # `for` loops over a plain name (ticket 66)
 
     # Scope naming. A "unit" is the top-level function or Solution-style method
     # that a call site belongs to; module-level code is "<module>".
@@ -231,7 +233,24 @@ class _Facts(ast.NodeVisitor):
 
     def visit_For(self, node: ast.For) -> None:
         self._record_range_target(node)
+        self._record_loop(node)
         self.generic_visit(node)
+
+    def _record_loop(self, node: ast.For) -> None:
+        """A `for` over a plain name: its header line, the line its body ends on, the target and what it iterates (ticket 66).
+
+        The iterable is recorded only as `X[Y]` (both plain names), `X.attr` (X a plain name) or a bare name; any other
+        iterable records nothing. TypeScript decides what the loop means (DESIGN.md section 7).
+        """
+        if not isinstance(node.target, ast.Name):
+            return
+        iter_fact = _loop_iter(node.iter)
+        if iter_fact is None:
+            return
+        self.loops.append({
+            "func": self.func_name(), "line": node.lineno, "endLine": node.end_lineno,
+            "target": node.target.id, "iter": iter_fact,
+        })
 
     def _record_range_target(self, node: ast.For) -> None:
         """`for j in range(lo, hi[, step])` binds j to the names in lo only (ticket 42; D57).
@@ -392,6 +411,17 @@ class _Facts(ast.NodeVisitor):
         ops = self.usage.setdefault((self.func_name(), var), [])
         if op not in ops:
             ops.append(op)
+
+
+def _loop_iter(node: ast.expr) -> dict | None:
+    """What a `for` iterates, for the forLoops fact (ticket 66): `X[Y]`, `X.attr` or a bare name, else None."""
+    if isinstance(node, ast.Name):
+        return {"kind": "name", "name": node.id}
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        return {"kind": "attr", "base": node.value.id, "attr": node.attr}
+    if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and isinstance(node.slice, ast.Name):
+        return {"kind": "subscript", "base": node.value.id, "index": node.slice.id}
+    return None
 
 
 def _chain_index(sl: ast.expr) -> dict:

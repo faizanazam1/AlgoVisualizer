@@ -107,6 +107,22 @@ export interface StaticHints {
     kinds: ParamKind[]
     line: number
   }[]
+  // `for` loops over a plain name (ticket 66; DESIGN.md section 7). `line` is the header, `endLine` the last line of the body.
+  // Optional: traces recorded before ticket 66 have none. The iterable is `X[Y]`, `X.attr` or a bare name.
+  forLoops?: ForLoop[]
+}
+
+export type LoopIter =
+  | { kind: 'subscript'; base: string; index: string }
+  | { kind: 'attr'; base: string; attr: string }
+  | { kind: 'name'; name: string }
+
+export interface ForLoop {
+  func: string
+  line: number
+  endLine: number
+  target: string
+  iter: LoopIter
 }
 
 export type ParamKind = 'positional' | 'varargs' | 'kwonly' | 'varkw'

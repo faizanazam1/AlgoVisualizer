@@ -1018,6 +1018,29 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "total_weight",
+    "line": 6,
+    "endLine": 8,
+    "target": "node",
+    "iter": {
+     "kind": "name",
+     "name": "graph"
+    }
+   },
+   {
+    "func": "total_weight",
+    "line": 7,
+    "endLine": 8,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "node"
+    }
+   }
+  ],
   "entry": []
  }
 }

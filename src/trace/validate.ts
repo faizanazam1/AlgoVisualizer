@@ -256,7 +256,7 @@ function validateIndexExpr(x: unknown, path: string, out: string[]): void {
 
 function validateHints(x: unknown, path: string, out: string[]): void {
   if (!expectObj(x, path, 'StaticHints', out)) return
-  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'assignments', 'magic', 'entry'], [], out)
+  checkKeys(x, path, ['indexBindings', 'subscripts', 'usage', 'assignments', 'magic', 'entry'], ['forLoops'], out)
 
   if ('indexBindings' in x && expectArray(x.indexBindings, `${path}.indexBindings`, out)) {
     x.indexBindings.forEach((b, i) => {
@@ -352,6 +352,34 @@ function validateHints(x: unknown, path: string, out: string[]): void {
         }
       }
     })
+  }
+  if ('forLoops' in x && expectArray(x.forLoops, `${path}.forLoops`, out)) {
+    x.forLoops.forEach((loop, i) => validateForLoop(loop, `${path}.forLoops[${i}]`, out))
+  }
+}
+
+function validateForLoop(x: unknown, path: string, out: string[]): void {
+  if (!expectObj(x, path, 'a for loop fact', out)) return
+  checkKeys(x, path, ['func', 'line', 'endLine', 'target', 'iter'], [], out)
+  expectString(x.func, `${path}.func`, out)
+  expectInt(x.line, `${path}.line`, 1, out)
+  expectInt(x.endLine, `${path}.endLine`, 1, out)
+  expectString(x.target, `${path}.target`, out)
+  if (!expectObj(x.iter, `${path}.iter`, 'a loop iterable', out)) return
+  const iter = x.iter
+  if (iter.kind === 'subscript') {
+    checkKeys(iter, `${path}.iter`, ['kind', 'base', 'index'], [], out)
+    expectString(iter.base, `${path}.iter.base`, out)
+    expectString(iter.index, `${path}.iter.index`, out)
+  } else if (iter.kind === 'attr') {
+    checkKeys(iter, `${path}.iter`, ['kind', 'base', 'attr'], [], out)
+    expectString(iter.base, `${path}.iter.base`, out)
+    expectString(iter.attr, `${path}.iter.attr`, out)
+  } else if (iter.kind === 'name') {
+    checkKeys(iter, `${path}.iter`, ['kind', 'name'], [], out)
+    expectString(iter.name, `${path}.iter.name`, out)
+  } else {
+    out.push(`${path}.iter.kind: expected subscript, attr or name`)
   }
 }
 

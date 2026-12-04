@@ -3479,6 +3479,19 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "topo_order",
+    "line": 12,
+    "endLine": 15,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "adj",
+     "index": "node"
+    }
+   }
+  ],
   "entry": []
  }
 }

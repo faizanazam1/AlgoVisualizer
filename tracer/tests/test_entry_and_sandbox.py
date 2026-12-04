@@ -140,6 +140,7 @@ FULL_EMPTY_HINTS = {
     "assignments": [],
     "magic": [],
     "entry": [],
+    "forLoops": [],
 }
 
 

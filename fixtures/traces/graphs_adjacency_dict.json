@@ -4749,6 +4749,29 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "bfs",
+    "line": 15,
+    "endLine": 18,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "node"
+    }
+   },
+   {
+    "func": "group_anagrams",
+    "line": 24,
+    "endLine": 25,
+    "target": "w",
+    "iter": {
+     "kind": "name",
+     "name": "words"
+    }
+   }
+  ],
   "entry": []
  }
 }

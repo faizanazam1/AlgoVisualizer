@@ -5499,6 +5499,19 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "shortest_path",
+    "line": 15,
+    "endLine": 18,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "node"
+    }
+   }
+  ],
   "entry": []
  }
 }

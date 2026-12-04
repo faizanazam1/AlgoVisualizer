@@ -157,6 +157,7 @@
    }
   ],
   "magic": [],
+  "forLoops": [],
   "entry": [
    {
     "func": "two_sum",

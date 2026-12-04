@@ -3750,6 +3750,19 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "clone_graph",
+    "line": 14,
+    "endLine": 18,
+    "target": "nb",
+    "iter": {
+     "kind": "attr",
+     "base": "cur",
+     "attr": "neighbors"
+    }
+   }
+  ],
   "entry": []
  }
 }

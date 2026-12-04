@@ -130,6 +130,7 @@
    }
   ],
   "magic": [],
+  "forLoops": [],
   "entry": [
    {
     "func": "Solution.twoSum",

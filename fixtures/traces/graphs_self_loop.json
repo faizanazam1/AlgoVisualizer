@@ -722,6 +722,29 @@
    }
   ],
   "magic": [],
+  "forLoops": [
+   {
+    "func": "visit",
+    "line": 5,
+    "endLine": 7,
+    "target": "node",
+    "iter": {
+     "kind": "name",
+     "name": "graph"
+    }
+   },
+   {
+    "func": "visit",
+    "line": 6,
+    "endLine": 7,
+    "target": "nxt",
+    "iter": {
+     "kind": "subscript",
+     "base": "graph",
+     "index": "node"
+    }
+   }
+  ],
   "entry": []
  }
 }
