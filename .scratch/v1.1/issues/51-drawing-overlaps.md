@@ -27,4 +27,4 @@ DESIGN.md §18 (ticket 15 and ticket 16 "Known limits"). `src/structures/linkedL
 
 ## Decision
 
-Waiting for the user.
+User (2026-12-04): deferred. The user will do front-end and drawing polish separately, so this stays open for that work. Agents do not build it.

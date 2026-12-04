@@ -1,6 +1,6 @@
 # 49: The two stretch gallery programs
 
-Status: ready-for-human
+Status: ready-for-agent
 Blocked by: none
 Stage: v1.1
 
@@ -28,4 +28,6 @@ DESIGN.md §14 (stretch entries), §18 (ticket 27), D62, ticket 40. `src/gallery
 
 ## Decision
 
-Waiting for the user.
+User (2026-12-04): option 1, `lru_cache` Fibonacci only, as gallery 16. Status set to ready-for-agent.
+
+`fixtures/programs/gallery_lru_fibonacci.py`: first line `# gallery: 16 | Fibonacci with lru_cache | Memoized recursion`, then `from functools import lru_cache`, a decorated `fib(n)` (`if n < 2: return n`, else `return fib(n - 1) + fib(n - 2)`), and `print(fib(10))`, with a short comment that cache hits are not calls, so they do not appear in the recursion tree. Generate its Trace with `npm run fixtures`. Its test in `src/gallery/gallery.test.ts` asserts that the recursion tree has exactly one call per distinct argument (11 calls, `fib(10)` down to `fib(0)`) and that the last Step's stdout is `55`. Update any count of gallery entries in Vitest or Playwright.
