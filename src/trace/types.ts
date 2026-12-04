@@ -43,7 +43,7 @@ export interface Step {
   frameDelta: Record<string, Frame>        // only Frames new or changed since the previous Step (D54)
   heapDelta: Record<string, HeapObj>       // only heap objects changed since the previous Step
   returnValue?: Value
-  exception?: { type: string; msg: string; caught: boolean }
+  exception?: { type: string; msg: string; caught: boolean; truncated?: number } // truncated: characters cut from msg (ticket 35)
   stdoutDelta?: string
   truncated?: true                         // some heapDelta objects were dropped by the per-Step cap (DESIGN.md section 9)
 }
@@ -53,7 +53,8 @@ export type TraceStatus = 'ok' | 'error' | 'step_limit' | 'timeout' | 'size_limi
 
 export interface TraceError {
   type: string
-  msg: string
+  msg: string                              // capped at 200 characters; truncated counts the characters cut
+  truncated?: number
   line: number
 }
 

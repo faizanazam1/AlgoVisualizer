@@ -161,13 +161,15 @@ export function selectScene(state: AppState): Scene {
     })
   }
   if (trace && error) {
+    // A message cut at the cap shows the marker the Value strip uses: "…+N" (N characters cut).
+    const msg = error.truncated === undefined ? error.msg : `${error.msg}…+${error.truncated}`
     if (error.type === 'SyntaxError') {
       banners.push({ kind: 'syntax', tone: 'error', text: `SyntaxError: ${error.msg} (line ${error.line})` })
     } else if (trace.trace.status === 'error') {
       banners.push({
         kind: 'uncaught',
         tone: 'error',
-        text: `${error.type}: ${error.msg} (line ${error.line})`,
+        text: `${error.type}: ${msg} (line ${error.line})`,
       })
     } else if (trace.trace.status === 'step_limit') {
       banners.push({
