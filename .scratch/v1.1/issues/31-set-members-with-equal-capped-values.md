@@ -1,6 +1,6 @@
 # 31: Set members with equal capped values are not merged
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

@@ -219,10 +219,11 @@ function validateStep(x: unknown, path: string, out: string[]): void {
   if ('heapDelta' in x) validateHeapDelta(x.heapDelta, `${path}.heapDelta`, out)
   if ('returnValue' in x) validateValue(x.returnValue, `${path}.returnValue`, out)
   if ('exception' in x && expectObj(x.exception, `${path}.exception`, 'an exception', out)) {
-    checkKeys(x.exception, `${path}.exception`, ['type', 'msg', 'caught'], [], out)
+    checkKeys(x.exception, `${path}.exception`, ['type', 'msg', 'caught'], ['truncated'], out)
     expectString(x.exception.type, `${path}.exception.type`, out)
     expectString(x.exception.msg, `${path}.exception.msg`, out)
     expectBool(x.exception.caught, `${path}.exception.caught`, out)
+    if ('truncated' in x.exception) expectInt(x.exception.truncated, `${path}.exception.truncated`, 1, out)
   }
   if ('stdoutDelta' in x) expectString(x.stdoutDelta, `${path}.stdoutDelta`, out)
   if ('truncated' in x && x.truncated !== true) out.push(`${path}.truncated: expected the literal true`)
@@ -355,10 +356,11 @@ export function validateTrace(x: unknown): string[] {
     x.steps.forEach((step, i) => validateStep(step, `trace.steps[${i}]`, out))
   }
   if ('error' in x && expectObj(x.error, 'trace.error', 'an error', out)) {
-    checkKeys(x.error, 'trace.error', ['type', 'msg', 'line'], [], out)
+    checkKeys(x.error, 'trace.error', ['type', 'msg', 'line'], ['truncated'], out)
     expectString(x.error.type, 'trace.error.type', out)
     expectString(x.error.msg, 'trace.error.msg', out)
     expectInt(x.error.line, 'trace.error.line', 1, out)
+    if ('truncated' in x.error) expectInt(x.error.truncated, 'trace.error.truncated', 1, out)
   }
   if ('hints' in x) validateHints(x.hints, 'trace.hints', out)
   return out

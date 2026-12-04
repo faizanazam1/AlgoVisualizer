@@ -3,6 +3,27 @@
 from trace_helpers import funcs_of, innermost, lines_of, run, steps_of
 
 
+# Exception messages are cut at max_exception_message (ticket 35)
+
+
+def test_uncaught_message_over_200_characters_is_cut_with_the_dropped_count():
+    trace = run("raise ValueError('x' * 1000)\n")
+    assert trace["status"] == "error"
+    assert trace["error"] == {"type": "ValueError", "msg": "x" * 200, "truncated": 800, "line": 1}
+    assert trace["steps"][-1]["exception"] == {"type": "ValueError", "msg": "x" * 200, "truncated": 800, "caught": False}
+
+
+def test_caught_message_over_200_characters_is_cut_too():
+    trace = run("try:\n    raise ValueError('y' * 300)\nexcept ValueError:\n    pass\n")
+    [step] = exception_steps(trace)
+    assert step["exception"] == {"type": "ValueError", "msg": "y" * 200, "truncated": 100, "caught": True}
+
+
+def test_message_of_exactly_200_characters_is_not_marked():
+    trace = run("raise ValueError('z' * 200)\n")
+    assert trace["error"] == {"type": "ValueError", "msg": "z" * 200, "line": 1}
+
+
 def exception_steps(trace):
     return steps_of(trace, "exception")
 

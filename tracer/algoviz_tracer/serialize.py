@@ -45,6 +45,9 @@ def _prim(value):
     return {"k": "prim", "v": value}
 
 
+_CUT = "…"  # the repr of a value nested past max_value_depth (ticket 36)
+
+
 def _cap_string(text, limit):
     """Keep the first `limit` characters. Returns (text, dropped count); dropped is 0 when nothing was cut."""
     if len(text) <= limit:
@@ -115,14 +118,16 @@ class HeapTable:
     """Assigns heap ids and produces, for each Step, the heap objects that changed.
 
     Limits (DESIGN.md section 9): collections keep their first `max_items` items, strings and
-    opaque reprs keep their first `max_string` characters, and a Step carries at most
-    `max_heap_objects_per_step` changed objects (see accept()).
+    opaque reprs keep their first `max_string` characters, nested values are cut past
+    `max_value_depth` levels, and a Step carries at most `max_heap_objects_per_step` changed
+    objects (see accept()).
     """
 
     def __init__(self, limits: Limits | None = None):
         limits = limits if limits is not None else Limits()
         self._max_items = limits.max_items
         self._max_string = limits.max_string
+        self._max_depth = limits.max_value_depth
         self._max_heap_per_step = limits.max_heap_objects_per_step
         self._ids = {}        # id(obj) -> heap id; obj is kept alive in _objs
         self._objs = {}       # heap id -> object (strong reference for the whole run)
@@ -134,12 +139,21 @@ class HeapTable:
 
     # Values
 
-    def value(self, obj):
+    def value(self, obj, depth=0, capped=True):
+        """The Value for `obj`, nested `depth` levels down a tuple or frozenset.
+
+        Past `max_value_depth` levels the value is cut to an opaque "…" (ticket 36), so the recursion
+        stays far below Python's limit. Lists, dicts and instances are heap references, so they never
+        nest here. `capped=False` keeps full strings, collections and reprs; it is used only for set
+        identity keys (ticket 31) and is never shown.
+        """
+        if depth >= self._max_depth:
+            return {"k": "opaque", "repr": _CUT}
         obj_type = type(obj)
         if obj_type is bool or obj is None:
             return _prim(obj)
         if obj_type is str:
-            text, dropped = _cap_string(obj, self._max_string)
+            text, dropped = self._cut(obj, self._max_string, capped)
             return _prim_capped(text, dropped)
         if obj_type is int:
             if -_SAFE_INT <= obj <= _SAFE_INT:
@@ -156,18 +170,24 @@ class HeapTable:
             # Every float is tagged, so the UI can show 2.0 as "2.0" (JSON loses the ".0"). Ints stay prims.
             return {"k": "float", "v": obj}
         if issubclass(obj_type, tuple):
-            items = [self.value(x) for x in itertools.islice(tuple.__iter__(obj), self._max_items)]
-            return _capped("tuple", items, _cap_count(len(obj), self._max_items))
+            limit = self._max_items if capped else len(obj)
+            items = [self.value(x, depth + 1, capped) for x in itertools.islice(tuple.__iter__(obj), limit)]
+            return _capped("tuple", items, _cap_count(len(obj), limit))
         if issubclass(obj_type, frozenset):
-            items = [self.value(x) for x in frozenset.__iter__(obj)]
+            items = [self.value(x, depth + 1, capped) for x in frozenset.__iter__(obj)]
             items.sort(key=_sort_key)
-            dropped = _cap_count(len(items), self._max_items)
-            return _capped("frozenset", items[: self._max_items], dropped)
+            limit = self._max_items if capped else len(items)
+            return _capped("frozenset", items[:limit], _cap_count(len(items), limit))
         kind = _kind_of(obj_type)
         if kind is not None:
             return {"k": "ref", "id": self._ref(obj, kind)}
-        text, dropped = _cap_string(_safe_repr(obj), self._max_string)
+        text, dropped = self._cut(_safe_repr(obj), self._max_string, capped)
         return {"k": "opaque", "repr": text, **_dropped_field(dropped)}
+
+    @staticmethod
+    def _cut(text, limit, capped):
+        """(text, dropped): text cut to `limit` characters when capped, whole when not."""
+        return _cap_string(text, limit) if capped else (text, 0)
 
     def _ref(self, obj, kind):
         hid = self._ids.get(id(obj))
@@ -260,14 +280,15 @@ class HeapTable:
     def _serialise_set(self, hid, obj):
         """Sets keep the order in which items first appeared (D35); new items are added in sorted key order.
 
-        Every member is converted to find its key, so members past the cap are still walked for
-        ordering. Two members whose capped Values are equal (they differ only past max_string
-        characters) share one key and are shown once.
+        Each member is keyed on its uncapped Value (ticket 31), so members that differ only past
+        max_string characters, max_items items or max_value_depth levels are still two entries; the
+        key is what decides whether two members are the same. The member is shown with its capped
+        Value. Every member is converted, so members past the cap are still walked for ordering.
         """
         items = {}
         for member in set.__iter__(obj):
-            value = self.value(member)
-            items.setdefault(_sort_key(value), value)
+            key = _sort_key(self.value(member, capped=False))
+            items.setdefault(key, self.value(member))
         old_order = self._set_order.get(hid, [])
         order = [key for key in old_order if key in items]
         already = set(order)

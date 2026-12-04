@@ -16,6 +16,8 @@ class Limits:
     max_items: int = 200
     max_heap_objects_per_step: int = 500
     max_string: int = 200
+    max_exception_message: int = 200  # characters of an exception message (error.msg and exception.msg)
+    max_value_depth: int = 100  # levels of nested tuples/frozensets before a value is cut to "…"
     max_trace_bytes: int = 20_000_000
     recursion_limit: int = 1000
     max_stdout_bytes: int = 50_000

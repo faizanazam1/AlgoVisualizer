@@ -127,4 +127,42 @@ test.describe('safety limits in Pyodide (DESIGN.md section 9)', () => {
     expect(full.items).toHaveLength(200)
     expect(full.truncated).toBe(1)
   })
+
+  // Exception messages are cut at 200 characters, with the count cut (ticket 35).
+  test('an exception message over 200 characters is cut in the banner with the count cut', async ({ page }) => {
+    await page.locator('.cm-content').click()
+    await page.keyboard.press('Control+A')
+    await page.keyboard.insertText("raise ValueError('x' * 1000)\n")
+    await page.getByTestId('run').click()
+    const banner = page.getByTestId('banner')
+    await expect(banner).toHaveAttribute('data-kind', 'uncaught')
+    const text = (await banner.textContent()) ?? ''
+    expect(text.startsWith(`ValueError: ${'x'.repeat(200)}`)).toBe(true)
+    expect(text).toContain('…+800 (line 1)')
+    expect(text.length).toBeLessThan(260)
+  })
+
+  // Nested values past max_value_depth (100 levels) are cut, so a 2,000-level value does not hit Python's
+  // recursion limit inside the trace callback (ticket 36). The run finishes and shows no error banner.
+  test('a tuple nested 2,000 levels deep finishes without an error banner', async ({ page }) => {
+    await page.locator('.cm-content').click()
+    await page.keyboard.press('Control+A')
+    await page.keyboard.insertText('t = ()\nfor i in range(2000): t = (t,)\nx = 1\n')
+    await page.getByTestId('run').click()
+    await expect(page.getByTestId('step-label')).toContainText('Step 1 of')
+    await expect(page.getByTestId('banner')).toHaveCount(0)
+  })
+
+  test('a list nested 2,000 deep finishes with status ok and no error banner', async ({ page }) => {
+    await page.locator('.cm-content').click()
+    await page.keyboard.press('Control+A')
+    await page.keyboard.insertText('t = []\nfor i in range(2000): t = [t]\nx = 1\n')
+    await page.getByTestId('run').click()
+    // The 2,000 lists take the UI a few seconds to draw, so the Step label is waited for longer than usual.
+    await expect(page.getByTestId('step-label')).toContainText('Step 1 of', { timeout: 30_000 })
+    await expect(page.getByTestId('banner')).toHaveCount(0)
+    const outcome = await page.evaluate(() => window.algoviz!.runner.run('t = []\nfor i in range(2000): t = [t]\nx = 1\n'))
+    expect(outcome.kind).toBe('trace')
+    if (outcome.kind === 'trace') expect(outcome.trace.status).toBe('ok')
+  })
 })

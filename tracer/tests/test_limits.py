@@ -260,3 +260,53 @@ def test_step_limit_is_not_swallowed_by_except_exception_in_a_loop():
     trace = run_raw(code, Limits(max_steps=50))
     assert trace["status"] == "step_limit"
     assert len(trace["steps"]) == 50
+
+
+# Nested values (ticket 36): tuples past max_value_depth are cut to an opaque "…"
+
+
+def nested_tuples(levels):
+    return f"t = ()\nfor i in range({levels}): t = (t,)\nx = 1\n"
+
+
+def depth_and_tail(value):
+    """Walks down a chain of one-item tuples: (number of tuples passed, the value after the chain)."""
+    depth = 0
+    while value["k"] == "tuple" and value["items"]:
+        depth += 1
+        value = value["items"][0]
+    return depth, value
+
+
+def test_tuple_nested_2000_levels_finishes_with_status_ok_and_is_cut_at_the_depth_bound():
+    trace = run(nested_tuples(2000))
+    assert trace["status"] == "ok", trace.get("error")
+    depth, tail = depth_and_tail(locals_at_end(trace)["t"])
+    assert depth == 100  # Limits.max_value_depth
+    assert tail == {"k": "opaque", "repr": "…"}
+
+
+def test_tuple_nested_100_levels_is_not_cut_and_101_is():
+    depth, tail = depth_and_tail(locals_at_end(run(nested_tuples(99)))["t"])
+    assert (depth, tail) == (99, {"k": "tuple", "items": []})  # innermost at depth 99: inside the bound
+    depth, tail = depth_and_tail(locals_at_end(run(nested_tuples(100)))["t"])
+    assert (depth, tail) == (100, {"k": "opaque", "repr": "…"})
+
+
+def test_nested_tuple_inside_a_function_finishes_with_status_ok():
+    code = "def f():\n    t = ()\n    for i in range(2000): t = (t,)\n    return 1\nf()\n"
+    trace = run(code)
+    assert trace["status"] == "ok", trace.get("error")
+    assert trace["steps"][-1]["event"] == "return"
+
+
+def test_nested_frozensets_2000_levels_finish_with_status_ok():
+    trace = run("t = frozenset()\nfor i in range(2000): t = frozenset([t])\nx = 1\n")
+    assert trace["status"] == "ok", trace.get("error")
+
+
+def test_lists_nested_2000_deep_finish_with_status_ok():
+    # Lists are heap references, so nesting never recurses in the serialiser; each list is its own heap object.
+    trace = run("t = []\nfor i in range(2000): t = [t]\nx = 1\n")
+    assert trace["status"] == "ok", trace.get("error")
+    assert trace["steps"][-1]["event"] == "return"

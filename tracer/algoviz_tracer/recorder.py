@@ -39,7 +39,7 @@ import sys
 
 from algoviz_tracer.limits import Limits
 from algoviz_tracer.sandbox import CapturedStdout
-from algoviz_tracer.serialize import HeapTable, visible_items
+from algoviz_tracer.serialize import HeapTable, _cap_string, _dropped_field, visible_items
 
 USER_FILENAME = "<user>"
 # Extra interpreter recursion above recursion_limit. The tracer's callbacks run as Python frames on top of
@@ -231,6 +231,11 @@ class Recorder:
             trace["error"] = self._error
         return trace
 
+    def _exception_message(self, exc):
+        """{"msg": ..., "truncated": n?} for an exception: the message cut to max_exception_message (ticket 35)."""
+        text, dropped = _cap_string(_message(exc), self.limits.max_exception_message)
+        return {"msg": text, **_dropped_field(dropped)}
+
     def _stop_message(self):
         if isinstance(self._stop, StepLimit):
             return f"Stopped: the run went past {self.limits.max_steps} Steps."
@@ -327,7 +332,7 @@ class Recorder:
         step, frames = self._build(
             "exception",
             record,
-            exception={"type": type(exc).__name__, "msg": _message(exc), "caught": True},
+            exception={"type": type(exc).__name__, **self._exception_message(exc), "caught": True},
         )
         self._commit(step, frames)
         self._exc_steps[id(exc)] = (exc, len(self.steps) - 1, frames)
@@ -487,7 +492,7 @@ class Recorder:
         self._commit(*self._module_step("return"))
 
     def _finish_error(self, exc):
-        exception_info = {"type": type(exc).__name__, "msg": _message(exc), "caught": False}
+        exception_info = {"type": type(exc).__name__, **self._exception_message(exc), "caught": False}
         known = self._exc_steps.get(id(exc))
         if known is None:
             # Not seen by any traced Frame, so record it at module level.
@@ -513,4 +518,5 @@ class Recorder:
                 frames,
             )
         self._status = "error"
-        self._error = {"type": exception_info["type"], "msg": exception_info["msg"], "line": exc_step["line"]}
+        message = {k: exception_info[k] for k in ("msg", "truncated") if k in exception_info}
+        self._error = {"type": exception_info["type"], **message, "line": exc_step["line"]}

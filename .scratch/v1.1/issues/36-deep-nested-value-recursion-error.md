@@ -1,6 +1,6 @@
 # 36: Deeply nested values can raise RecursionError inside the trace callback
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

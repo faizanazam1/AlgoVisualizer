@@ -150,6 +150,39 @@ def test_set_items_are_serialised_as_values():
     assert {prim(item) for item in items} == {5, "x"}
 
 
+# Set members are keyed on uncapped Values (ticket 31)
+
+
+def set_items(code):
+    trace, v = local_values(code)
+    return heap_at(trace, len(trace["steps"]) - 1)[ref_id(v["s"])]["items"]
+
+
+def test_set_members_equal_only_past_the_cap_are_two_entries():
+    # The capped Values of these strings are equal (200 characters, 51 dropped), but the members are not.
+    items = set_items("s = {'a' * 250 + 'x', 'a' * 250 + 'y'}\n")
+    assert len(items) == 2
+    assert [(item["v"], item["truncated"]) for item in items] == [("a" * 200, 51), ("a" * 200, 51)]
+
+
+def test_set_of_tuples_equal_only_past_the_cap_are_two_entries():
+    items = set_items("s = {('a' * 250 + 'x',), ('a' * 250 + 'y',)}\n")
+    assert len(items) == 2
+
+
+def test_set_keeps_first_appearance_order_with_a_capped_equal_pair():
+    # 'z' then the capped-equal pair: first-appearance order keeps 'z' first; sorting would put 'a...' first.
+    trace = run("s = set()\ns.add('z')\ns.add('a' * 250 + 'y')\ns.add('a' * 250 + 'x')\n")
+    set_id = ref_id(locals_at_end(trace)["s"])
+    items = heap_at(trace, len(trace["steps"]) - 1)[set_id]["items"]
+    assert [item["v"] for item in items] == ["z", "a" * 200, "a" * 200]
+
+
+def test_equal_set_members_still_appear_once():
+    items = set_items("s = {'a' * 250, 'a' * 250}\n")  # two equal strings: one member
+    assert len(items) == 1
+
+
 
 
 def test_default_reprs_drop_the_memory_address_so_traces_are_deterministic():
