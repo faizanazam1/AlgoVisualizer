@@ -1,0 +1,435 @@
+"""Static facts (ticket 03, DESIGN.md section 4 StaticHints).
+
+Most tests go through the tracer's entry point, run(code)["hints"]. The
+programs are small and only define functions or make trivial calls, so they
+run cleanly. The empty-shape tests call static_hints directly.
+"""
+
+from algoviz_tracer import run
+from algoviz_tracer.static_facts import static_hints
+
+EMPTY = {"indexBindings": [], "usage": [], "magic": [], "entry": [], "anyFunctionCalled": False}
+
+
+def hints(code: str) -> dict:
+    return run(code)["hints"]
+
+
+def line_of(code: str, text: str) -> int:
+    return code.splitlines().index(text) + 1
+
+
+def usage_of(code: str, func: str, var: str) -> list[str]:
+    for entry in hints(code)["usage"]:
+        if entry["func"] == func and entry["var"] == var:
+            return entry["ops"]
+    raise AssertionError(f"no usage for {func}.{var}")
+
+
+# Index bindings
+
+def test_index_binding_plain_and_arithmetic():
+    code = (
+        "def f(nums, i, lo, hi):\n"
+        "    a = nums[i]\n"
+        "    b = nums[i + 1]\n"
+        "    c = nums[lo + (hi - lo) // 2]\n"
+        "    return a + b + c\n"
+    )
+    assert hints(code)["indexBindings"] == [
+        {"func": "f", "index": "i", "array": "nums", "line": 2, "kind": "index"},
+        {"func": "f", "index": "i", "array": "nums", "line": 3, "kind": "index"},
+        {"func": "f", "index": "lo", "array": "nums", "line": 4, "kind": "index"},
+        {"func": "f", "index": "hi", "array": "nums", "line": 4, "kind": "index"},
+    ]
+
+
+def test_grid_binds_row_and_column_with_dim():
+    code = "def f(grid, r, c):\n    return grid[r][c]\n"
+    assert hints(code)["indexBindings"] == [
+        {"func": "f", "index": "r", "array": "grid", "line": 2, "kind": "index", "dim": 0},
+        {"func": "f", "index": "c", "array": "grid", "line": 2, "kind": "index", "dim": 1},
+    ]
+
+
+def test_string_index_and_slices():
+    code = (
+        "def f(s, arr, i, j, r):\n"
+        "    x = s[r]\n"
+        "    y = arr[i:j]\n"
+        "    z = arr[i:]\n"
+        "    return x, y, z\n"
+    )
+    assert hints(code)["indexBindings"] == [
+        {"func": "f", "index": "r", "array": "s", "line": 2, "kind": "index"},
+        {"func": "f", "index": "i", "array": "arr", "line": 3, "kind": "slice"},
+        {"func": "f", "index": "j", "array": "arr", "line": 3, "kind": "slice"},
+        {"func": "f", "index": "i", "array": "arr", "line": 4, "kind": "slice"},
+    ]
+
+
+def test_constants_bind_nothing_and_same_index_on_two_arrays_binds_both():
+    code = (
+        "def f(a, b, i):\n"
+        "    x = a[0] + b[-1]\n"
+        "    y = a[i] + b[i] + a[i]\n"
+        "    return x + y\n"
+    )
+    assert hints(code)["indexBindings"] == [
+        {"func": "f", "index": "i", "array": "a", "line": 3, "kind": "index"},
+        {"func": "f", "index": "i", "array": "b", "line": 3, "kind": "index"},
+    ]
+
+
+def test_self_attribute_array_uses_dotted_name_and_method_qualname():
+    code = (
+        "class Solution:\n"
+        "    def first(self, k):\n"
+        "        return self.arr[k]\n"
+    )
+    assert hints(code)["indexBindings"] == [
+        {"func": "Solution.first", "index": "k", "array": "self.arr", "line": 3, "kind": "index"},
+    ]
+
+
+def test_nested_subscript_binds_outer_to_array_and_inner_to_its_own_array():
+    code = "def f(nums, idx, i):\n    return nums[idx[i]]\n"
+    assert hints(code)["indexBindings"] == [
+        {"func": "f", "index": "i", "array": "nums", "line": 2, "kind": "index"},
+        {"func": "f", "index": "i", "array": "idx", "line": 2, "kind": "index"},
+    ]
+
+
+def test_module_level_and_nested_function_qualnames():
+    code = (
+        "nums = [1, 2]\n"
+        "i = 0\n"
+        "x = nums[i]\n"
+        "def outer():\n"
+        "    def inner(xs, k):\n"
+        "        return xs[k]\n"
+        "    return inner\n"
+    )
+    assert hints(code)["indexBindings"] == [
+        {"func": "<module>", "index": "i", "array": "nums", "line": 3, "kind": "index"},
+        {"func": "outer.inner", "index": "k", "array": "xs", "line": 6, "kind": "index"},
+    ]
+
+
+# Container usage
+
+def test_heapq_calls_qualified_import_and_alias_import():
+    code = (
+        "import heapq\n"
+        "import heapq as hq\n"
+        "from heapq import heappush, heappop as hpop\n"
+        "\n"
+        "def f(h, x):\n"
+        "    heapq.heappush(h, x)\n"
+        "    heappush(h, x)\n"
+        "    hq.heapify(h)\n"
+        "    hpop(h)\n"
+    )
+    assert hints(code)["usage"] == [
+        {"func": "f", "var": "h", "ops": ["heapq.heappush", "heapq.heapify", "heapq.heappop"]},
+    ]
+
+
+def test_heapq_nlargest_uses_the_iterable_not_the_count():
+    code = "import heapq\n\ndef f(k, nums):\n    return heapq.nlargest(k, nums)\n"
+    assert hints(code)["usage"] == [{"func": "f", "var": "nums", "ops": ["heapq.nlargest"]}]
+
+
+def test_stack_ops_append_pop_and_deduplicated_order():
+    code = (
+        "def stack_like():\n"
+        "    st = []\n"
+        "    st.append(1)\n"
+        "    st.pop()\n"
+        "    st.append(2)\n"
+        "    return st\n"
+    )
+    assert usage_of(code, "stack_like", "st") == ["append", "pop"]
+
+
+def test_queue_ops_pop_zero_insert_zero_and_other_pops():
+    code = (
+        "def queue_like(q):\n"
+        "    q.pop(0)\n"
+        "    q.insert(0, 9)\n"
+        "    q.insert(1, 9)\n"
+        "    q.pop(1)\n"
+        "    q.pop(-1)\n"
+        "    return q\n"
+    )
+    assert usage_of(code, "queue_like", "q") == ["pop(0)", "insert(0)", "insert", "pop(i)", "pop"]
+
+
+def test_deque_appendleft_and_popleft():
+    code = (
+        "from collections import deque\n"
+        "\n"
+        "def deque_like():\n"
+        "    dq = deque()\n"
+        "    dq.appendleft(1)\n"
+        "    return dq.popleft()\n"
+    )
+    assert usage_of(code, "deque_like", "dq") == ["appendleft", "popleft"]
+
+
+def test_constant_negative_reads_and_other_subscripts():
+    code = (
+        "def f(stack, nums):\n"
+        "    top = stack[-1]\n"
+        "    second = stack[-2]\n"
+        "    stack[-1] = 0\n"
+        "    return nums[0] + top + second\n"
+    )
+    assert usage_of(code, "f", "stack") == ["read[-1]", "read[-2]", "subscript"]
+    assert usage_of(code, "f", "nums") == ["subscript"]
+
+
+def test_len_and_extend_ops_and_per_function_keys():
+    code = (
+        "def one(xs):\n"
+        "    xs.extend([1])\n"
+        "    return len(xs)\n"
+        "\n"
+        "def two(xs):\n"
+        "    return xs[0]\n"
+    )
+    assert hints(code)["usage"] == [
+        {"func": "one", "var": "xs", "ops": ["extend", "len"]},
+        {"func": "two", "var": "xs", "ops": ["subscript"]},
+    ]
+
+
+def test_self_attribute_container_usage():
+    code = (
+        "class Solution:\n"
+        "    def push(self, x):\n"
+        "        self.stack.append(x)\n"
+    )
+    assert hints(code)["usage"] == [
+        {"func": "Solution.push", "var": "self.stack", "ops": ["append"]},
+    ]
+
+
+# Magic comments
+
+def test_viz_magic_comments_with_tolerant_whitespace_and_line_numbers():
+    code = (
+        "# viz: nums as array\n"
+        "nums = [1, 2]\n"
+        "grid = [[1]]  # viz:grid as grid\n"
+        "#   viz :   pq   as   heap\n"
+        "counts = {}  # viz: counts as hash   map\n"
+        "# vizualize nums\n"
+    )
+    assert hints(code)["magic"] == [
+        {"var": "nums", "view": "array", "line": 1},
+        {"var": "grid", "view": "grid", "line": 3},
+        {"var": "pq", "view": "heap", "line": 4},
+        {"var": "counts", "view": "hash map", "line": 5},
+    ]
+
+
+# Entry candidates and call facts
+
+def test_solution_entry_excludes_private_and_called_helpers_and_keeps_public_uncalled():
+    code = (
+        "class TreeNode:\n"
+        "    pass\n"
+        "\n"
+        "class Solution:\n"
+        "    def twoSum(self, nums: list[int], target: int) -> list[int]:\n"
+        "        return self.helper(nums, target)\n"
+        "\n"
+        "    def helper(self, nums: list[int], target: int) -> list[int]:\n"
+        "        return []\n"
+        "\n"
+        "    def maxDepth(self, root: TreeNode | None) -> int:\n"
+        "        return 0\n"
+        "\n"
+        "    def _private(self):\n"
+        "        return 1\n"
+    )
+    result = hints(code)
+    assert result["entry"] == [
+        {
+            "func": "Solution.twoSum",
+            "cls": "Solution",
+            "params": [{"name": "nums", "hint": "list[int]"}, {"name": "target", "hint": "int"}],
+            "line": line_of(code, "    def twoSum(self, nums: list[int], target: int) -> list[int]:"),
+        },
+        {
+            "func": "Solution.maxDepth",
+            "cls": "Solution",
+            "params": [{"name": "root", "hint": "TreeNode | None"}],
+            "line": line_of(code, "    def maxDepth(self, root: TreeNode | None) -> int:"),
+        },
+    ]
+    assert result["anyFunctionCalled"] is True
+
+
+def test_several_uncalled_top_level_functions_and_called_one_excluded():
+    code = (
+        "def first(nums):\n"
+        "    return second(nums)\n"
+        "\n"
+        "def second(nums):\n"
+        "    return len(nums)\n"
+        "\n"
+        "def third(s: str, k: int = 2) -> str:\n"
+        "    return s * k\n"
+        "\n"
+        "def fourth(head, *rest, flag, **extra):\n"
+        "    return head\n"
+    )
+    result = hints(code)
+    assert result["entry"] == [
+        {"func": "first", "params": [{"name": "nums"}], "line": 1},
+        {
+            "func": "third",
+            "params": [{"name": "s", "hint": "str"}, {"name": "k", "hint": "int"}],
+            "line": line_of(code, "def third(s: str, k: int = 2) -> str:"),
+        },
+        {
+            "func": "fourth",
+            "params": [{"name": "head"}, {"name": "rest"}, {"name": "flag"}, {"name": "extra"}],
+            "line": line_of(code, "def fourth(head, *rest, flag, **extra):"),
+        },
+    ]
+    assert result["anyFunctionCalled"] is True
+
+
+def test_top_level_call_excludes_function_from_entry():
+    code = (
+        "def helper(nums):\n"
+        "    return nums\n"
+        "\n"
+        "result = helper([1])\n"
+    )
+    assert hints(code)["entry"] == []
+
+
+def test_top_level_test_data_without_a_call_is_not_called():
+    code = (
+        "nums = [2, 7, 11, 15]\n"
+        "target = 9\n"
+        "\n"
+        "def twoSum(nums, target):\n"
+        "    return [nums[0], target]\n"
+    )
+    result = hints(code)
+    assert result["anyFunctionCalled"] is False
+    assert [entry["func"] for entry in result["entry"]] == ["twoSum"]
+
+
+def test_no_functions_at_all_is_not_called_and_has_no_entries():
+    result = hints("x = 1\ny = [x]\n")
+    assert result["anyFunctionCalled"] is False
+    assert result["entry"] == []
+
+
+def test_recursive_function_only_calling_itself_is_still_an_entry():
+    code = (
+        "def depth(node):\n"
+        "    if node is None:\n"
+        "        return 0\n"
+        "    return 1 + depth(node)\n"
+    )
+    result = hints(code)
+    assert [entry["func"] for entry in result["entry"]] == ["depth"]
+    assert result["anyFunctionCalled"] is True
+
+
+def test_lambda_assigned_name_counts_as_defined_for_any_called():
+    code = "square = lambda x: x * x\nvalue = square(3)\n"
+    assert hints(code)["anyFunctionCalled"] is True
+
+
+# Annotations, decorators and defaults (regression)
+
+def test_annotations_add_no_index_or_usage_facts_but_hints_keep_their_text():
+    # `from __future__ import annotations` keeps the names unevaluated, so no typing import is needed.
+    code = (
+        "from __future__ import annotations\n"
+        "\n"
+        "class TreeNode:\n"
+        "    pass\n"
+        "\n"
+        "class Solution:\n"
+        "    def solve(self, nums: List[int], root: Optional[TreeNode], grid: List[List[int]]) -> int:\n"
+        "        return 0\n"
+        "\n"
+        "x: List[int] = [1, 2]\n"
+    )
+    result = hints(code)
+    assert result["indexBindings"] == []
+    assert result["usage"] == []
+    assert result["entry"] == [
+        {
+            "func": "Solution.solve",
+            "cls": "Solution",
+            "params": [
+                {"name": "nums", "hint": "List[int]"},
+                {"name": "root", "hint": "Optional[TreeNode]"},
+                {"name": "grid", "hint": "List[List[int]]"},
+            ],
+            "line": line_of(code, "    def solve(self, nums: List[int], root: Optional[TreeNode], grid: List[List[int]]) -> int:"),
+        },
+    ]
+
+
+def test_decorators_and_defaults_belong_to_the_scope_that_evaluates_them():
+    code = (
+        "from __future__ import annotations\n"
+        "\n"
+        "arr = [1, 2]\n"
+        "i = 0\n"
+        "\n"
+        "def wrap(x):\n"
+        "    return lambda fn: fn\n"
+        "\n"
+        "@wrap(arr[i])\n"
+        "def top(v=arr[i]):\n"
+        "    return v\n"
+        "\n"
+        "y: int = arr[i]\n"
+        "\n"
+        "class Solution:\n"
+        "    total = arr[i]\n"
+        "\n"
+        "    @wrap(arr[i])\n"
+        "    def run(self, v=arr[i]):\n"
+        "        return v\n"
+        "\n"
+        "def outer():\n"
+        "    def inner(v=arr[i]):\n"
+        "        return v\n"
+        "    return inner\n"
+    )
+    result = hints(code)
+    got = sorted((b["func"], b["index"], b["array"], b["line"]) for b in result["indexBindings"])
+    expected = sorted([
+        ("<module>", "i", "arr", line_of(code, "@wrap(arr[i])")),       # decorator of top
+        ("<module>", "i", "arr", line_of(code, "def top(v=arr[i]):")),  # default of top
+        ("<module>", "i", "arr", line_of(code, "y: int = arr[i]")),     # annotated assignment value
+        ("Solution", "i", "arr", line_of(code, "    total = arr[i]")),  # class body statement
+        ("Solution", "i", "arr", line_of(code, "    @wrap(arr[i])")),   # method decorator, class body
+        ("Solution", "i", "arr", line_of(code, "    def run(self, v=arr[i]):")),  # method default, class body
+        ("outer", "i", "arr", line_of(code, "    def inner(v=arr[i]):")),  # nested default, evaluated in outer
+    ])
+    assert got == expected
+    assert all(b["kind"] == "index" for b in result["indexBindings"])
+
+
+# Empty shape and robustness (called directly)
+
+def test_syntax_error_returns_empty_shape():
+    assert static_hints("def f(:\n    pass\n") == EMPTY
+
+
+def test_null_byte_returns_empty_shape_without_raising():
+    assert static_hints("x = 1\x00\n") == EMPTY

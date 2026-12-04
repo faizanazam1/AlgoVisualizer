@@ -1,0 +1,360 @@
+# AlgoVisualizer: Design
+
+Status: design complete, build not started (2026-12-04). Vocabulary follows [GLOSSARY.md](GLOSSARY.md); the decisions behind the architecture are in [docs/adr/](docs/adr/). Decision numbers (D1–D52) refer to the log at the end.
+
+## 1. Project
+
+A browser-based **DSA visualizer for your own code**. The user writes or pastes any Python code (within size limits), runs it once, then steps forwards and backwards through the recorded run. Data structures are drawn the way you'd draw them on a whiteboard: arrays with index Labels, linked lists, trees, tries, stacks/queues, hash maps, heaps, DP tables, grids, plus the call stack and recursion tree. A gallery of ready-made examples is included.
+
+Constraints: $0 budget (static site on Cloudflare Workers Static Assets, free plan), built mostly with Claude Code, tight and résumé-consistent stack.
+
+## 2. v1 scope (D20, D24)
+
+**In v1:** stages 1–4 from §15: tracer, scrubber, safety limits, arrays and the array techniques (two pointers, binary search, sliding window), stack/queue, linked lists, trees (binary, n-ary, trie), call stack + recursion tree, heaps, sorting animation, 1D and 2D DP with read highlights, grid BFS/DFS visited overlay, "View as ▾", `# viz:` magic comments, share links, mobile layout.
+
+**Out of v1:** graph Views and everything graph-related (adjacency drawing, graph layout, D16), "+ Add view" with linked highlighting, the LLM "explain this step" feature (D19), zoom/collapse for large structures, full breakpoints, a stdin box.
+
+## 3. Architecture
+
+- **Record, then replay (D1, ADR-0002).** The code runs once in a Web Worker; the full Trace is recorded. The UI only moves an index through it, so stepping backwards is free.
+- **Runtime (D2).** Pyodide (314.x line, Python 3.14) in a Web Worker, from the jsDelivr CDN. Tracing via `sys.settrace` behind a small interface (`sys.monitoring` is a later swap for speed).
+- **Python records facts, TypeScript decides (D3, ADR-0003).** The tracer records only raw facts (Frames, locals, Heap objects with identities, static AST hints). Structure grouping, detection, layout and diffs are pure, unit-tested TS functions.
+- **Heap-snapshot model (D4).** Frames reference a shared heap by object ID, so aliasing is shown correctly.
+- **Delta encoding (D5).** Each Step stores only changed Heap objects. `TraceStore` rebuilds Step *k* from a snapshot every 100 Steps plus deltas.
+- **Stable identity (D6).** The tracer keeps a strong reference to every object it has seen, so CPython can't reuse `id()` values. As a consequence, objects are never freed during a run; "unreachable" is computed in TS from the Frames.
+- **User code only (D7).** Only frames with `co_filename == "<user>"` are traced.
+- **Where work happens (D39).** The worker sends the Trace in one message, plus a progress message every 1,000 Steps. Structure grouping, detection and layout run once on the main thread after the Trace arrives. Move analysis into the worker only if profiling shows it takes over ~100 ms.
+
+## 4. Trace model
+
+### What a Step is (D22, D30, D31)
+
+- A **Step** is a `line`, `return` or `exception` event in user code. `call` events are not Steps; the callee's first line Step shows the new Frame with its arguments.
+- Consecutive line events on the same line in the same Frame merge into one Step, so one-line loops and comprehensions don't produce a Step per iteration.
+- **Frames shown:** `<module>` (bottom of the stack), user functions and methods, user generator functions while running, `lru_cache`-wrapped functions (cache hits are invisible). **Hidden:** lambdas, generator expressions, class bodies; their work counts as part of the calling line.
+- **Exceptions:** only the first exception event (where it was raised) is kept; unwinding events are dropped. A caught exception is one Step marked "raised X", followed by the Step in the `except` block. An uncaught exception is the final Step.
+
+### Values (D29)
+
+Immutable values are always inline, never Heap objects: primitives, tuples, frozensets. Tuples can hold references, so `(dist, node)` works. Ints above 2⁵³ are stored as text and marked `big`; NaN and ±inf are tagged; bytes and anything else unsupported (functions, modules, generators) are stored as their `repr`. Objects used as dict keys are references. Self-referencing structures work because references are by ID. Tuple aliasing is not shown (harmless, since tuples can't change).
+
+### Draft types (revised; not final)
+
+```ts
+type Prim = number | string | boolean | null;
+
+type Value =
+  | { k: "prim"; v: Prim; truncated?: number }      // truncated: chars dropped from a long string
+  | { k: "big"; v: string }                         // int beyond ±2^53, as decimal text
+  | { k: "float"; v: "nan" | "inf" | "-inf" }
+  | { k: "tuple"; items: Value[] }
+  | { k: "frozenset"; items: Value[] }              // sorted for display
+  | { k: "opaque"; repr: string }                   // bytes, functions, anything unsupported
+  | { k: "ref"; id: number };
+
+type HeapObj =
+  | { t: "list" | "set" | "deque"; items: Value[]; truncated?: number }
+  | { t: "dict"; cls?: string; entries: [Value, Value][]; truncated?: number }  // cls: "Counter", "defaultdict", ...
+  | { t: "instance"; cls: string; attrs: Record<string, Value> };              // __dict__ or __slots__
+
+// func uses the same naming as StaticHints.func: qualified name with ".<locals>" removed ("<module>", "twoSum", "Solution.twoSum", "outer.inner").
+interface Frame { id: number; func: string; line: number; locals: Record<string, Value>; }
+
+interface Step {
+  event: "line" | "return" | "exception";
+  line: number;
+  stack: Frame[];                        // innermost last; stored in full (small)
+  heapDelta: Record<number, HeapObj>;    // only changed objects
+  returnValue?: Value;
+  exception?: { type: string; msg: string; caught: boolean };
+  stdoutDelta?: string;
+}
+
+interface Trace {
+  code: string;
+  steps: Step[];
+  status: "ok" | "error" | "step_limit" | "timeout" | "size_limit";
+  error?: { type: string; msg: string; line: number };   // includes blocked imports and input()
+  hints: StaticHints;
+}
+
+// Final (ticket 03). Facts from one AST pass over the user's code, never interpretations (ADR-0003).
+// The analyser picks no View and no sample value. It never raises: code that does not parse gets the empty shape.
+// func: the enclosing scope's qualified name. "<module>" at top level, "twoSum" for a top-level function,
+//   "Solution.twoSum" for a method, "outer.inner" for a nested function. Lambdas and comprehensions belong to
+//   the enclosing scope. Decorators and default values belong to the scope that evaluates them (for a method,
+//   the class body, so "Solution"). Annotations, type params and `type` aliases are never analysed.
+//   Runtime Frame.func (ticket 02) may use other names; TypeScript matches them.
+interface StaticHints {
+  indexBindings: {
+    func: string; index: string; array: string; line: number; kind: "index" | "slice";
+    dim?: number;      // only in a chain of 2+ subscripts: grid[r][c] gives r dim 0 and c dim 1
+  }[];
+  // Deduplicated per (func, index, array, line, kind, dim), first-seen order.
+  //   nums[i] binds i; nums[i+1] binds i; nums[lo + (hi-lo)//2] binds lo and hi; arr[i:j] binds i and j, kind "slice".
+  //   Constants bind nothing. Self attributes use the dotted name: self.arr[i] has array "self.arr".
+  //   Skipped: the array itself (len(s)-1), call targets (min), attributes (self.lo), and the inner array of
+  //   nested subscripts (nums[idx[i]] binds i to nums; idx is bound by its own subscript).
+  usage: { func: string; var: string; ops: string[] }[];
+  // Per (func, var), ops deduplicated in first-seen order. Exact strings:
+  //   "heapq.<fn>": container argument of heapq.* calls. heappush, heappop, heapify, heapreplace, heappushpop
+  //     take the first argument; nlargest and nsmallest take the second (the first is a count); merge takes every
+  //     Name argument. Works for heapq.f(...), `import heapq as hq`, and `from heapq import f [as g]` (also `*`).
+  //   "append", "appendleft", "popleft", "extend", "len" (from len(var))
+  //   "pop" (no argument, or -1), "pop(0)" (literal 0), "pop(i)" (any other argument: not a stack pop)
+  //   "insert(0)" (literal 0 first argument), "insert" (any other)
+  //   "read[-k]" (a load of a constant negative subscript, k >= 1: stack[-1] gives "read[-1]")
+  //   "subscript" (any other subscript, read or write)
+  magic: { var: string; view: string; line: number }[];
+  // From `# viz: <var> as <view>` comments, found with tokenize (so they can trail code). Whitespace is tolerant.
+  //   view keeps the author's words, with runs of whitespace collapsed ("hash map"). TypeScript validates it.
+  entry: { func: string; cls?: string; params: { name: string; hint?: string }[]; line: number }[];
+  // Entry candidates in definition order: module-level functions, and public (no leading underscore) methods of
+  //   a top-level class Solution. A candidate is excluded if any other unit calls it. A unit is a module-level
+  //   function, a Solution-style method, or "<module>". A call from a candidate's own body does not count, so a
+  //   recursive function is still an entry. self.helper() counts as a call to helper. `self` and `cls` are not
+  //   listed. hint is the annotation's source text (e.g. "List[int]"), present only when annotated.
+  anyFunctionCalled: boolean;
+  // True if any call in the code, including top-level and recursive calls, targets a defined function or method
+  //   (def, async def, or a name assigned a lambda). Matching by method name only over-approximates, which only
+  //   hides the Call stub (D32). Calling a class to create an instance does not count.
+}
+```
+
+## 5. Structures, Cards and Labels
+
+- **One Card per Structure (D21, ADR-0001).** A Structure is a group of connected Heap objects drawn as one drawing. Variables are **Labels** pointing into it, not Cards of their own. `head` and `curr` in one list → one Card, two Labels. `a = b = []` → one Card, both names in the header. Structures that share any node merge (LeetCode 160 → one Card, both heads labelled).
+- **Worked out over the whole Trace (D25).** Membership is the connected group across the union of all links ever seen; the View is detected from the Structure's whole lifetime. A Structure never changes View partway through. A linked-list reversal stays one Card; `dp = []` is an empty grid from its first Step; merging two sorted lists is one Card with two chains that link up. Rebinding a variable to a new object moves its Label to another Structure.
+- **Nesting (D28).** Containers of containers form one Structure, drawn inline up to 2 levels deep (e.g. `defaultdict(list)` → hash map with mini arrays in its value cells); deeper levels collapse to text. A container holding **nodes** is its own Structure: its items are drawn as **Chips** showing the node's value, and hovering (tapping, on mobile) a Chip highlights the node on its own Card. No arrows between Cards. Node values that are collections are drawn inline as compact text.
+- **Indexed strings (D46).** A string with an Index binding gets a Card in the array View (one character per cell), keyed by its variable because strings have no stable identity. `s = s[1:]` updates it in place. Strings without an Index binding stay in the Value strip.
+- **What gets a Card (D13, refined by D21).** Structures and indexed strings get Cards. Plain values (`count = 3`) go in the **Value strip**. Bound indexes are shown only as Labels, not in the strip (D37). Functions, classes, modules, built-in helpers and dunder names are hidden (D32). Users can pin or hide Cards.
+- **Naming and identity (D38, supersedes the keying in D9).** A Card's title lists every variable in the Selected Frame that points at the Structure's root(s). Its **identity key** is the (function, variable) of the first Label that ever pointed at the root; View choices, pin/hide state and share links use this key, so it stays the same across re-runs. A temporary like `f(build_tree([...]))` gets its key from the receiving parameter.
+- **Selected Frame (D27).** Only the Selected Frame's Labels are drawn: the innermost Frame by default; clicking a Frame in the call stack selects it; hovering a Frame previews its Labels faded.
+
+## 6. Detection
+
+### Signals (D8)
+
+- **Static AST pass** (Python `ast`, once): subscripts tying index variables to arrays (`nums[i]`, `grid[r][c]`, `s[r]`); lists passed to `heapq.*`; `append`/`pop()`-only usage vs `popleft`/`pop(0)`/`insert(0, …)`; DP-style reads like `dp[i-1][j]`; `# viz:` comments.
+- **Runtime shape rules** over the Structure's lifetime.
+- **Name hints** as a fallback only.
+
+### Priority and Candidates (D9, D34)
+
+Priority: **`# viz:` comment > static usage evidence > runtime shape > name hints > default**. Detection returns a ranked list of **Candidates**; a View is a valid Candidate only if its shape check passes at every Step of the Structure's lifetime. The Card shows the top Candidate; **"View as ▾"** lists only valid Candidates. Choices are remembered per identity key (D38) across Steps and re-runs, and saved in share links.
+
+### Lists (D34)
+
+1. **Heap:** passed to any `heapq.*` function.
+2. **Queue:** `pop(0)`, `popleft` or `insert(0, …)`; a `deque` is a queue by default.
+3. **Stack:** only `append` and `pop()`, plus constant negative reads like `stack[-1]` (keeps monotonic stacks as stacks).
+4. **Grid:** a list of ≥2 lists of primitives; ragged rows allowed (Pascal's triangle).
+5. **Array with tuple cells:** a list of same-length tuples of primitives (intervals); grid offered as an alternative.
+6. **Name hints:** `stack`/`stk`/`st`, `queue`/`q`, `heap`/`pq`.
+7. **Default:** array (an always-empty list is an empty array).
+
+### Dicts and sets (D35)
+
+- Dicts (including `Counter`, `defaultdict`) default to the hash-map View. If every key is a pair of ints (`memo[(i, j)]`), grid is offered as a Candidate; if every key is a single int, array is offered.
+- Sets show items in the order they first appeared in the Trace: new items are appended, removed items disappear, nothing reorders.
+- A set of `(r, c)` pairs that index a grid becomes the **visited overlay** on that grid (D17, D24). A set of nodes is drawn as Chips.
+
+### Objects (D36)
+
+- **Attribute names first:** `next` → singly linked list; `next` + `prev` → doubly linked list; `random` → extra curved arrows; `left`/`right` → binary tree; `children` list → n-ary tree; `children` dict → trie with keys as edge labels; `parent` → ignored for layout, shown on hover.
+- **Structural fallback:** one attribute of the instance's own class → linked list; two → binary tree (definition order).
+- **Cycles:** a linked list with a cycle is drawn with an arrow back. A "tree" with a cycle falls back to the record View.
+- **Everything else** (dataclasses, `__slots__` classes, a `Graph` or `LRUCache` class): **record View**, a table of attributes; attributes pointing at nodes become Chips, containers are drawn inline.
+
+### Index Labels (D37)
+
+- The AST pass records Index bindings per function; at runtime the array variable is resolved through the Selected Frame's locals, so a helper's `arr` that aliases the caller's `nums` puts the Label on the right Card. An index used on several arrays gets a Label on each.
+- `i == len(arr)` → a **ghost cell** just past the end. Further out of range → Label at the edge with an "→ 12" marker. Negative index → drawn at the real cell, labelled `i=-1`.
+- `arr[i:j]` → a band over cells i…j−1, only on Steps where that line runs.
+- `grid[r][c]` → `r` labels the row on the left, `c` labels the column on top, the cell is outlined.
+
+### Read highlights (D18, extended by D37)
+
+On the current line, find subscripts of every array/grid Card's variable and evaluate their indexes from current locals. Only plain arithmetic on names is allowed (`Name`, `Constant`, `+ - * // %`), so user code never runs twice. Written cells and read cells are distinguished by outline style, not colour alone. Memoized DP shows through the recursion tree; cache hits appear as calls that return immediately (with `lru_cache`, possibly as no call at all).
+
+## 7. Views (D10, updated)
+
+array (also for indexed strings), stack (vertical), queue (horizontal), hash map, grid (DP table = grid + read/write highlights; visited overlay), linked list (singly, doubly, `random` arrows, cycles), binary tree, n-ary tree, trie, heap (array + mirrored tree), record, raw-value fallback. Plus the call stack panel and the recursion tree. **Graph View: not in v1.**
+
+Layout: trees are hand-written (binary: x = in-order position, y = depth; n-ary/trie: leaf order); recomputed per Step, nodes animate by heap ID (D16, tree part).
+
+## 8. Running code
+
+- **Any Python is allowed (D11).** Built-in `ListNode`, `TreeNode`, `build_tree([1, None, 2])`, `build_list([...])`; a user class of the same name replaces the built-in. `ast.parse` runs first, so syntax errors show in the editor with a line number. Allowed imports: common stdlib (`collections`, `heapq`, `math`, `functools`, `itertools`, `bisect`, plus `__future__`, `typing` and `dataclasses`); no package installs. Imports of `js`, `pyodide` and `micropip` are blocked (D49).
+- **Call stub (D11, D23).** If no code ever calls a defined function (D32), the app offers a Call stub, inserted as real editable code:
+  - **Entry function** from a static call graph: for `class Solution`, the public method no other method calls; outside a class, any defined function no other defined function calls. Several → dropdown, first defined as default.
+  - **Arguments:** type hints map to samples (`List[int]` → `[2, 7, 11, 15]`, `int` → `9`, `str` → `"abcabcbb"`, `List[List[int]]` → a 3×3 grid, `Optional[ListNode]` → `build_list([1, 2, 3, 4])`, `Optional[TreeNode]` → `build_tree([3, 9, 20, None, None, 15, 7])`, about 10 patterns); without hints, parameter names (`nums`, `target`, `head`, `root`, `grid`, `s`, `k`); otherwise a highlighted placeholder that blocks Run.
+- **Top-level code (D32)** isn't special: `<module>` is the bottom Frame and its globals are shown like locals, minus the filtered names.
+- **C-implemented calls are one Step (D12).** `sorted()`, `list.sort()`, `bisect.*`, `heapq.*` show only before/after; sorting animation only works for hand-written sorts. The UI and examples say so.
+- **`input()` (D33)** is a hard error: "input() isn't supported here: put your values in the code."
+
+## 9. Safety limits (D14, D40)
+
+> ⚠ **Flagged risk:** these limits are deliberately generous. They stay as they are, but every one must be covered by the limits test suite (§13), and the first build sessions must check the recursion limit and the timeout against real Pyodide in the browser.
+
+| Limit | Value | Behaviour when hit |
+|---|---|---|
+| Code size | 300 lines / 15,000 characters | Run blocked with a message |
+| Steps (after same-line merging) | 20,000 | Tracer raises `StepLimit`; partial Trace kept, status `step_limit` |
+| Wall clock | 5 s | Watchdog calls `worker.terminate()` and restarts the worker in the background ("Restarting Python…"); status `timeout` (ADR-0004) |
+| Items per collection | 200 | "+N more" |
+| Heap objects per Step | 500 | Truncated, marked |
+| String length | 200 characters | Truncated, marked |
+| Trace size | 20 MB | Status `size_limit`, partial Trace kept |
+| Recursion | 1,000 (`sys.setrecursionlimit`) | Normal `RecursionError` Step |
+| stdout | 50 KB | Truncated, marked |
+
+No warm spare worker (it would double memory use). Pyodide's interrupt buffer is not used (ADR-0004).
+
+## 10. UI
+
+- **Layout (D26).** Desktop: editor on the left; on the right the Value strip on top, then the canvas, with the call stack panel alongside. Cards flow vertically in order of first appearance, so new Cards always land at the end. A Card whose Structure becomes unreachable stays in place, greyed out. Each Card is sized to its largest state over the Trace, up to a maximum, then scrolls inside; Cards never resize while scrubbing. No dragging.
+- **Controls (D22, D41).** Step ±1, step over (next Step at the same or shallower depth), step out (next Step at a shallower depth), and the reverse of each. Play/pause at 0.5×–4×. "◀ ▶ change" buttons on each Card header jump to the previous/next Step where that Structure changed. Clicking a gutter line number plays forward to that line. Keyboard: ←/→ step, Shift+←/→ step over, Space play/pause.
+- **Editing after a run (D42).** The Trace stays scrubbable but is marked stale ("Code changed. Run again"); the editor stops highlighting the current line. Re-running keeps View choices whose identity keys still exist.
+- **Large structures (D43).** No zoom or collapse; serializer caps and scrolling inside Cards handle size; the gallery and README recommend small inputs.
+- **Platform (D45).** Dark mode follows the system (Tailwind `dark:`). Controls are keyboard-reachable and labelled; colour is never the only signal.
+- **Mobile (D45).** Full app (edit, run, step) in a single column: collapsible editor, Value strip, full-width Cards, fixed bottom bar with scrubber and step buttons. Tap replaces hover (Chips, Frames, Labels); swipe left/right steps. Pyodide loading progress matters even more on phones.
+- **Animation (D15, D44).** CSS transitions on elements keyed by heap object ID (add Motion only if exit animations become painful). 250 ms; during play, 80% of the Step interval. A new Step requested mid-animation jumps to the end state; dragging the scrubber doesn't animate. Array cells (ints aren't Heap objects): when an array's contents between two Steps are a rearrangement of the same values, cells are matched by value (nearest position for duplicates) and slide; otherwise they update in place. Cells already holding their final value from the end of the Trace, and never changing again, are shaded "sorted".
+- **Loading.** Start loading Pyodide on page open, show progress, let the user type meanwhile.
+
+## 11. Share links (D49)
+
+Code, View choices (identity keys), pin/hide state and current Step, compressed with `lz-string` into the URL hash. Opening a link runs the code automatically and lands on the saved Step. A warning appears above ~8k characters, since some chat apps cut long links off. Blocking `js`/`pyodide`/`micropip` imports is hygiene, not a sandbox; the site has no accounts or secrets, so the worst case equals visiting any web page.
+
+## 12. Stack (D15)
+
+React, TypeScript, Vite, Tailwind, Vitest; pytest for the tracer (runs on plain CPython 3.14); Pyodide; CodeMirror 6; `lz-string`; Playwright (dev only). State: `useReducer` + Context (the Trace never changes once recorded).
+
+**Hosting (D53).** Cloudflare Workers with Static Assets on the free plan, set up per Cloudflare's React + Vite Workers guide (Cloudflare Vite plugin, `wrangler.jsonc`, `wrangler` as a dev dependency). The app is a client-only SPA: the Worker serves the built files and runs no server code. Cloudflare Pages is not used (Cloudflare steers new projects to Workers Static Assets). Deployment is gated on tests: GitHub Actions runs the test suites, then deploys with `wrangler deploy`, using a Cloudflare API token and account ID stored as repository secrets. Response headers can be set with a `_headers` file, but none are needed in v1 (ADR-0004).
+
+## 13. Testing (D48)
+
+- **pytest (CPython 3.14)** for the tracer: serialization, Frame filtering, same-line merging, exception Steps, serializer caps, static hints.
+- **Golden Traces.** A script saves the tracer's output for every gallery program as JSON fixtures. Vitest tests for Structure grouping, detection, layout and the cell-matching diff read these fixtures, so TS tests never need Pyodide. Fixture changes are reviewed as diffs.
+- **Vitest** for all pure TS functions.
+- **Playwright:**
+  - Smoke tests: load, run a gallery example, step, check the DOM.
+  - Parity: run one gallery program in real Pyodide and compare to its CPython fixture.
+  - **Limits suite:** one program just over each limit, checking status, truncation marker and UI banner: 20,001 Steps; `while True: pass`; `sum(range(10**12))`; recursion depth 1,001; a 201-item list; a >20 MB Trace; a >50 KB print; 301 lines.
+- **CI:** GitHub Actions runs pytest, Vitest and Playwright on every push; on the main branch, if all pass, it deploys to Cloudflare with `wrangler deploy` (D53).
+
+## 14. Gallery (D47)
+
+Each program doubles as a test asserting the expected Structures, Views and Labels at chosen Steps.
+
+1. Two Sum II (two pointers)
+2. Binary search (`hi = len`, ghost cell)
+3. Longest substring without repeating characters (indexed string + hash map)
+4. Valid parentheses (stack)
+5. Daily temperatures (monotonic stack)
+6. Reverse linked list
+7. Merge two sorted lists
+8. Linked list cycle
+9. Max depth of binary tree, recursive (call stack + recursion tree)
+10. Level-order BFS (queue of Chips)
+11. Implement trie
+12. Kth largest element with `heapq`
+13. Hand-written insertion sort (sliding cells, sorted region)
+14. Climbing stairs (1D DP) and longest common subsequence (2D DP with read highlights)
+15. Number of islands (visited overlay)
+
+Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
+
+## 15. Stages and build process
+
+| Stage | Topics | Visual extras |
+|---|---|---|
+| 1. Core | Tracer, `TraceStore`, worker + watchdog, scrubber and controls, Value strip, safety limits + limits suite | — |
+| 2. Array family | Arrays, indexed strings, two pointers, binary search, sliding window, stack/queue, hash map, sets | Index Labels, ghost cell, slice bands, read highlights |
+| 3. Pointer structures | Linked lists → binary/n-ary trees, tries → call stack + recursion tree | Labels on nodes, Chips, reversal animation, active recursion path |
+| 4. Built on the above | Heaps, sorting animation, DP 1D → 2D, grid visited overlay | Value-matched cell sliding, sorted region, read/write highlights |
+| 5. Graphs | **Not in v1** | — |
+
+- One vertical slice per Claude Code session, ending with all tests passing (D52). Stage 1 is three sessions: (1) tracer, pytest, golden fixtures script; (2) worker, `TraceStore`, limits suite; (3) scrubber UI and Value strip.
+- The user personally reviews the trace format and detection rules.
+- README during development holds only setup, commands and status; the full README (hero GIF of a list reversal, GIFs of binary search / recursion tree / 2D DP, the "Isn't this just Python Tutor?" pitch, architecture diagram, design decisions linking the ADRs, limitations) is written at first ship (D50).
+- The name stays "AlgoVisualizer" (D51).
+- Rough estimate (a guess): ~4–6 weeks part-time for v1, plus 2–4 days for mobile.
+
+## 16. Known risks
+
+1. Scope creep: stage 4 (especially 2D DP) and mobile are in v1.
+2. Wrong detections: mitigated by Candidates, "View as ▾" and `# viz:` (D9, D34).
+3. Pyodide load time: multi-MB; worse on phones.
+4. Trace size and settrace slowdown; the generous limits (§9, flagged).
+5. Layout stability: mitigated by D25 and D26.
+6. "Isn't this just Python Tutor?": whiteboard-style Structures, index Labels from static analysis, LeetCode-aware Call stubs, recursion trees, smooth transitions.
+7. CPython vs Pyodide differences in tracing: covered by the parity test.
+
+## 17. Decision log
+
+- D1: Record, then replay — backwards is free because nothing runs in reverse.
+- D2: Pyodide 314.x (Python 3.14) in a Web Worker from jsDelivr; `sys.settrace` behind a small interface.
+- D3: Python records facts, TypeScript decides — interpretation is pure, testable TS.
+- D4: Heap-snapshot trace model — aliasing is shown correctly.
+- D5: Delta encoding with snapshots every ~100 Steps.
+- D6: Keep strong references to every seen object — stable identity, no "teleporting".
+- D7: Trace user code only (`co_filename == "<user>"`).
+- D8: Detection = static AST pass + runtime shape rules + name-hint fallback.
+- D9: Detection returns ranked Candidates; "View as ▾"; `# viz:` comments. (Keying superseded by D38; "+ Add view" out of v1 per D24.)
+- D10: View set (updated in §7; graph out of v1).
+- D11: Any Python allowed; built-in node helpers; Call stub; `ast.parse` first; stdlib-only imports.
+- D12: C-implemented library calls are one Step.
+- D13: Cards for interesting things, Value strip for plain values, pin/hide (refined by D21).
+- D14: Layered safety limits; watchdog instead of the interrupt buffer.
+- D15: Stack: React, TS, Vite, Tailwind, Vitest, pytest, Pyodide, CodeMirror 6, CSS transitions, hand-written layouts, `useReducer` + Context. (Hosting changed from GitHub Pages to Cloudflare by D53.)
+- D16: Graph layout computed once over the whole Trace (deferred with graphs); tree layout per Step.
+- D17: Grid BFS/DFS shown as a grid with coloured cells.
+- D18: Read highlights with a plain-arithmetic evaluator (extended to all arrays/grids by D37).
+- D19: LLM feature later, bring-your-own-key (out of v1).
+- D20: v1 = everything except graphs and the LLM feature.
+- D21: One Card per Structure; variables are Labels; shared nodes merge Structures (ADR-0001).
+- D22: A Step is a line, return or exception event; no call Steps; step ±1, over, out, each in both directions.
+- D23: Call stub: Entry function from a static call graph; arguments from type hints, then names, then a blocking placeholder; inserted as editable code.
+- D24: Grid visited overlay and `# viz:` in v1; "+ Add view" out.
+- D25: Structure membership and View worked out over the whole Trace; never change partway.
+- D26: Cards flow in order of first appearance; unreachable ones greyed in place; sized to their largest state, then scroll; no dragging.
+- D27: Only the Selected Frame's Labels are drawn.
+- D28: Containers of containers are one Structure, inline to depth 2; containers of nodes get their own Card with Chips.
+- D29: Immutables inline; big ints, NaN/inf tagged; bytes as repr.
+- D30: Shown/hidden Frames as in §4; same-line events merge into one Step.
+- D31: Exceptions: final Step if uncaught; one marked Step if caught; unwinding dropped.
+- D32: Top-level code not special; globals filtered; Call stub whenever no defined function is called.
+- D33: `input()` is a hard error.
+- D34: Signal priority and list rules (§6).
+- D35: Dict and set rules; sets keep first-appearance order.
+- D36: Object rules by attribute names, then structure; record View fallback.
+- D37: Index Labels via Index bindings and the Selected Frame; ghost cell, edge marker, negative indexes, slice bands, grid row/column Labels; read highlights on every array/grid.
+- D38: Card title from the Selected Frame's variables; identity key = first Label's (function, variable).
+- D39: Trace sent in one message with progress; analysis on the main thread unless >100 ms.
+- D40: Limits as in §9; ⚠ flagged as generous, covered by a dedicated test suite; no spare worker.
+- D41: Play with speeds, per-Card change jumps, run to line, keyboard shortcuts; no full breakpoints.
+- D42: Edits after a run mark the Trace stale; re-runs keep View choices.
+- D43: No zoom or collapse in v1.
+- D44: Animation timing, value-matched cell sliding, "sorted" region.
+- D45: Dark mode follows the system; keyboard-reachable labelled controls; colour never the only signal; full app on mobile in a single-column layout, tap replaces hover, swipe steps.
+- D46: Indexed strings get array-View Cards keyed by variable.
+- D47: 15-program gallery, each also a test.
+- D48: pytest + golden fixtures + Vitest + Playwright (smoke, parity, limits suite); CI on GitHub Actions.
+- D49: Share links in the URL hash with lz-string; auto-run; `js`/`pyodide`/`micropip` imports blocked.
+- D50: Minimal README during development; full README at first ship.
+- D51: Name stays "AlgoVisualizer".
+- D52: One vertical slice per session; stage 1 split into three sessions.
+- D53: Host on Cloudflare Workers Static Assets (free plan) instead of GitHub Pages; GitHub Actions deploys with `wrangler deploy` only after all tests pass. The watchdog-only approach from D14 stays, now by choice rather than necessity (ADR-0004).
+
+## 18. Open items
+
+- Check the recursion limit, timeout and Trace size cap against real Pyodide in the browser (stage 1, sessions 1–2).
+- Confirm empirically which line events Python 3.14 emits inside inlined comprehensions, and that same-line merging behaves as intended. Checked on CPython 3.14.10: `[x*x for x in range(5)]`, a dict comprehension, and `for i in range(5): y = i` on one line each emit six line events for that line (one per iteration plus the loop check) and no comprehension frame, so they merge into one Step as intended. A call between iterations (`for i in range(2): f()`) keeps its Steps separate.
+- `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
+- **Trace size with deep recursion (found in ticket 02).** Every Step stores the full stack, so a 900-deep recursion is ~96 MB of JSON for 2,706 Steps: far over the 20 MB cap, so deep recursion hits `size_limit` before `RecursionError`. Proposed fix: encode Frames like the heap (D5): each Step carries only the Frames whose locals changed plus the list of Frame ids, and `TraceStore` rebuilds full stacks. Decide before ticket 04's recursion-depth test and before the ticket 06 format review.
+- The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
+- Maximum Card size before inner scrolling, and the mobile breakpoint.
+- How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).
+- Before the first deploy: the user creates the Cloudflare account, a Workers-scoped API token, and the repository secrets for the token and account ID.
+- Graph Views, "+ Add view" and the LLM feature: after v1.
