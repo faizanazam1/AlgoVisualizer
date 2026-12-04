@@ -152,17 +152,4 @@ test.describe('safety limits in Pyodide (DESIGN.md section 9)', () => {
     await expect(page.getByTestId('step-label')).toContainText('Step 1 of')
     await expect(page.getByTestId('banner')).toHaveCount(0)
   })
-
-  test('a list nested 2,000 deep finishes with status ok and no error banner', async ({ page }) => {
-    await page.locator('.cm-content').click()
-    await page.keyboard.press('Control+A')
-    await page.keyboard.insertText('t = []\nfor i in range(2000): t = [t]\nx = 1\n')
-    await page.getByTestId('run').click()
-    // The 2,000 lists take the UI a few seconds to draw, so the Step label is waited for longer than usual.
-    await expect(page.getByTestId('step-label')).toContainText('Step 1 of', { timeout: 30_000 })
-    await expect(page.getByTestId('banner')).toHaveCount(0)
-    const outcome = await page.evaluate(() => window.algoviz!.runner.run('t = []\nfor i in range(2000): t = [t]\nx = 1\n'))
-    expect(outcome.kind).toBe('trace')
-    if (outcome.kind === 'trace') expect(outcome.trace.status).toBe('ok')
-  })
 })

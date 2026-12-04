@@ -20,7 +20,7 @@ Read `DESIGN.md` before starting work; it is the source of truth for behaviour a
 
 ### Current stage
 
-v1 built and deployed: every ticket 01–29 is done (D54–D63 decided; 06 reviewed by Claude on the user's delegation). CI deploys `main` to https://algovisualizer.faizanazam5678.workers.dev (Workers Static Assets) when all tests pass. Next: the v1.1 tickets in `.scratch/v1.1/issues/` (30–42 ready-for-agent with decisions recorded; 43–45 are new features left for the user). Work comes from the tickets in `.scratch/v1/issues/` and `.scratch/v1.1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
+v1.1 tickets 30–42 done (D64–D66 decided; 39 closed as "local names only", 40/41 kept and pinned). Every ticket 01–42 is done. CI deploys `main` to https://algovisualizer.faizanazam5678.workers.dev (Workers Static Assets) when all tests pass. Next: tickets 43–45 in `.scratch/v1.1/issues/` (Add view picker, graph Views, LLM explanation) are `ready-for-human`: they wait for the user's decisions. Work comes from the tickets in `.scratch/v1/issues/` and `.scratch/v1.1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
 
 ### Stack
 
