@@ -56,7 +56,8 @@ export interface LabelRef {
 }
 
 // Locals that never name a Structure's identity key when another local points at it (ticket 12, DESIGN.md section 18).
-const KEY_SKIPPED: ReadonlySet<string> = new Set(['self', 'cls'])
+// The names a constructor or method binds to its object or class: never named as a key or in a Card title (ticket 12, 30).
+export const KEY_SKIPPED: ReadonlySet<string> = new Set(['self', 'cls'])
 
 const refCache = new WeakMap<HeapObj, ReadonlySet<number>>()
 

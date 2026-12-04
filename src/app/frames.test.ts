@@ -116,6 +116,55 @@ describe('the Card titles follow the Selected Frame (ticket 18)', () => {
     expect(selectScene(state).values.frame).toBe('total')
     expect(stripOf(selectScene(state))).toEqual([['head', '3']])
   })
+
+  it('self and cls are never named in a Card title, so a constructed object takes its key variable (ticket 30)', () => {
+    // Step 2: frame 2 (__init__) holds the new Node as `self`, and nothing else holds it yet. Its Card is titled `first`, its
+    // key, with either Frame selected.
+    const state = at(openTrace(loadFixture('structures_nodes_in_list')), 2)
+    const titles = (s: AppState) => selectScene(s).canvas.cards.map((card) => card.title)
+    expect(titles(state)).toEqual(['first'])
+    expect(titles(press(state, { type: 'frameSelected', id: 1 }))).toEqual(['first'])
+    expect(titles(press(state, { type: 'frameSelected', id: 2 }))).toEqual(['first'])
+    // Step 9: the module's `first` and `second` both point at the Node, so the title keeps both, in local order.
+    expect(titles(at(openTrace(loadFixture('structures_nodes_in_list')), 9))).toEqual(['first = second'])
+  })
+
+  it('an object that nothing but `self` names falls back to its key variable, which is `self` itself (ticket 30)', () => {
+    // structures_constructed_unbound: the Node is never assigned, so `self` is its only name and its key.
+    const state = at(openTrace(loadFixture('structures_constructed_unbound')), 2)
+    expect(selectScene(state).canvas.cards.map((card) => [card.key, card.title])).toEqual([['Node.__init__::self', 'self']])
+  })
+})
+
+describe('an indexed string Card shows the Selected Frame\'s string (ticket 38)', () => {
+  // strings_outer_frame: walk("abc", 2) calls walk("bc", 1), which calls walk("c", 0). Each call indexes its own `s`.
+  // Step 10 is the innermost call (`s` = "c"); frame 2 is the outermost walk (`s` = "abc", `i` = 0).
+  const cellsOf = (scene: Scene) => {
+    const body = scene.canvas.cards.find((c) => c.key === 'walk::s')!.body
+    if (body.kind !== 'array') throw new Error('the string Card is not an array')
+    return body.rows[0].cells.join('')
+  }
+
+  it('by default the Card shows the innermost Frame\'s string, as before', () => {
+    const scene = selectScene(at(openTrace(loadFixture('strings_outer_frame')), 10))
+    expect(cellsOf(scene)).toBe('c')
+    expect(labelsOf(scene)).toEqual([])
+  })
+
+  it('with an outer Frame selected, the Card shows that Frame\'s string, the one its Index Labels read', () => {
+    const state = press(at(openTrace(loadFixture('strings_outer_frame')), 10), { type: 'frameSelected', id: 2 })
+    const scene = selectScene(state)
+    expect(cellsOf(scene)).toBe('abc')
+    expect(labelsOf(scene)).toEqual([{ name: 'i', cell: 0, text: 'i' }])
+  })
+
+  it('the Structure, its key and the Card count do not change with the Selected Frame', () => {
+    const state = at(openTrace(loadFixture('strings_outer_frame')), 10)
+    const inner = selectScene(state).canvas.cards
+    const outer = selectScene(press(state, { type: 'frameSelected', id: 2 })).canvas.cards
+    expect(outer.map((card) => [card.key, card.title, card.view])).toEqual(inner.map((card) => [card.key, card.title, card.view]))
+    expect(outer.map((card) => card.key)).toEqual(['walk::s'])
+  })
 })
 
 describe('the recursion tree in the Scene (ticket 18; D62)', () => {

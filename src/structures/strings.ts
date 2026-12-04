@@ -43,6 +43,15 @@ export function stringCells(run: StringRun): string[] {
   return run.dropped > 0 ? [...cells, `…+${run.dropped}`] : cells
 }
 
+// The text a string Card shows at a Step (ticket 38): the Selected Frame's string when it holds the variable, the same
+// local the Index Labels read (D61), otherwise the innermost run's text. The Structure, its key and its runs do not change.
+export function shownRun(structure: StringStructure, run: StringRun, selected: Frame | undefined): StringRun {
+  const value = selected?.func === structure.func ? selected.locals[structure.keyVar] : undefined
+  if (value?.k !== 'prim' || typeof value.v !== 'string') return run
+  const dropped = value.truncated ?? 0
+  return value.v === run.text && dropped === run.dropped ? run : { from: run.from, to: run.to, text: value.v, dropped }
+}
+
 // The characters as Values, so the Index Labels and highlights treat them like the cells of a list.
 export function stringItems(run: StringRun): Value[] {
   return Array.from(run.text, (ch): Value => ({ k: 'prim', v: ch }))
@@ -72,6 +81,8 @@ function computeStrings(store: TraceStore): StringStructure[] {
   const frames = new Map<number, Frame>()
   const open = new Map<string, Open>()
   const runs = new Map<string, { func: string; name: string; runs: StringRun[] }>()
+  // The widest text each string holds in any Frame on the stack (ticket 38): a Card shows an outer Frame's text when selected.
+  const widest = new Map<string, number>()
   const close = (ref: string, run: Open, to: number) => {
     const entry = runs.get(ref) ?? { func: run.func, name: run.name, runs: [] }
     entry.runs.push({ from: run.from, to, text: run.text, dropped: run.dropped })
@@ -87,8 +98,10 @@ function computeStrings(store: TraceStore): StringStructure[] {
       if (!frame) continue
       for (const [name, value] of Object.entries(frame.locals)) {
         const ref = stringRefKey(frame.func, name)
-        if (!indexed.has(ref) || held.has(ref) || value.k !== 'prim' || typeof value.v !== 'string') continue
-        held.set(ref, { func: frame.func, name, text: value.v, dropped: value.truncated ?? 0 })
+        if (!indexed.has(ref) || value.k !== 'prim' || typeof value.v !== 'string') continue
+        const width = Array.from(value.v).length + (value.truncated ? 1 : 0)
+        if (width > (widest.get(ref) ?? 0)) widest.set(ref, width)
+        if (!held.has(ref)) held.set(ref, { func: frame.func, name, text: value.v, dropped: value.truncated ?? 0 })
       }
     }
     for (const [ref, run] of open) {
@@ -106,7 +119,7 @@ function computeStrings(store: TraceStore): StringStructure[] {
 
   const taken = new Set(analysis.structures.map((s) => s.key))
   const found = [...runs.entries()]
-    .map(([, entry]) => ({ ...entry, from: entry.runs[0].from }))
+    .map(([ref, entry]) => ({ ...entry, ref, from: entry.runs[0].from }))
     .sort((a, b) => a.from - b.from || a.func.localeCompare(b.func) || a.name.localeCompare(b.name))
   const ghost = 1 // a string with an Index binding reserves a cell past its end, as an array does (D37)
   return found.map((entry, i): StringStructure => {
@@ -114,7 +127,7 @@ function computeStrings(store: TraceStore): StringStructure[] {
     let key = base
     for (let n = 2; taken.has(key); n++) key = `${base}#${n}`
     taken.add(key)
-    const longest = Math.max(...entry.runs.map((run) => stringCells(run).length))
+    const longest = widest.get(entry.ref) ?? 0
     return {
       key,
       keyVar: entry.name,
