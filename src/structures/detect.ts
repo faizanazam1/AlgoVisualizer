@@ -29,6 +29,7 @@ export type ViewId =
   | 'binary'
   | 'nary'
   | 'trie'
+  | 'graph'
   | 'grid'
   | 'record'
   | 'raw'
@@ -49,6 +50,7 @@ export const VIEW_LABEL: Readonly<Record<ViewId, string>> = {
   binary: 'Binary tree',
   nary: 'N-ary tree',
   trie: 'Trie',
+  graph: 'Graph',
   grid: 'Grid',
   record: 'Record',
   raw: 'Raw value',
@@ -69,6 +71,8 @@ export interface Evidence {
   readonly deque: boolean
   // Whether the Structure holds a tree node at some Step (ticket 16): a tree needs a node to be drawn as one.
   readonly nodes: boolean
+  // The graph rule's tier over the lifetime (graph.ts, ticket 52; D73), or null when no link evidence or no graph shape.
+  readonly graph?: Tier | null
   // Grid evidence (tickets 21 and 22): a name of the Structure is indexed with two subscripts (`twoD`); a dict is a
   // member at some Step (`dict`); a root is a list of tuples at some Step (`tuples`); the most rows a grid root had at
   // one Step (`rowsMax`).
@@ -172,6 +176,13 @@ export const DETECTORS: readonly Detector[] = [
   { view: 'binary', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'binary') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
   { view: 'nary', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'nary') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
   { view: 'trie', fits: ({ ids, ctx }) => treeShape(ids, ctx, 'trie') !== null, tierOf: ({ nodes }) => (nodes ? 'runtime' : null) },
+  {
+    // Graphs (ticket 52, D68, D73). The shape is worked out over the whole lifetime by the analysis (graph.ts), which also
+    // sets this Candidate's liveness: `fits` here is always true, and `tierOf` is the rule's tier from the evidence.
+    view: 'graph',
+    fits: () => true,
+    tierOf: ({ graph }) => graph ?? null,
+  },
   {
     // A list of lists of primitives, a list of same-length tuples, or a dict keyed by (row, column) (tickets 21 and 22).
     // Evidence: a 2-D subscript is static (`dp[i][j]`); a list of lists with two or more rows is a runtime shape; tuple

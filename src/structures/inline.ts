@@ -113,10 +113,24 @@ export function treeNodeText(obj: Instance, slots: NodeSlots, heap: ReadonlyMap<
   return inlineText(values[0][1], heap, 1, chip)
 }
 
+// The text of a node of a graph (ticket 52): a tree node by its values (treeNodeText), else its values that are not
+// references, as a linked list node shows them, so that a neighbours list is not drawn inside the vertex.
+export function graphNodeText(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>, facts: TreeFacts, chip: ChipText = CLASS_CHIP): string {
+  if (obj.t !== 'instance') return objectText(obj, heap, 0, chip)
+  const slots = nodeSlotsOf(obj, { heap, classes: facts.classes, handleClasses: facts.handleClasses })
+  if (slots !== null) return treeNodeText(obj, slots, heap, chip)
+  const plain = Object.fromEntries(Object.entries(obj.attrs).filter(([, value]) => value.k !== 'ref'))
+  return nodeText({ t: 'instance', cls: obj.cls, attrs: plain }, heap, undefined, chip)
+}
+
 // The Chip text of every node, for one Step (ticket 17). A tree node shows as a tree node, a list node as a list node,
-// and any other instance as its class. The Trace-wide facts (tree classes, list node classes) are passed in, so the
-// text of a node does not depend on the Step it is drawn at, beyond its values.
-export function chipTextAt(heap: ReadonlyMap<number, HeapObj>, facts: TreeFacts & { readonly linkClasses: ReadonlySet<string> }): ChipText {
+// a graph node as a graph vertex (ticket 52), and any other instance as its class. The Trace-wide facts (tree classes, list
+// node classes, graph node classes) are passed in, so the text of a node does not depend on the Step it is drawn at,
+// beyond its values.
+export function chipTextAt(
+  heap: ReadonlyMap<number, HeapObj>,
+  facts: TreeFacts & { readonly linkClasses: ReadonlySet<string>; readonly graphClasses?: ReadonlySet<string> },
+): ChipText {
   const memo = new Map<number, string>()
   let chains: ReadonlyMap<string, string> | null = null
   const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
@@ -130,6 +144,8 @@ export function chipTextAt(heap: ReadonlyMap<number, HeapObj>, facts: TreeFacts 
     } else if (facts.linkClasses.has(obj.cls) || isLinkNode(obj, heap)) {
       chains ??= chainNamesOf([...heap.keys()], heap)
       text = nodeText(obj, heap, chains.get(obj.cls))
+    } else if (facts.graphClasses?.has(obj.cls)) {
+      text = graphNodeText(obj, heap, facts)
     } else {
       text = `<${obj.cls}>`
     }

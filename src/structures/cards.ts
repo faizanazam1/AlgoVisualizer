@@ -14,7 +14,9 @@ import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 import { structureChanges } from './changes'
 import { previewedFrameOf, selectedFrameOf } from './frames'
-import { chipTextAt, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
+import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
+import { indexBindingsOf, type IndexBinding } from './indexBindings'
+import { edgeGeometry, graphEdgesOf, graphStepOf, type GraphPlan } from './graphLayout'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
@@ -165,6 +167,38 @@ export interface TreeBody {
   readonly edges: readonly TreeEdgeScene[]
 }
 
+// A graph (ticket 52): a vertex on its circle, drawn when it is present at this Step, and the arrows between the vertices.
+export interface GraphVertexScene {
+  // The vertex id (the key's text, the index, or the Heap id of a node: see graphLayout.ts).
+  readonly id: string
+  // The Heap id of a node graph's node (for the Chip hover highlight), or null for an adjacency dict or list.
+  readonly node: number | null
+  readonly x: number
+  readonly y: number
+  readonly text: string
+  // The Labels on this vertex (ticket 52, D27, D37), in the order of the Selected Frame's locals.
+  readonly labels: readonly string[]
+}
+
+export interface GraphEdgeScene {
+  // `from->to`, or `lo->hi` for a mutual edge (no arrowheads).
+  readonly id: string
+  readonly mutual: boolean
+  readonly d: string
+  // The weight of a weighted edge (`(v, w)` or an inner dict's value), or null.
+  readonly weight: string | null
+  readonly lx: number
+  readonly ly: number
+}
+
+export interface GraphBody {
+  readonly kind: 'graph'
+  readonly width: number
+  readonly height: number
+  readonly vertices: readonly GraphVertexScene[]
+  readonly edges: readonly GraphEdgeScene[]
+}
+
 export interface RecordTable {
   readonly id: number
   readonly cls: string
@@ -194,7 +228,7 @@ export interface CardScene {
   readonly changes: { readonly back: boolean; readonly forward: boolean }
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
-  readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody | GridBody
+  readonly body: ArrayBody | HeapBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody | GraphBody | GridBody
 }
 
 // A set, queue or stack drawn as the visited overlay on a grid Card (ticket 22). It has no Card of its own while it is
@@ -312,6 +346,61 @@ function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, Heap
     return [{ id, cls: obj.cls, rows }]
   })
   return { kind: 'record', tables }
+}
+
+// The graph View at this Step (ticket 52; D16): the vertices present, on the places of the layout worked out over the whole
+// Trace, and the arrows between them. A node graph labels a vertex with the Selected Frame's variables that point at its node
+// (D27). An adjacency dict or list labels the vertex whose key is the value of a Selected Frame variable that subscripts the
+// graph (`graph[node]`, an Index binding, D57); those names are left out of the Value strip, as index Labels are (D37).
+// Returns the names drawn that way, for the caller.
+function graphBodyAt(
+  plan: GraphPlan,
+  roots: readonly number[],
+  present: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  facts: TreeFacts,
+  labelFrame: Frame | undefined,
+  bindings: readonly IndexBinding[],
+): { body: GraphBody; labelled: string[] } {
+  const step = graphStepOf(plan.kind, roots.map((id) => heap.get(id)!), present, heap)
+  const places = new Map(plan.layout.places.map((p) => [p.id, p] as const))
+  const order = new Map(plan.layout.places.map((p, i) => [p.id, i] as const))
+  const vertexIds = step.vertices.filter((id) => places.has(id))
+  const drawn = new Set(vertexIds)
+  const presentSet = new Set(present)
+  const locals = Object.entries(labelFrame?.locals ?? {})
+  const labels = new Map<string, string[]>()
+  const labelled: string[] = []
+  const label = (id: string, name: string) => labels.set(id, [...(labels.get(id) ?? []), name])
+  if (plan.kind === 'node') {
+    for (const [name, value] of locals) {
+      if (value.k === 'ref' && presentSet.has(value.id) && drawn.has(String(value.id))) label(String(value.id), name)
+    }
+  } else if (labelFrame !== undefined) {
+    // The Selected Frame's names that point at a member of this graph: the ones a subscript may name.
+    const pointing = new Set(locals.filter(([, value]) => value.k === 'ref' && presentSet.has(value.id)).map(([name]) => name))
+    for (const [name, value] of locals) {
+      if (value.k !== 'prim') continue
+      const id = inlineText(value, heap, 1)
+      if (!drawn.has(id)) continue
+      const subscripts = bindings.some((b) => b.func === labelFrame.func && b.index === name && b.dim === undefined && pointing.has(b.array))
+      if (!subscripts) continue
+      label(id, name)
+      labelled.push(name)
+    }
+  }
+  const vertices: GraphVertexScene[] = vertexIds.map((id) => {
+    const place = places.get(id)!
+    const node = plan.kind === 'node' ? Number(id) : null
+    const obj = node === null ? undefined : heap.get(node)
+    const text = obj === undefined ? id : graphNodeText(obj, heap, facts)
+    return { id, node, x: place.x, y: place.y, text, labels: labels.get(id) ?? [] }
+  })
+  const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
+    const geometry = edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
+    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, lx: geometry.lx, ly: geometry.ly }
+  })
+  return { body: { kind: 'graph', width: plan.layout.size.width, height: plan.layout.size.height, vertices, edges }, labelled }
 }
 
 // The Heap id of the node a cell draws as a Chip (ticket 17), or null for a value drawn as text.
@@ -499,7 +588,7 @@ export function canvasAt(
 ): CanvasScene {
   const analysis = analysisOf(store)
   const heap = store.heapAt(k)
-  const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses })
+  const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses, graphClasses: analysis.graphClasses })
   const stack = store.stackAt(k)
   const selected = selectedFrameOf(stack, selectedId)
   // The Frame whose Labels are drawn: the Selected Frame, or the one previewed in its place.
@@ -643,6 +732,9 @@ export function canvasAt(
   }
   const gridMarks = gridMarksAt(store, k, labelFrame, grids)
 
+  const infoOf = new Map(analysis.structures.map((info) => [info.key, info] as const))
+  const bindings = indexBindingsOf(store.trace.hints)
+  const graphLabelled: string[] = []
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
     if (string) return { ...card, body: stringBodyAt(card.key, string.run, k, marks.rows) }
@@ -651,13 +743,21 @@ export function canvasAt(
       const body = gridBodyAt(grids.get(rootId), gridMarks.marks.get(rootId), overlayCells.get(card.key) ?? [], heap, chip)
       return { ...card, body }
     }
+    if (card.view === 'graph') {
+      const plan = infoOf.get(card.key)?.graph
+      if (plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
+      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, bindings)
+      graphLabelled.push(...drawn.labelled)
+      return { ...card, body: drawn.body }
+    }
     return {
       ...card,
       body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip),
     }
   })
-  // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13).
-  const labelled = new Set([...marks.labelled, ...gridMarks.labelled])
+  // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13). So does a graph
+  // vertex's index name (ticket 52).
+  const labelled = new Set([...marks.labelled, ...gridMarks.labelled, ...graphLabelled])
   for (const card of cards) {
     const structure = stringOf.get(card.key)
     if (structure && strings.get(card.key)?.present && holdsString(labelFrame, structure.func, structure.keyVar)) labelled.add(structure.keyVar)

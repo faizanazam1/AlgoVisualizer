@@ -27,6 +27,7 @@ export const VIEW_WORDS: Readonly<Record<ViewId, readonly string[]>> = {
   binary: ['binary tree'],
   nary: ['n-ary tree'],
   trie: ['trie'],
+  graph: ['graph'],
   grid: ['grid'],
   record: ['record'],
   raw: ['raw value', 'raw'],

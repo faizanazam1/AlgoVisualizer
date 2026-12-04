@@ -179,17 +179,17 @@ describe('a handle holds the tree (BST and Trie wrappers)', () => {
 })
 
 describe('cycles and other objects fall back to the record View (ticket 16)', () => {
-  it('a tree with a cycle is a record at every Step where it is drawn, and its record offers no tree View', () => {
+  it('a tree with a cycle is a graph at every Step where it is drawn (ticket 52: a graph beats the record), and its record offers no tree View', () => {
     const state = openTrace(loadFixture('structures_tree_cycle'))
     let drawn = 0
     for (let k = 0; k <= lastIndex(state); k++) {
       for (const card of sceneAt(state, k).canvas.cards) {
         drawn++
-        expect(card.view, `Step ${k}`).toBe('record')
+        expect(card.view, `Step ${k}`).toBe('graph')
       }
     }
     expect(drawn).toBeGreaterThan(0)
-    expect(sceneAt(state, lastIndex(state)).canvas.cards[0].views.map((v) => v.view)).toEqual(['record', 'raw'])
+    expect(sceneAt(state, lastIndex(state)).canvas.cards[0].views.map((v) => v.view)).toEqual(['graph', 'record', 'raw'])
   })
 
   it('a dataclass, a __slots__ class and an LRUCache-style class are records; their containers are drawn inline', () => {

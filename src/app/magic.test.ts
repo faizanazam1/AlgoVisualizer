@@ -32,7 +32,9 @@ describe('the words of each View (ticket 23)', () => {
     expect(viewNamed('N-ary Tree')).toBe('nary')
     expect(viewNamed('raw')).toBe('raw')
     expect(viewNamed('overlay')).toBe('overlay')
-    expect(viewNamed('graph')).toBeNull()
+    // `graph` is a View word since ticket 52, so an unknown word is used here.
+    expect(viewNamed('graph')).toBe('graph')
+    expect(viewNamed('hexagon')).toBeNull()
     expect(viewNamed('')).toBeNull()
   })
 })

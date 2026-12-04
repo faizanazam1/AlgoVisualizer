@@ -54,17 +54,11 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
 }
 
 // Existing fixtures whose Structures get a graph tier, each with its reason. Any other `name` or `runtime` graph tier fails
-// the sweep. The fallback grids are a known limit: a list of lists of in-range ints is an adjacency list at fallback
-// (D59 keeps the grid View first at runtime), so they are pinned here too.
+// the sweep. Lists of lists of in-range ints (a DP table, flood-fill grids of 0 and 1) are not graphs at all since ticket 52
+// (D73: an adjacency list is offered only at `name`), so the grid fixtures that were pinned at `fallback` are gone from here.
 const EXISTING: Record<string, Record<string, Tier>> = {
   // A binary-named node class whose nodes form a cycle (root.left.left = root): the tree shape fails by a cycle, rule 3b.
   structures_tree_cycle: { '<module>::root': 'runtime' },
-  // Lists of lists of ints in range (a DP table, flood-fill grids of 0 and 1): adjacency lists at fallback, not graphs.
-  gallery_longest_common_subsequence: { 'lcs::dp': 'fallback' },
-  grids_overlay_bfs: { 'flood::grid': 'fallback' },
-  grids_overlay_outside: { '<module>::grid': 'fallback' },
-  magic_overlay: { 'flood::grid': 'fallback' },
-  grids_overlay_two_grids: { '<module>::grid': 'fallback' },
 }
 
 describe('graph candidates on the graph fixtures (ticket 44)', () => {

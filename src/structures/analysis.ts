@@ -2,7 +2,7 @@
 // the Steps works out, for every Structure, when it first appears, its identity key (D38), which Candidates hold
 // at every Step of its lifetime (D25) and the largest size of each View. It runs once per Trace and is cached,
 // so nothing here is worked out per Step while the user scrubs.
-import type { Frame, HeapObj, Trace } from '../trace/types'
+import type { Frame, HeapObj, Step, Trace } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { DETECTORS, rankCandidates, type Candidate, type Evidence, type Shape, type ViewId } from './detect'
 import { appliesTo, labelKey, magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
@@ -10,11 +10,13 @@ import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
 import { heapSize } from './heap'
-import { layoutLinked, linkNodeClasses } from './linkedList'
+import { layoutLinked, linkNodeClasses, type LinkedContext } from './linkedList'
 import { recordSize } from './record'
 import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
 import { gridMatrixAt, gridSizeOf, intKeyCells, pairItemsOf, pairsInside } from './grid'
 import { indexBindingsOf } from './indexBindings'
+import { graphRuleOf, type GraphRule } from './graph'
+import { graphLayoutOf, type GraphPlan } from './graphLayout'
 
 export interface StructureInfo {
   // The Structure's index in the membership (ordered by lowest member id).
@@ -36,6 +38,8 @@ export interface StructureInfo {
   readonly overlayOn?: string
   // Forced Views (`# viz:`, ticket 23) that cannot take effect for this Structure: one warning each, for its Card.
   readonly warnings: readonly string[]
+  // The graph layout of this Structure (ticket 52), when a graph shape holds at every Step of its lifetime. Undefined otherwise.
+  readonly graph?: GraphPlan
 }
 
 export interface Analysis {
@@ -46,6 +50,8 @@ export interface Analysis {
   readonly trees: TreeFacts
   // The classes that have a list node at some Step (linkNodeClasses), which Chip text needs (ticket 17).
   readonly linkClasses: ReadonlySet<string>
+  // The classes of the nodes of a node graph (ticket 52), which Chip text needs: a node of these shows as a graph vertex.
+  readonly graphClasses: ReadonlySet<string>
   // Warnings about `# viz:` comments for the whole Trace: an unknown View word, or a variable no Structure holds (ticket 23).
   readonly magicNotes: readonly string[]
 }
@@ -147,6 +153,9 @@ interface Working {
   pairs: boolean
   pairsFrom: number
   pairsMiss: Set<number>
+  // Whether a member could be a graph's vertex: an instance is a member, or a root holds a reference (ticket 52). Only such a
+  // Structure is checked over its lifetime for a graph shape, so the other Structures cost nothing extra.
+  graphy: boolean
 }
 
 const NO_SIZES: Record<ViewId, Size> = {
@@ -160,6 +169,7 @@ const NO_SIZES: Record<ViewId, Size> = {
   binary: NO_SIZE,
   nary: NO_SIZE,
   trie: NO_SIZE,
+  graph: NO_SIZE,
   grid: NO_SIZE,
   record: NO_SIZE,
   raw: NO_SIZE,
@@ -175,7 +185,12 @@ function usageByVariable(trace: Trace): Map<string, ReadonlySet<string>> {
 
 // What the code does with a Structure over its lifetime: the usage of the variables that name it (ticket 14).
 // `twoD` holds the (function, variable) pairs that are indexed with two subscripts (tickets 21 and 22).
-function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>, twoD: ReadonlySet<string>): Evidence {
+function evidenceOf(
+  w: Working,
+  usage: ReadonlyMap<string, ReadonlySet<string>>,
+  twoD: ReadonlySet<string>,
+  graph: Evidence['graph'],
+): Evidence {
   const ops = new Set<string>()
   for (const ref of w.refs.values()) for (const op of usage.get(labelKey(ref.func, ref.name)) ?? []) ops.add(op)
   const indexedTwice = [...w.refs.values()].some((ref) => twoD.has(labelKey(ref.func, ref.name)))
@@ -184,12 +199,16 @@ function evidenceOf(w: Working, usage: ReadonlyMap<string, ReadonlySet<string>>,
     names: w.labels,
     deque: w.kinds.has('deque'),
     nodes: w.nodes,
+    graph,
     twoD: indexedTwice,
     dict: w.kinds.has('dict'),
     tuples: w.tuples,
     rowsMax: w.rowsMax,
   }
 }
+
+// The position of the graph Candidate in DETECTORS (ticket 52): its liveness is set from the graph rule, not per Step.
+const GRAPH_AT = DETECTORS.findIndex((detector) => detector.view === 'graph')
 
 function analyse(trace: Trace): Analysis {
   const { structureOf, members } = groupHeap(trace.steps)
@@ -212,6 +231,7 @@ function analyse(trace: Trace): Analysis {
     pairs: true,
     pairsFrom: -1,
     pairsMiss: new Set<number>(),
+    graphy: false,
   }))
   const active: number[] = []
   const heap = new Map<number, HeapObj>()
@@ -263,6 +283,7 @@ function analyse(trace: Trace): Analysis {
       })
       for (const obj of objs) w.kinds.add(obj.t)
       if (!w.nodes) w.nodes = objs.some((obj) => nodeSlotsOf(obj, ctx) !== null)
+      if (!w.graphy) w.graphy = objs.some((obj) => obj.t === 'instance') || rootObjs.some(holdsReference)
       const lists = rootObjs.filter((obj) => obj.t === 'list')
       const sequences = rootObjs.filter(isSequence)
       // Grid evidence (tickets 21 and 22): the grid of the roots, its rows, and the pairs of the members.
@@ -296,6 +317,7 @@ function analyse(trace: Trace): Analysis {
         binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary')),
         nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary')),
         trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie')),
+        graph: NO_SIZE, // worked out once the sweep is over (below)
         record: maxSize(w.size.record, recordSize(objs.filter((obj) => obj.t === 'instance').map((obj) => Object.keys(obj.attrs).length))),
         overlay: NO_SIZE,
       }
@@ -364,6 +386,21 @@ function analyse(trace: Trace): Analysis {
     }
     namedBy.set(s, named)
   }
+  // Graphs (ticket 52, D73): a Structure that could be one is checked over its whole lifetime (graph.ts). Its kind, tier and
+  // layout are worked out here once; the graph Candidate's liveness is the shape holding (a comment can force it without
+  // link evidence, so it does not need a tier).
+  const facts = { nodeClasses: linkClasses, classes: trees.classes, handleClasses: trees.handleClasses }
+  const graphOf = new Map<number, { rule: GraphRule; plan: GraphPlan }>()
+  const graphClasses = new Set<string>()
+  for (const s of ordered) {
+    if (!work[s].graphy) continue
+    const life = lifetimeFrom(trace.steps, members[s], facts, work[s].labels)
+    const rule = graphRuleOf(life)
+    if (rule === null) continue
+    graphOf.set(s, { rule, plan: { kind: rule.kind, layout: graphLayoutOf(rule.kind, life.shapes) } })
+    if (rule.kind === 'node') for (const shape of life.shapes) for (const obj of shape.members) if (obj.t === 'instance') graphClasses.add(obj.cls)
+  }
+  for (const s of ordered) work[s].alive[GRAPH_AT] = graphOf.has(s)
   const forcedOf = new Map<number, ViewId[]>()
   for (const s of ordered) {
     const w = work[s]
@@ -375,7 +412,7 @@ function analyse(trace: Trace): Analysis {
   }
   const candidatesOf = new Map<number, Candidate[]>()
   for (const s of ordered) {
-    candidatesOf.set(s, rankCandidates(work[s].alive, evidenceOf(work[s], usage, twoD), forcedOf.get(s)!))
+    candidatesOf.set(s, rankCandidates(work[s].alive, evidenceOf(work[s], usage, twoD, graphOf.get(s)?.rule.tier ?? null), forcedOf.get(s)!))
   }
   // The overlay target (ticket 22): the first grid Structure that holds every pair of this one, when this one is a set,
   // queue or stack of pairs and it has pairs at all. A forced `overlay` asks for it outright; otherwise a forced View
@@ -411,14 +448,15 @@ function analyse(trace: Trace): Analysis {
       key,
       keyVar,
       candidates: candidatesOf.get(s)!,
-      size: w.size,
+      size: { ...w.size, graph: graphOf.get(s)?.plan.layout.size ?? NO_SIZE },
       warnings: [...new Set(warnings)],
       ...(overlayOn !== undefined ? { overlayOn } : {}),
+      ...(graphOf.has(s) ? { graph: graphOf.get(s)!.plan } : {}),
     }
   })
   // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.
   const holds = (fact: MagicFact) => ordered.some((s) => appliesTo(fact, work[s].labels, work[s].labelIn))
-  return { structures, structureOf, trees, linkClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
+  return { structures, structureOf, trees, linkClasses, graphClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
 }
 
 const cache = new WeakMap<TraceStore, Analysis>()
@@ -439,28 +477,39 @@ export interface Lifetime {
   readonly labels: ReadonlySet<string>
 }
 
-export function lifetimeOf(store: TraceStore, index: number): Lifetime {
-  const analysis = analysisOf(store)
-  const info = analysis.structures.find((s) => s.index === index)
-  if (info === undefined) return { shapes: [], labels: new Set<string>() }
-  const memberIds = new Set(info.members)
+// The Trace-wide facts a Shape carries besides its Heap (the same for every Step of the Trace).
+type ShapeFacts = Omit<LinkedContext & TreeFacts, 'heap'>
+
+// The lifetime of the Structure with these members: its Shape at every Step where a member is present, and the names of the
+// variables that point into it. `labels`, when the caller already has them (the analysis's sweep), are not worked out again:
+// that is the costly part of a lifetime, since it walks the Heap reachable from every Frame at every Step.
+function lifetimeFrom(steps: readonly Step[], members: readonly number[], facts: ShapeFacts, labels?: ReadonlySet<string>): Lifetime {
+  const memberIds = new Set(members)
   const heap = new Map<number, HeapObj>()
   const frames = new Map<number, Frame>()
-  const labels = new Set<string>()
+  const names = new Set<string>()
   const shapes: Shape[] = []
-  const facts = { nodeClasses: analysis.linkClasses, classes: analysis.trees.classes, handleClasses: analysis.trees.handleClasses }
-  for (const step of store.trace.steps) {
-    for (const [key, obj] of Object.entries(step.heapDelta)) heap.set(Number(key), obj)
-    for (const [key, frame] of Object.entries(step.frameDelta)) frames.set(Number(key), frame)
-    const stack = step.stack.map((id) => frames.get(id)).filter((f): f is Frame => f !== undefined)
-    for (const frame of stack) {
-      for (const [name, value] of Object.entries(frame.locals)) if (value.k === 'ref' && memberIds.has(value.id)) labels.add(name)
+  for (const step of steps) {
+    let changed = false
+    for (const [key, obj] of Object.entries(step.heapDelta)) {
+      heap.set(Number(key), obj)
+      changed ||= memberIds.has(Number(key))
     }
-    for (const [id, owner] of reachableOwners(heap, stack)) if (memberIds.has(id)) labels.add(owner.name)
-    const present = info.members.filter((id) => heap.has(id))
+    for (const [key, frame] of Object.entries(step.frameDelta)) frames.set(Number(key), frame)
+    if (labels === undefined) {
+      const stack = step.stack.map((id) => frames.get(id)).filter((f): f is Frame => f !== undefined)
+      for (const frame of stack) {
+        for (const [name, value] of Object.entries(frame.locals)) if (value.k === 'ref' && memberIds.has(value.id)) names.add(name)
+      }
+      for (const [id, owner] of reachableOwners(heap, stack)) if (memberIds.has(id)) names.add(owner.name)
+    }
+    // A member's Shape changes only when a member's Heap object does (presence only grows through the Heap delta), so a Step
+    // without one repeats the Shape before it. Repeats change no rule's answer, so they are not built again (ticket 52's cost).
+    if (!changed) continue
+    const present = members.filter((id) => heap.has(id))
     if (present.length === 0) continue
     const own = new Map(present.map((id) => [id, heap.get(id)!] as const))
-    const { roots } = presentRoots(info.members, own)
+    const { roots } = presentRoots(members, own)
     shapes.push({
       ids: present,
       members: present.map((id) => own.get(id)!),
@@ -468,5 +517,20 @@ export function lifetimeOf(store: TraceStore, index: number): Lifetime {
       ctx: { heap: own, ...facts },
     })
   }
-  return { shapes, labels }
+  return { shapes, labels: labels ?? names }
+}
+
+export function lifetimeOf(store: TraceStore, index: number): Lifetime {
+  const analysis = analysisOf(store)
+  const info = analysis.structures.find((s) => s.index === index)
+  if (info === undefined) return { shapes: [], labels: new Set<string>() }
+  const facts = { nodeClasses: analysis.linkClasses, classes: analysis.trees.classes, handleClasses: analysis.trees.handleClasses }
+  return lifetimeFrom(store.trace.steps, info.members, facts)
+}
+
+// Whether a Heap object refers to anything (a root holding a reference may be a graph's adjacency structure, ticket 52).
+function holdsReference(obj: HeapObj): boolean {
+  if (obj.t === 'dict') return obj.entries.some(([, value]) => value.k === 'ref')
+  if (obj.t === 'instance') return false
+  return obj.items.some((value) => value.k === 'ref')
 }

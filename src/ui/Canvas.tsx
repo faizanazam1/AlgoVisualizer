@@ -15,6 +15,7 @@ import { QueueView } from '../views/QueueView'
 import { RawView } from '../views/RawView'
 import { RecordView } from '../views/RecordView'
 import { TreeView } from '../views/TreeView'
+import { GraphView } from '../views/GraphView'
 import { SetView } from '../views/SetView'
 import { StackView } from '../views/StackView'
 
@@ -37,6 +38,8 @@ function BodyView({ body, highlight }: { body: CardScene['body']; highlight: num
       return <LinkedListView body={body} highlight={highlight} />
     case 'tree':
       return <TreeView body={body} highlight={highlight} />
+    case 'graph':
+      return <GraphView body={body} highlight={highlight} />
     case 'record':
       return <RecordView body={body} highlight={highlight} />
     case 'grid':

@@ -117,7 +117,8 @@ describe('malformed and truncated share links', () => {
       { ...good, step: -1 },
       { ...good, step: 1.5 },
       { ...good, choices: [] },
-      { ...good, choices: { [KEY]: { view: 'graph' } } },
+      // An unknown View name (`graph` is a View since ticket 52).
+      { ...good, choices: { [KEY]: { view: 'hexagon' } } },
       { ...good, choices: { [KEY]: { pinned: 'yes' } } },
       { ...good, choices: { [KEY]: { hidden: 1 } } },
       { ...good, choices: { [KEY]: 'array' } },

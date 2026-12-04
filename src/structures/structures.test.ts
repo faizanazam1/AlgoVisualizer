@@ -39,9 +39,9 @@ describe('Candidates (D34)', () => {
 
   it('ranks by tier, then by detector order, and drops the ones that failed', () => {
     // The heap (ticket 19) sits after the queue, and the grid (tickets 21 and 22) after the trie; the array of an int-keyed
-    // dict is the second array detector, behind the hash map.
+    // dict is the second array detector, behind the hash map. The graph (ticket 52) sits between the trie and the grid.
     expect(DETECTORS.map((d) => d.view)).toEqual([
-      'stack', 'queue', 'heap', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'grid', 'array', 'record', 'raw',
+      'stack', 'queue', 'heap', 'array', 'hashMap', 'set', 'linked', 'binary', 'nary', 'trie', 'graph', 'grid', 'array', 'record', 'raw',
     ])
     expect(rankCandidates(fits('array', 'raw'), none, [])).toEqual([
       { view: 'array', tier: 'default' },
@@ -72,7 +72,9 @@ describe('Candidates (D34)', () => {
     expect(viewNamed('stack')).toBe('stack')
     expect(viewNamed('linked list')).toBe('linked')
     expect(viewNamed('grid')).toBe('grid')
-    expect(viewNamed('graph')).toBeNull()
+    // `graph` is a View word since ticket 52, so an unknown word is used here.
+    expect(viewNamed('graph')).toBe('graph')
+    expect(viewNamed('hexagon')).toBeNull()
   })
 })
 
