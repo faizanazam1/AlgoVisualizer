@@ -64,6 +64,7 @@ const EXISTING: Record<string, Record<string, Tier>> = {
   grids_overlay_bfs: { 'flood::grid': 'fallback' },
   grids_overlay_outside: { '<module>::grid': 'fallback' },
   magic_overlay: { 'flood::grid': 'fallback' },
+  grids_overlay_two_grids: { '<module>::grid': 'fallback' },
 }
 
 describe('graph candidates on the graph fixtures (ticket 44)', () => {
