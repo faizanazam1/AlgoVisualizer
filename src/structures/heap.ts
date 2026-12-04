@@ -3,6 +3,7 @@
 // 2i+1 and 2i+2. Pure: the layout, the sizes, and the detection rule. The cells and their text come from the array row.
 import { arraySize, NO_SIZE, ROW_GAP, type Size } from './layout'
 import type { ArrayRow } from './cards'
+import type { Point } from './motion'
 
 export const HEAP_NODE_WIDTH = 72
 export const HEAP_NODE_HEIGHT = 40
@@ -98,6 +99,12 @@ export interface HeapTreeScene {
   readonly edges: readonly HeapEdgeScene[]
 }
 
+// An edge from a parent's bottom middle to its child's top middle, wherever the two are drawn (the View redraws it from
+// their in-between places while they move: ticket 61).
+export function heapEdgePath(parent: Point, child: Point): string {
+  return `M ${parent.x + HEAP_NODE_WIDTH / 2} ${parent.y + HEAP_NODE_HEIGHT} L ${child.x + HEAP_NODE_WIDTH / 2} ${child.y}`
+}
+
 // The tree of a heap's array row: the same items, in the places heapLayout gives them.
 export function heapTreeOf(row: Pick<ArrayRow, 'count' | 'cells' | 'chipIds'>): HeapTreeScene {
   const nodes: HeapNodeScene[] = heapLayout(row.count).map((pos) => ({
@@ -107,12 +114,7 @@ export function heapTreeOf(row: Pick<ArrayRow, 'count' | 'cells' | 'chipIds'>): 
   }))
   const edges: HeapEdgeScene[] = nodes.flatMap((node): HeapEdgeScene[] => {
     if (node.parent === null) return []
-    const parent = nodes[node.parent]
-    const x1 = parent.x + HEAP_NODE_WIDTH / 2
-    const y1 = parent.y + HEAP_NODE_HEIGHT
-    const x2 = node.x + HEAP_NODE_WIDTH / 2
-    const y2 = node.y
-    return [{ from: parent.index, to: node.index, d: `M ${x1} ${y1} L ${x2} ${y2}` }]
+    return [{ from: node.parent, to: node.index, d: heapEdgePath(nodes[node.parent], node) }]
   })
   const size = heapTreeSize(row.count)
   return { width: size.width, height: size.height, nodes, edges }

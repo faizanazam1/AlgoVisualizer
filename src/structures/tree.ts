@@ -17,6 +17,7 @@
 import { formatValue } from '../app/format'
 import type { HeapObj, Step, Value } from '../trace/types'
 import { NO_SIZE, type Size } from './layout'
+import type { Point } from './motion'
 import { NO_ROOM, stackHeight, TAG_GAP, TAG_HEIGHT, tagWidth, type Box, type LabelRoom } from './tags'
 
 export type TreeKind = 'binary' | 'nary' | 'trie'
@@ -326,6 +327,8 @@ export interface TreeLayout {
   readonly kind: TreeKind
   readonly nodes: readonly TreeNodePos[]
   readonly edges: readonly TreeEdgePos[]
+  // The height of a row's strip, which an edge drops through first (treeEdgeOf).
+  readonly strip: number
   // The content size of the drawing (not clamped: the Card scrolls inside it when it is bigger).
   readonly size: Size
   readonly handles: readonly { readonly id: number; readonly nodes: readonly number[] }[]
@@ -375,25 +378,27 @@ export function layoutTree(ids: readonly number[], ctx: TreeContext, kind: TreeK
     return { id, x: PAD + col.get(id)! * geo.slot, y: TOP + depth.get(id)! * geo.level, obj: node.obj, slots: node.slots }
   })
   const at = new Map(nodes.map((node) => [node.id, node]))
-  // An edge leaves the bottom middle of its parent's strip (straight down from the node when the strip is taller than the
-  // node) and runs to the top middle of its child.
   const edges: TreeEdgePos[] = sorted.flatMap((from) =>
-    shape.nodes.get(from)!.kids.map((kid): TreeEdgePos => {
-      const a = at.get(from)!
-      const b = at.get(kid.to)!
-      const ax = a.x + TREE_NODE_WIDTH / 2
-      const ay = a.y + TREE_NODE_HEIGHT
-      const sy = a.y + geo.strip
-      const bx = b.x + TREE_NODE_WIDTH / 2
-      const by = b.y
-      const d = sy > ay ? `M ${ax} ${ay} L ${ax} ${sy} L ${bx} ${by}` : `M ${ax} ${ay} L ${bx} ${by}`
-      return { from, to: kid.to, label: kid.label, d, lx: (ax + bx) / 2, ly: (sy + by) / 2 }
-    }),
+    shape.nodes.get(from)!.kids.map((kid): TreeEdgePos => ({ from, to: kid.to, label: kid.label, ...treeEdgeOf(at.get(from)!, at.get(kid.to)!, geo.strip) })),
   )
   // An empty tree (only handles) is drawn as one empty node's room, so the Card keeps its caption in view.
   const maxCol = Math.max(0, ...col.values())
   const maxDepth = Math.max(0, ...depth.values())
-  return { kind, nodes, edges, size: treeSizeOf(kind, maxCol, maxDepth, room), handles: shape.handles }
+  return { kind, nodes, edges, strip: geo.strip, size: treeSizeOf(kind, maxCol, maxDepth, room), handles: shape.handles }
+}
+
+// An edge from parent `a` to child `b`, wherever the two are drawn (the View redraws it from their in-between places while
+// they move: ticket 61), and the middle of its sloped part, where a trie's edge label sits. It leaves the bottom middle of
+// the parent's strip (straight down from the node when the strip, of height `strip`, is taller than the node) and runs to
+// the top middle of the child.
+export function treeEdgeOf(a: Point, b: Point, strip: number): { d: string; lx: number; ly: number } {
+  const ax = a.x + TREE_NODE_WIDTH / 2
+  const ay = a.y + TREE_NODE_HEIGHT
+  const sy = a.y + strip
+  const bx = b.x + TREE_NODE_WIDTH / 2
+  const by = b.y
+  const d = sy > ay ? `M ${ax} ${ay} L ${ax} ${sy} L ${bx} ${by}` : `M ${ax} ${ay} L ${bx} ${by}`
+  return { d, lx: (ax + bx) / 2, ly: (sy + by) / 2 }
 }
 
 // The content size of a tree whose rightmost node is at column `maxCol` and deepest at `maxDepth`: the last node's tags

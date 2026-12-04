@@ -1,8 +1,12 @@
 // The recursion tree panel (DESIGN.md sections 7 and 10; D61, D62; ticket 18). Drawn from the Scene only: a call on the
-// active path selects its Frame when clicked; a closed call's "+N" opens its calls, and an open one's "−" closes them.
+// active path selects its Frame when clicked; a closed call's "+N" opens its calls, and an open one's "−" closes them. When the
+// tree grows or a call opens, the calls slide to their new places and the lines between them are redrawn each frame from
+// the same in-between places (useMotion, ticket 61).
 import type { Dispatch } from 'react'
 import type { Action } from '../app/store'
+import type { Point } from '../structures/motion'
 import { CALL_HEIGHT, CALL_WIDTH, type CallNodeScene, type RecursionTreeScene } from '../structures/recursionTree'
+import { useMotion } from './useMotion'
 
 const TONE: Record<CallNodeScene['status'], string> = {
   active: 'border-2 border-sky-400/80 bg-sky-500/10 text-sky-50',
@@ -22,7 +26,7 @@ function statusLine(node: CallNodeScene): string {
   return node.status === 'active' ? 'running' : 'raised'
 }
 
-function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispatch<Action> }) {
+function CallNodeView({ node, at, dispatch }: { node: CallNodeScene; at: Point; dispatch: Dispatch<Action> }) {
   return (
     <div
       data-testid="call-node"
@@ -31,7 +35,7 @@ function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispa
       data-on-path={node.onPath ? 'true' : undefined}
       data-selected={node.selected ? 'true' : undefined}
       className="absolute"
-      style={{ left: node.x, top: node.y, width: CALL_WIDTH, height: CALL_HEIGHT }}
+      style={{ left: at.x, top: at.y, width: CALL_WIDTH, height: CALL_HEIGHT }}
     >
       <button
         type="button"
@@ -64,14 +68,14 @@ function CallNodeView({ node, dispatch }: { node: CallNodeScene; dispatch: Dispa
 
 // The calls up to the current Step, drawn as a tree with the active path highlighted (ticket 18).
 export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene; dispatch: Dispatch<Action> }) {
+  const at = useMotion(new Map(tree.nodes.map((node) => [node.id, { x: node.x, y: node.y }])))
   if (tree.calls === 0) return <p className="px-1 py-2 text-sm text-neutral-500">No calls yet.</p>
-  const byId = new Map(tree.nodes.map((node) => [node.id, node]))
   return (
     <div data-testid="recursion-tree" className="relative" style={{ width: tree.width, height: tree.height }}>
       <svg width={tree.width} height={tree.height} aria-hidden="true" className="pointer-events-none absolute inset-0 text-neutral-600">
         {tree.edges.map((edge) => {
-          const from = byId.get(edge.from)!
-          const to = byId.get(edge.to)!
+          const from = at.get(edge.from)!
+          const to = at.get(edge.to)!
           const x1 = from.x + CALL_WIDTH / 2
           const y1 = from.y + CALL_HEIGHT
           const x2 = to.x + CALL_WIDTH / 2
@@ -90,7 +94,7 @@ export function RecursionTreeView({ tree, dispatch }: { tree: RecursionTreeScene
         })}
       </svg>
       {tree.nodes.map((node) => (
-        <CallNodeView key={node.id} node={node} dispatch={dispatch} />
+        <CallNodeView key={node.id} node={node} at={at.get(node.id)!} dispatch={dispatch} />
       ))}
     </div>
   )

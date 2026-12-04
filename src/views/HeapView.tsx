@@ -3,12 +3,11 @@
 // a node highlights its cell. The link is local to the heap; a Chip in a cell or node still reports to the canvas (ticket 17).
 import { useState } from 'react'
 import type { ArrayRow, HeapBody } from '../structures/cards'
-import { HEAP_GAP, HEAP_NODE_HEIGHT, HEAP_NODE_WIDTH, type HeapTreeScene } from '../structures/heap'
-import { ROW_GAP, TRANSITION_MS } from '../structures/layout'
+import { HEAP_GAP, HEAP_NODE_HEIGHT, HEAP_NODE_WIDTH, heapEdgePath, type HeapTreeScene } from '../structures/heap'
+import { ROW_GAP } from '../structures/layout'
 import { ArrayRowView } from './ArrayView'
 import { ChipView } from './ChipView'
-
-const TRANSITION = `transform ${TRANSITION_MS}ms`
+import { useMotion } from './useMotion'
 
 export function HeapView({ body }: { body: HeapBody }) {
   return (
@@ -22,6 +21,8 @@ export function HeapView({ body }: { body: HeapBody }) {
 
 function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
   const [hovered, setHovered] = useState<number | null>(null)
+  // A push or a pop reshapes the tree: nodes slide to their new places and edges are redrawn from them each frame (ticket 61).
+  const at = useMotion(new Map(tree.nodes.map((node) => [node.index, { x: node.x, y: node.y }])))
   return (
     <div data-testid="heap" data-id={row.id} className="flex flex-col" style={{ gap: HEAP_GAP }}>
       <ArrayRowView row={row} hovered={hovered} onHover={setHovered} />
@@ -31,7 +32,8 @@ function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
             <path
               key={`${edge.from}-${edge.to}`}
               data-testid="heap-edge"
-              d={edge.d}
+              className="algoviz-scripted"
+              d={heapEdgePath(at.get(edge.from)!, at.get(edge.to)!)}
               fill="none"
               stroke="currentColor"
               strokeWidth={1.5}
@@ -52,12 +54,11 @@ function HeapRowView({ row, tree }: { row: ArrayRow; tree: HeapTreeScene }) {
             onMouseLeave={() => setHovered(null)}
             onFocus={() => setHovered(node.index)}
             onBlur={() => setHovered(null)}
-            className="absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
+            className="algoviz-scripted absolute left-0 top-0 flex items-center justify-center overflow-hidden rounded-md border border-neutral-600 bg-white px-1 font-mono text-sm dark:bg-neutral-900"
             style={{
               width: HEAP_NODE_WIDTH,
               height: HEAP_NODE_HEIGHT,
-              transform: `translate(${node.x}px, ${node.y}px)`,
-              transition: TRANSITION,
+              transform: `translate(${at.get(node.index)!.x}px, ${at.get(node.index)!.y}px)`,
               outline: hovered === node.index ? '3px solid #2563eb' : undefined,
               outlineOffset: 2,
             }}

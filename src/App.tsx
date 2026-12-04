@@ -17,6 +17,7 @@ import { useSwipeSteps } from './ui/useSwipeSteps'
 import { useApp } from './ui/useApp'
 import { BUTTON, PANEL } from './ui/buttons'
 import type { PythonRunner } from './runner/controller'
+import { MotionMs } from './views/useMotion'
 
 // CodeMirror (the editor and its Python language support) is most of the bundle and is not needed for the first paint, so it
 // is its own chunk, loaded when the page opens (DESIGN.md section 18, ticket 31).
@@ -157,15 +158,17 @@ export default function App({ runner }: { runner: PythonRunner }) {
                 <ValueStrip values={scene.values} />
               </div>
             </div>
-            <div
-              data-testid="canvas"
-              data-preview={scene.preview === null ? undefined : 'true'}
-              className="algoviz-canvas min-w-0"
-              style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
-            >
-              <Canvas canvas={scene.canvas} dispatch={dispatch} />
-            </div>
-            <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
+            <MotionMs.Provider value={transitionMs}>
+              <div
+                data-testid="canvas"
+                data-preview={scene.preview === null ? undefined : 'true'}
+                className="algoviz-canvas min-w-0"
+                style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
+              >
+                <Canvas canvas={scene.canvas} dispatch={dispatch} />
+              </div>
+              <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
+            </MotionMs.Provider>
           </section>
         </div>
       </main>

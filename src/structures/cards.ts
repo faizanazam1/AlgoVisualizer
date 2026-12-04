@@ -136,6 +136,8 @@ export interface LinkedBody {
   readonly doubly: boolean
   readonly nodes: readonly LinkedNodeScene[]
   readonly edges: readonly LinkedEdge[]
+  // The room the layout reserved, for redrawing arrows while nodes move (linkedEdgePath, ticket 61).
+  readonly room: LinkedRoom
 }
 
 export interface TreeNodeScene {
@@ -169,6 +171,8 @@ export interface TreeBody {
   readonly caption: string | null
   readonly nodes: readonly TreeNodeScene[]
   readonly edges: readonly TreeEdgeScene[]
+  // The height of a row's strip, for redrawing edges while nodes move (treeEdgeOf, ticket 61).
+  readonly strip: number
 }
 
 // A graph (ticket 52): a vertex on its circle, drawn when it is present at this Step, and the arrows between the vertices.
@@ -290,6 +294,7 @@ function linkedBody(
     width: layout.size.width,
     height: layout.size.height,
     doubly: layout.doubly,
+    room,
     nodes: layout.nodes.map((node) => {
       const obj = heap.get(node.id)!
       return {
@@ -320,7 +325,7 @@ function treeBodyAt(
 ): TreeBody {
   const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
   const layout = layoutTree(members, ctx, view, room)
-  if (layout === null) return { kind: 'tree', shape: view, width: 0, height: 0, caption: null, nodes: [], edges: [] }
+  if (layout === null) return { kind: 'tree', shape: view, width: 0, height: 0, caption: null, nodes: [], edges: [], strip: 0 }
   const byId = new Map(layout.nodes.map((node) => [node.id, node]))
   // The Selected Frame's variables: a variable on a node labels it; one on a handle labels the nodes the handle holds (D27).
   const labels = new Map<number, string[]>()
@@ -356,6 +361,7 @@ function treeBodyAt(
     caption: captions.length > 0 ? captions.join('; ') : null,
     nodes,
     edges: layout.edges.map((edge) => ({ from: edge.from, to: edge.to, d: edge.d, label: edge.label, lx: edge.lx, ly: edge.ly })),
+    strip: layout.strip,
   }
 }
 

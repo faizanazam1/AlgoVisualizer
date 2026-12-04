@@ -1,15 +1,14 @@
 // The linked-list View: one box per node, chains as rows, and arrows drawn in SVG over the nodes (DESIGN.md sections 7
 // and 10; ticket 15). A `next` arrow is solid, a `prev` arrow dashed, and the extra arrows (`random` and other links)
 // dashed and bowed further, so the kinds differ by line style, not only colour. Nodes are keyed by Heap object id and
-// slide to their new place in 250 ms; the Labels of the Selected Frame are tags stacked above the node they point at, and
-// curved arrows keep to the lanes between columns and the room above the tags (ticket 60).
+// slide to their new place (useMotion), and every arrow is redrawn each frame from the same in-between places, so it stays
+// on its nodes (ticket 61); the Labels of the Selected Frame are tags stacked above the node they point at, moving with it,
+// and curved arrows keep to the lanes between columns and the room above the tags (ticket 60).
 import type { LinkedBody } from '../structures/cards'
 import type { LinkKind } from '../structures/linkedList'
-import { linkedTagBoxes, NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
+import { linkedEdgePath, linkedTagBoxes, NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
 import { TAG_CLASS } from '../structures/tags'
-import { TRANSITION_MS } from '../structures/layout'
-
-const TRANSITION = `transform ${TRANSITION_MS}ms`
+import { useMotion } from './useMotion'
 
 const EDGE_STYLE: Readonly<Record<LinkKind, { stroke: string; dash?: string }>> = {
   next: { stroke: 'currentColor' },
@@ -20,6 +19,7 @@ const EDGE_STYLE: Readonly<Record<LinkKind, { stroke: string; dash?: string }>> 
 
 // `highlight` is the node the pointer is on in a Chip elsewhere (ticket 17): it is drawn with a thick outline.
 export function LinkedListView({ body, highlight }: { body: LinkedBody; highlight: number | null }) {
+  const at = useMotion(new Map(body.nodes.map((node) => [node.id, { x: node.x, y: node.y }])))
   return (
     <div
       data-testid="linked-list"
@@ -37,15 +37,15 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
           <path
             key={`${edge.from}-${edge.to}-${edge.kind}`}
             data-testid="link-edge"
+            className="algoviz-scripted"
             data-kind={edge.kind}
-            d={edge.d}
+            d={linkedEdgePath(edge, at.get(edge.from)!, at.get(edge.to)!, body.room)}
             fill="none"
             stroke={EDGE_STYLE[edge.kind].stroke}
             strokeWidth={1.5}
             strokeLinejoin="round"
             strokeDasharray={EDGE_STYLE[edge.kind].dash}
             markerEnd="url(#linked-arrowhead)"
-            style={{ transition: TRANSITION }}
           />
         ))}
       </svg>
@@ -56,8 +56,8 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
           data-id={node.id}
           data-labels={node.labels.join(',') || undefined}
           data-highlight={node.id === highlight ? 'true' : undefined}
-          className="absolute left-0 top-0"
-          style={{ width: NODE_WIDTH, transform: `translate(${node.x}px, ${node.y}px)`, transition: TRANSITION }}
+          className="algoviz-scripted absolute left-0 top-0"
+          style={{ width: NODE_WIDTH, transform: `translate(${at.get(node.id)!.x}px, ${at.get(node.id)!.y}px)` }}
         >
           {linkedTagBoxes(node, node.labels).map((box, i) => (
             <span

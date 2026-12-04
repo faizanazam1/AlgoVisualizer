@@ -15,6 +15,7 @@
 // is drawn as an arrow to that node, so rows link up. A node is keyed by its Heap id, so it animates between Steps.
 import type { HeapObj, Step, Value } from '../trace/types'
 import { NO_SIZE, type Size } from './layout'
+import type { Point } from './motion'
 import { NO_ROOM, stackHeight, TAG_GAP, TAG_HEIGHT, tagWidth, type Box, type LabelRoom } from './tags'
 
 export const NODE_WIDTH = 56
@@ -50,10 +51,19 @@ export interface LinkedNode {
   readonly y: number
 }
 
+// How an arrow runs between its nodes (decided by the layout, so it keeps its course while the nodes move: ticket 61):
+// `straight` to the next node in a row, `arc` (a curved `next` arrow over the target row's tags), `bow` under a row,
+// `drop` between rows under the row, `loop` back to its own node.
+export type LinkedRoute = 'straight' | 'arc' | 'bow' | 'drop' | 'loop'
+
 export interface LinkedEdge {
   readonly from: number
   readonly to: number
   readonly kind: LinkKind
+  readonly route: LinkedRoute
+  // The arrow's number among those that fan out from (or, for an arc, into) one node, and how many fan out.
+  readonly slot: number
+  readonly fan: number
   // SVG path data, in the same pixel space as the nodes.
   readonly d: string
 }
@@ -212,18 +222,25 @@ export function layoutLinked(ids: readonly number[], heap: ReadonlyMap<number, H
   const edges: LinkedEdge[] = raw.map((edge) => {
     const a = at.get(edge.from)!
     const b = at.get(edge.to)!
-    let d: string
+    let route: LinkedRoute
+    let slot = 0
+    let fan = 1
     if (edge.kind === 'next') {
-      const straight = a.row === b.row && b.col === a.col + 1
-      const i = straight ? 0 : (into.get(b.id) ?? 0)
-      if (!straight) into.set(b.id, i + 1)
-      d = nextPath(a, b, i, geo)
+      route = a.row === b.row && b.col === a.col + 1 ? 'straight' : 'arc'
+      if (route === 'arc') {
+        slot = into.get(b.id) ?? 0
+        into.set(b.id, slot + 1)
+      }
     } else {
-      const i = edge.kind === 'prev' ? 0 : (outOf.get(a.id) ?? 0)
-      if (edge.kind !== 'prev') outOf.set(a.id, i + 1)
-      d = underPath(edge.kind, a, b, i, edge.kind === 'prev' ? 1 : extras.get(a.id)!, geo)
+      if (edge.kind !== 'prev') {
+        slot = outOf.get(a.id) ?? 0
+        outOf.set(a.id, slot + 1)
+        fan = extras.get(a.id)!
+      }
+      route = a.row !== b.row ? 'drop' : a.id === b.id ? 'loop' : 'bow'
     }
-    return { ...edge, d }
+    const shaped = { ...edge, route, slot, fan }
+    return { ...shaped, d: linkedEdgePath(shaped, a, b, room) }
   })
   return { nodes, edges, size: linkedSize(cols, rows.length, room), doubly: edges.some((edge) => edge.kind === 'prev') }
 }
@@ -274,43 +291,57 @@ export function linkedTagBoxes(node: Pick<LinkedNode, 'x' | 'y'>, labels: readon
   })
 }
 
-// A `next` arrow. To the following node in its row it is straight. Any other (a cycle back, a shared tail joining a row
-// above) leaves the node's right side, rises in the lane right of it to the level room over the target's row, runs along
-// it, and falls in the lane left of the target into its left side (ticket 60): lanes and level room hold no tags, so the
-// arrow never crosses one. The i-th such arrow into one node is drawn a little apart from the others.
-function nextPath(a: LinkedNode, b: LinkedNode, i: number, geo: LinkedGeometry): string {
-  const w = NODE_WIDTH
-  if (a.row === b.row && b.col === a.col + 1) return `M ${a.x + w} ${a.y + NODE_HEIGHT / 2} L ${b.x} ${b.y + NODE_HEIGHT / 2}`
-  const k = i % 3
-  const xa = a.x + w + geo.gap / 2
-  const xb = b.x - geo.gap / 2 - 3 * k
-  const level = b.row * geo.rowPitch + 6 + 6 * k
-  const ya = a.y + 12
-  const yb = b.y + 6 + 4 * k
-  return `M ${a.x + w} ${ya} L ${xa} ${ya} L ${xa} ${level} L ${xb} ${level} L ${xb} ${yb} L ${b.x} ${yb}`
-}
-
-// A `prev` or extra arrow (`random`, other links), the i-th of `n` extra arrows out of its node. Within a row it bows under
+// The path of an arrow from node `a` to node `b`, wherever the two are drawn: the layout draws it from the nodes' places, and
+// the View redraws it every frame from their in-between places while they move, so it stays on its nodes (ticket 61).
+//
+// A `next` arrow to the following node in its row is straight. Any other (a cycle back, a shared tail joining a row above)
+// leaves the node's right side, rises in the lane right of it to the level room over the target's row, runs along it, and
+// falls in the lane left of the target into its left side (ticket 60): lanes and level room hold no tags, so the arrow never
+// crosses one. The i-th such arrow into one node is drawn a little apart from the others.
+//
+// A `prev` or extra arrow (`random`, other links), the i-th of `n` extra arrows out of its node: within a row it bows under
 // the row: `prev` a little, the extra ones further, each deeper than the one before and leaving from its own point, so they
 // fan out; one back to its own node is a loop under it. Between rows it drops into the room under its row, runs along it,
 // and enters the target's left side through the lane left of it, so it never crosses the tags of a row (ticket 60).
-function underPath(kind: LinkKind, a: LinkedNode, b: LinkedNode, i: number, n: number, geo: LinkedGeometry): string {
+export function linkedEdgePath(
+  edge: Pick<LinkedEdge, 'kind' | 'route' | 'slot' | 'fan'>,
+  a: Point,
+  b: Point,
+  room: LinkedRoom,
+): string {
+  const geo = linkedGeometry(room)
+  const w = NODE_WIDTH
   const h = NODE_HEIGHT
-  const shift = kind === 'prev' ? 0 : (i - (n - 1) / 2) * 6
-  const ax = a.x + NODE_WIDTH / 2 + shift
-  const bx = b.x + NODE_WIDTH / 2 + shift
-  if (a.row !== b.row) {
+  const i = edge.slot
+  switch (edge.route) {
+    case 'straight':
+      return `M ${a.x + w} ${a.y + h / 2} L ${b.x} ${b.y + h / 2}`
+    case 'arc': {
+      const k = i % 3
+      const xa = a.x + w + geo.gap / 2
+      const xb = b.x - geo.gap / 2 - 3 * k
+      // The top of the target's row band, where the level room is.
+      const level = b.y - geo.nodeTop + 6 + 6 * k
+      const ya = a.y + 12
+      const yb = b.y + 6 + 4 * k
+      return `M ${a.x + w} ${ya} L ${xa} ${ya} L ${xa} ${level} L ${xb} ${level} L ${xb} ${yb} L ${b.x} ${yb}`
+    }
+    case 'loop': {
+      const reach = 36 + 12 * i
+      const cx = a.x + w / 2
+      const spread = 6 + 4 * i
+      return `M ${cx - spread} ${a.y + h} C ${cx - spread - 18} ${a.y + h + reach} ${cx + spread + 18} ${a.y + h + reach} ${cx + spread} ${a.y + h}`
+    }
+  }
+  const shift = edge.kind === 'prev' ? 0 : (i - (edge.fan - 1) / 2) * 6
+  const ax = a.x + w / 2 + shift
+  const bx = b.x + w / 2 + shift
+  if (edge.route === 'drop') {
     const below = a.y + h + 12 + 6 * i
     const lane = b.x - geo.gap / 2 + 4
     const yb = b.y + 30
     return `M ${ax} ${a.y + h} L ${ax} ${below} L ${lane} ${below} L ${lane} ${yb} L ${b.x} ${yb}`
   }
-  if (a.id === b.id) {
-    const reach = 36 + 12 * i
-    const cx = a.x + NODE_WIDTH / 2
-    const spread = 6 + 4 * i
-    return `M ${cx - spread} ${a.y + h} C ${cx - spread - 18} ${a.y + h + reach} ${cx + spread + 18} ${a.y + h + reach} ${cx + spread} ${a.y + h}`
-  }
-  const reach = kind === 'prev' ? 2 * BOW : 4 * BOW + 24 * i
+  const reach = edge.kind === 'prev' ? 2 * BOW : 4 * BOW + 24 * i
   return `M ${ax} ${a.y + h} Q ${(ax + bx) / 2} ${a.y + h + reach} ${bx} ${b.y + h}`
 }
