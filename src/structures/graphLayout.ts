@@ -275,6 +275,31 @@ export function graphEdgesOf(step: GraphStep, order: ReadonlyMap<string, number>
   return out
 }
 
+// What a Step wrote in a graph (ticket 65): the vertices and edges new since the Step before, and the edges whose weight
+// changed. `before` is the graph at the Step before, or null when no member of it was in the Heap then (its first Step), so
+// nothing is written there. Edges are named as graphEdgesOf names them. Pure.
+export interface GraphWrites {
+  readonly vertices: ReadonlySet<string>
+  readonly edges: ReadonlySet<string>
+}
+
+export function graphWritesOf(before: GraphStep | null, step: GraphStep, edges: readonly GraphEdge[]): GraphWrites {
+  const none: GraphWrites = { vertices: new Set(), edges: new Set() }
+  if (before === null) return none
+  const was = new Set(before.vertices)
+  const vertices = new Set(step.vertices.filter((id) => !was.has(id)))
+  const prior = new Map(before.arrows.map((a) => [pairKey(a.from, a.to), a.weight] as const))
+  const now = new Map(step.arrows.map((a) => [pairKey(a.from, a.to), a.weight] as const))
+  const written = new Set<string>()
+  for (const edge of edges) {
+    // A mutual edge covers both of its arrows; any one of them new, or re-weighted, writes the edge.
+    const covered = edge.mutual ? [pairKey(edge.from, edge.to), pairKey(edge.to, edge.from)] : [pairKey(edge.from, edge.to)]
+    const changed = covered.some((key) => now.has(key) && (!prior.has(key) || prior.get(key) !== now.get(key)))
+    if (changed) written.add(edge.id)
+  }
+  return { vertices, edges: written }
+}
+
 // The drawn path of an edge between two vertex centres: a straight line from one circle's edge to the other's. (lx, ly) is
 // where its weight sits. A self-loop is drawn by selfLoopGeometry instead (ticket 68).
 export function edgeGeometry(from: Omit<GraphPlace, 'side'>, to: Omit<GraphPlace, 'side'>): { d: string; lx: number; ly: number } {

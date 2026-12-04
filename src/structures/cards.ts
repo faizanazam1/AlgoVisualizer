@@ -1,7 +1,7 @@
 // The Cards drawn at one Step (DESIGN.md sections 5 and 10; tickets 11 and 12). Pure: it reads the whole-Trace
 // analysis (analysis.ts) and the Step's heap and Frames, and returns a plain, serialisable description for the views.
 import { formatValue } from '../app/format'
-import type { Frame, HeapObj, Value } from '../trace/types'
+import type { Frame, HeapObj, StaticHints, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { DETECTORS, VIEW_LABEL, type ShapeContext, type ViewId } from './detect'
 import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
@@ -19,7 +19,17 @@ import { structureChanges } from './changes'
 import { moduleFrameOf, previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, graphNodeText, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { indexBindingsOf, labelLinesOf, type IndexBinding } from './indexBindings'
-import { edgeGeometry, graphEdgesOf, graphStepOf, SELF_LOOP_SIZE, selfLoopGeometry, weightPillOf, type GraphPlan } from './graphLayout'
+import {
+  edgeGeometry,
+  graphEdgesOf,
+  graphStepOf,
+  graphWritesOf,
+  SELF_LOOP_SIZE,
+  selfLoopGeometry,
+  weightPillOf,
+  type GraphPlan,
+  type GraphStep,
+} from './graphLayout'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
@@ -189,6 +199,10 @@ export interface GraphVertexScene {
   readonly labels: readonly string[]
   // The side its tags sit on, away from the circle's centre (ticket 60).
   readonly side: TagSide
+  // Written at this Step: new since the Step before (ticket 65). Drawn in the write style.
+  readonly written: boolean
+  // Read on the current line: a subscript `graph[node]` through an Index binding names this vertex (ticket 65; D18, D37).
+  readonly read: boolean
 }
 
 export interface GraphEdgeScene {
@@ -200,6 +214,8 @@ export interface GraphEdgeScene {
   readonly weight: string | null
   // The weight's pill (ticket 67): its box in the Card, or null when there is no weight.
   readonly pill: Box | null
+  // Written at this Step: new, or its weight changed (ticket 65). Drawn in the write style.
+  readonly written: boolean
 }
 
 export interface GraphBody {
@@ -391,8 +407,11 @@ function graphBodyAt(
   labelFrame: Frame | undefined,
   moduleFrame: Frame | undefined,
   bindings: readonly IndexBinding[],
+  before: GraphStep | null,
+  hints: StaticHints,
 ): { body: GraphBody; labelled: string[] } {
   const step = graphStepOf(plan.kind, roots.map((id) => heap.get(id)!), present, heap)
+  const reads = plan.kind === 'node' || labelFrame === undefined ? new Set<string>() : graphReadsOf(labelFrame, roots, heap, moduleFrame, bindings, hints)
   const places = new Map(plan.layout.places.map((p) => [p.id, p] as const))
   const order = new Map(plan.layout.places.map((p, i) => [p.id, i] as const))
   const vertexIds = step.vertices.filter((id) => places.has(id))
@@ -422,22 +441,73 @@ function graphBodyAt(
       labelled.push(name)
     }
   }
+  const edgeList = graphEdgesOf(step, order)
+  const writes = graphWritesOf(before, step, edgeList)
   const vertices: GraphVertexScene[] = vertexIds.map((id) => {
     const place = places.get(id)!
     const node = plan.kind === 'node' ? Number(id) : null
     const obj = node === null ? undefined : heap.get(node)
     const text = obj === undefined ? id : graphNodeText(obj, heap, facts)
-    return { id, node, x: place.x, y: place.y, side: place.side, text, labels: labels.get(id) ?? [] }
+    return {
+      id,
+      node,
+      x: place.x,
+      y: place.y,
+      side: place.side,
+      text,
+      labels: labels.get(id) ?? [],
+      written: writes.vertices.has(id),
+      read: reads.has(id),
+    }
   })
-  const edges: GraphEdgeScene[] = graphEdgesOf(step, order).map((edge) => {
+  const edges: GraphEdgeScene[] = edgeList.map((edge) => {
     const geometry =
       edge.from === edge.to
         ? selfLoopGeometry(places.get(edge.from)!, plan.layout.loops.get(edge.from) ?? SELF_LOOP_SIZE)
         : edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
     const pill = edge.weight === null ? null : weightPillOf(plan.layout, edge.from, edge.to, edge.weight)
-    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill }
+    return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill, written: writes.edges.has(edge.id) }
   })
   return { body: { kind: 'graph', width: plan.layout.size.width, height: plan.layout.size.height, vertices, edges }, labelled }
+}
+
+// The vertices the current line reads (ticket 65; D18, D37): a subscript `graph[node]` on the Selected Frame's line, where
+// `graph` is the adjacency container of the graph (one of its roots) and `node` is an Index binding of that container. The
+// vertex whose key is node's value is read. The key comes from the Frame's locals, as Index Labels do, so no user code runs.
+// Returns the vertex ids (the same text as graphStepOf's ids).
+function graphReadsOf(
+  frame: Frame,
+  roots: readonly number[],
+  heap: ReadonlyMap<number, HeapObj>,
+  moduleFrame: Frame | undefined,
+  bindings: readonly IndexBinding[],
+  hints: StaticHints,
+): Set<string> {
+  const reads = new Set<string>()
+  const onGraph = (array: string) => {
+    const id = refIn(frame, array, heap, moduleFrame)
+    return id !== null && roots.includes(id)
+  }
+  for (const sub of hints.subscripts) {
+    if (sub.kind !== 'index' || sub.dim !== undefined || sub.func !== frame.func || sub.line !== frame.line) continue
+    if (sub.index?.k !== 'name' || !onGraph(sub.array)) continue
+    const name = sub.index.id
+    const value = frame.locals[name]
+    if (value === undefined) continue
+    if (!bindings.some((b) => b.func === frame.func && b.index === name && b.dim === undefined && onGraph(b.array))) continue
+    reads.add(inlineText(value, heap, 1))
+  }
+  return reads
+}
+
+// The graph at the Step before Step k (ticket 65), or null when no member of the Structure was in the Heap then, so that its
+// first Step writes nothing. Worked out from the same members and roots as the Step itself.
+function graphBeforeAt(store: TraceStore, k: number, members: readonly number[], kind: GraphPlan['kind']): GraphStep | null {
+  if (k === 0) return null
+  const heap = store.heapAt(k - 1)
+  const { present, roots } = presentRoots(members, heap)
+  if (present.length === 0) return null
+  return graphStepOf(kind, roots.map((id) => heap.get(id)!), present, heap)
 }
 
 // The Heap id of the node a cell draws as a Chip (ticket 17), or null for a value drawn as text.
@@ -816,9 +886,22 @@ export function canvasAt(
       return { ...card, body }
     }
     if (drawn === 'graph') {
-      const plan = infoOf.get(card.key)?.graph
-      if (plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
-      const drawn = graphBodyAt(plan, roots.get(card.key)!, members.get(card.key)!, heap, analysis.trees, labelFrame, moduleFrame, bindings)
+      const info = infoOf.get(card.key)
+      const plan = info?.graph
+      if (info === undefined || plan === undefined) return { ...card, body: { kind: 'graph', width: 0, height: 0, vertices: [], edges: [] } }
+      const before = graphBeforeAt(store, k, info.members, plan.kind)
+      const drawn = graphBodyAt(
+        plan,
+        roots.get(card.key)!,
+        members.get(card.key)!,
+        heap,
+        analysis.trees,
+        labelFrame,
+        moduleFrame,
+        bindings,
+        before,
+        store.trace.hints,
+      )
       graphLabelled.push(...drawn.labelled)
       return { ...card, body: drawn.body }
     }

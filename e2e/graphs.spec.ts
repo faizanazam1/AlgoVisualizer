@@ -87,3 +87,23 @@ test('the BFS over an adjacency dict: each Card body fits its content at the fir
     if (step === total) expect(checked).toBeGreaterThan(0)
   }
 })
+
+// A graph that gains an edge: the edge is the one written at that Step, and no other edge is (ticket 65).
+const ADD_EDGE = ['graph = {0: [1], 1: [], 2: []}', 'graph[1].append(2)', 'print(graph)'].join('\n')
+
+test('the edge a step adds is drawn in the write style, and the edge already there is not', async ({ page }) => {
+  await openRunner(page)
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('Control+A')
+  await page.keyboard.insertText(ADD_EDGE)
+  await page.getByTestId('run').click()
+  await expect(page.getByTestId('step-label')).toHaveText(/Step 1 of/)
+  await page.getByTestId('scrubber').fill('0')
+
+  // The first Step drawn with a written edge is the one after `graph[1].append(2)`: the edge 1->2 is new there.
+  await stepUntilVisible(page, '[data-testid="card"][data-view="graph"] [data-testid="graph-edge"][data-changed="write"]')
+  const graph = page.locator('[data-testid="card"][data-view="graph"]')
+  await expect(graph.locator('[data-testid="graph-edge"][data-edge="1->2"]')).toHaveAttribute('data-changed', 'write')
+  await expect(graph.locator('[data-testid="graph-edge"][data-changed="write"]')).toHaveCount(1)
+  await expect(graph.locator('[data-testid="graph-edge"][data-edge="0->1"]')).not.toHaveAttribute('data-changed', 'write')
+})

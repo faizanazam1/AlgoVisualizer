@@ -64,6 +64,10 @@ function fullWalk(store: TraceStore): LegendMark[] {
       add('write', body.writes.length > 0)
       for (const overlay of body.overlays) found.add(overlay.kind)
     }
+    if (body.kind === 'graph') {
+      add('read', body.vertices.some((vertex) => vertex.read))
+      add('write', body.vertices.some((vertex) => vertex.written) || body.edges.some((edge) => edge.written))
+    }
   }
   for (let k = 0; k < store.length; k++) {
     add('current', !store.step(k).exception)

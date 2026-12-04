@@ -15,8 +15,8 @@ export type LegendMark = 'current' | 'read' | 'write' | 'band' | 'sorted' | 'vis
 // The order the legend lists them in.
 export const LEGEND_MARKS: readonly LegendMark[] = ['current', 'read', 'write', 'band', 'sorted', 'visited', 'queued']
 
-// The Views that draw cell marks.
-const MARKED_VIEWS: ReadonlySet<ViewId | undefined> = new Set<ViewId>(['array', 'heap', 'grid'])
+// The Views that draw cell marks (a graph draws its vertices and edges as written or read, ticket 65).
+const MARKED_VIEWS: ReadonlySet<ViewId | undefined> = new Set<ViewId>(['array', 'heap', 'grid', 'graph'])
 
 const cache = new WeakMap<TraceStore, readonly LegendMark[]>()
 
@@ -35,6 +35,10 @@ function collect(body: CardScene['body'], found: Set<LegendMark>): void {
       if (body.reads.length > 0) found.add('read')
       if (body.writes.length > 0) found.add('write')
       for (const overlay of body.overlays) found.add(overlay.kind)
+      return
+    case 'graph':
+      if (body.vertices.some((vertex) => vertex.read)) found.add('read')
+      if (body.vertices.some((vertex) => vertex.written) || body.edges.some((edge) => edge.written)) found.add('write')
       return
     default:
       return
