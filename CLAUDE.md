@@ -20,7 +20,7 @@ Read `DESIGN.md` before starting work; it is the source of truth for behaviour a
 
 ### Current stage
 
-v1 built. Done: every ticket 01–29 except 09 (D54–D63 decided; 06 reviewed by Claude on the user's delegation). Remaining: 09 is for the human (Cloudflare account, API token and repository secrets), then the first deploy; open items are in DESIGN.md §18. Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
+v1 built and deployed: every ticket 01–29 is done (D54–D63 decided; 06 reviewed by Claude on the user's delegation). CI deploys `main` to https://algovisualizer.faizanazam5678.workers.dev (Workers Static Assets) when all tests pass. Next: the open items in DESIGN.md §18. Work comes from the tickets in `.scratch/v1/issues/` (spec: `.scratch/v1/spec.md`): take the lowest-numbered ticket with `Status: ready-for-agent` whose `Blocked by` tickets are all done, and set its status to `done` when its acceptance criteria pass. Update this line at the end of each session.
 
 ### Stack
 

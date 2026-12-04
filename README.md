@@ -2,7 +2,7 @@
 
 A browser-based DSA visualizer for your own Python code: run it once, then step forwards and backwards through the recorded run.
 
-Live: https://algovisualizer.faizanazam5678.workers.dev (served by Cloudflare Workers Static Assets once the first deploy has run).
+Live: https://algovisualizer.faizanazam5678.workers.dev (Cloudflare Workers Static Assets, deployed by CI from `main`).
 
 ## Setup
 
