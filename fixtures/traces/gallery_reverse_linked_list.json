@@ -1,1156 +1,1156 @@
 {
  "code": "# gallery: 6 | Reverse Linked List | Linked list\nclass ListNode:\n    def __init__(self, val, next=None):\n        self.val = val\n        self.next = next\n\n\ndef reverse_list(head):\n    prev = None\n    while head is not None:\n        following = head.next\n        head.next = prev\n        prev = head\n        head = following\n    return prev\n\n\nhead = ListNode(1, ListNode(2, ListNode(3)))\nreversed_head = reverse_list(head)\nprint(reversed_head.val)\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "reverse_list",
-    "line": 9,
-    "names": [],
-    "target": "prev"
-   },
-   {
-    "func": "reverse_list",
-    "line": 11,
-    "names": [],
-    "target": "following"
-   },
-   {
-    "func": "reverse_list",
-    "line": 13,
-    "names": [
-     "head"
-    ],
-    "target": "prev"
-   },
-   {
-    "func": "reverse_list",
-    "line": 14,
-    "names": [
-     "following"
-    ],
-    "target": "head"
-   },
-   {
-    "func": "<module>",
-    "line": 18,
-    "names": [],
-    "target": "head"
-   },
-   {
-    "func": "<module>",
-    "line": 19,
-    "names": [
-     "head"
-    ],
-    "target": "reversed_head"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 2,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 2,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 18,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 18,
    "stack": [
     1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "ListNode.__init__",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "next": {
-       "k": "prim",
-       "v": null
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "ListNode.__init__",
-     "id": 2,
-     "line": 5,
-     "locals": {
-      "next": {
-       "k": "prim",
-       "v": null
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "next": {
-       "k": "prim",
-       "v": null
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "ListNode.__init__",
-     "id": 3,
-     "line": 4,
-     "locals": {
-      "next": {
-       "id": 1,
-       "k": "ref"
-      },
-      "self": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {},
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "ListNode.__init__",
-     "id": 3,
-     "line": 5,
-     "locals": {
-      "next": {
-       "id": 1,
-       "k": "ref"
-      },
-      "self": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "next": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "ListNode.__init__",
-     "id": 4,
-     "line": 4,
-     "locals": {
-      "next": {
-       "id": 2,
-       "k": "ref"
-      },
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {},
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "ListNode.__init__",
-     "id": 4,
-     "line": 5,
-     "locals": {
-      "next": {
-       "id": 2,
-       "k": "ref"
-      },
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val",
-      "next"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "next": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 19,
-     "locals": {
-      "head": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   ],
    "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "ListNode.__init__",
+     "params": [
+      "self",
+      "val",
+      "next"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
    "line": 19,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 19,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 9,
-     "locals": {
-      "head": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 9,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 9,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 10,
-     "locals": {
-      "head": {
-       "id": 3,
-       "k": "ref"
-      },
-      "prev": {
-       "k": "prim",
-       "v": null
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 10,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 11,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 10,
      "locals": {
       "head": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
       },
       "prev": {
        "k": "prim",
        "v": null
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 11,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 12,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 11,
      "locals": {
-      "following": {
-       "id": 2,
-       "k": "ref"
-      },
       "head": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
       },
       "prev": {
        "k": "prim",
        "v": null
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 12,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 13,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 12,
      "locals": {
-      "following": {
-       "id": 2,
-       "k": "ref"
-      },
       "head": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
       },
       "prev": {
        "k": "prim",
        "v": null
+      },
+      "following": {
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "3": {
+     "t": "instance",
+     "cls": "ListNode",
      "attrs": {
-      "next": {
-       "k": "prim",
-       "v": null
-      },
       "val": {
        "k": "prim",
        "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
       }
-     },
-     "cls": "ListNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 13,
-   "stack": [
-    1,
-    5
-   ]
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 13,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 3
+      },
+      "prev": {
+       "k": "prim",
+       "v": null
+      },
+      "following": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 14,
-     "locals": {
-      "following": {
-       "id": 2,
-       "k": "ref"
-      },
-      "head": {
-       "id": 3,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 14,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 14,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 3
+      },
+      "prev": {
+       "k": "ref",
+       "id": 3
+      },
+      "following": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 10,
-     "locals": {
-      "following": {
-       "id": 2,
-       "k": "ref"
-      },
-      "head": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 10,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 10,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "ref",
+       "id": 3
+      },
+      "following": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 11,
-     "locals": {
-      "following": {
-       "id": 2,
-       "k": "ref"
-      },
-      "head": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 11,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 11,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "ref",
+       "id": 3
+      },
+      "following": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 12,
-     "locals": {
-      "following": {
-       "id": 1,
-       "k": "ref"
-      },
-      "head": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 12,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 12,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "ref",
+       "id": 3
+      },
+      "following": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 13,
-     "locals": {
-      "following": {
-       "id": 1,
-       "k": "ref"
-      },
-      "head": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
+   "line": 13,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "ListNode",
      "attrs": {
-      "next": {
-       "id": 3,
-       "k": "ref"
-      },
       "val": {
        "k": "prim",
        "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 3
       }
-     },
-     "cls": "ListNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 13,
-   "stack": [
-    1,
-    5
-   ]
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 13,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "ref",
+       "id": 3
+      },
+      "following": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 14,
-     "locals": {
-      "following": {
-       "id": 1,
-       "k": "ref"
-      },
-      "head": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 14,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 14,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "ref",
+       "id": 2
+      },
+      "following": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 10,
-     "locals": {
-      "following": {
-       "id": 1,
-       "k": "ref"
-      },
-      "head": {
-       "id": 1,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 10,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 10,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 1
+      },
+      "prev": {
+       "k": "ref",
+       "id": 2
+      },
+      "following": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 11,
-     "locals": {
-      "following": {
-       "id": 1,
-       "k": "ref"
-      },
-      "head": {
-       "id": 1,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 11,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 11,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 1
+      },
+      "prev": {
+       "k": "ref",
+       "id": 2
+      },
+      "following": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "reverse_list",
-     "id": 5,
-     "line": 12,
-     "locals": {
-      "following": {
-       "k": "prim",
-       "v": null
-      },
-      "head": {
-       "id": 1,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "head"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 12,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 13,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 12,
      "locals": {
+      "head": {
+       "k": "ref",
+       "id": 1
+      },
+      "prev": {
+       "k": "ref",
+       "id": 2
+      },
       "following": {
        "k": "prim",
        "v": null
-      },
-      "head": {
-       "id": 1,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 2,
-       "k": "ref"
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "next": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "ListNode",
-     "t": "instance"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 13,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "ListNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   },
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 14,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 13,
      "locals": {
+      "head": {
+       "k": "ref",
+       "id": 1
+      },
+      "prev": {
+       "k": "ref",
+       "id": 2
+      },
       "following": {
        "k": "prim",
        "v": null
-      },
-      "head": {
-       "id": 1,
-       "k": "ref"
-      },
-      "prev": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 10,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 14,
      "locals": {
+      "head": {
+       "k": "ref",
+       "id": 1
+      },
+      "prev": {
+       "k": "ref",
+       "id": 1
+      },
       "following": {
        "k": "prim",
        "v": null
-      },
-      "head": {
-       "k": "prim",
-       "v": null
-      },
-      "prev": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 10,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "reverse_list",
      "id": 5,
-     "line": 15,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 10,
      "locals": {
-      "following": {
-       "k": "prim",
-       "v": null
-      },
       "head": {
        "k": "prim",
        "v": null
       },
       "prev": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
+      },
+      "following": {
+       "k": "prim",
+       "v": null
       }
-     },
-     "params": [
-      "head"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 15,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 15,
-   "returnValue": {
-    "id": 1,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    5
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
    "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 20,
+    "5": {
+     "id": 5,
+     "func": "reverse_list",
+     "params": [
+      "head"
+     ],
+     "line": 15,
      "locals": {
       "head": {
-       "id": 3,
-       "k": "ref"
+       "k": "prim",
+       "v": null
       },
-      "reversed_head": {
-       "id": 1,
-       "k": "ref"
+      "prev": {
+       "k": "ref",
+       "id": 1
+      },
+      "following": {
+       "k": "prim",
+       "v": null
       }
-     },
-     "params": []
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 20,
-   "stack": [
-    1
-   ]
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 15,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 1
+   },
    "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
    "line": 20,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 20,
+     "locals": {
+      "head": {
+       "k": "ref",
+       "id": 3
+      },
+      "reversed_head": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 20,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "3\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "reverse_list",
+    "target": "prev",
+    "line": 9,
+    "names": []
+   },
+   {
+    "func": "reverse_list",
+    "target": "following",
+    "line": 11,
+    "names": []
+   },
+   {
+    "func": "reverse_list",
+    "target": "prev",
+    "line": 13,
+    "names": [
+     "head"
+    ]
+   },
+   {
+    "func": "reverse_list",
+    "target": "head",
+    "line": 14,
+    "names": [
+     "following"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "head",
+    "line": 18,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "reversed_head",
+    "line": 19,
+    "names": [
+     "head"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

@@ -1,475 +1,475 @@
 {
  "code": "class TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.children = []\n\n\nroot = TreeNode(1)\nroot.children.append(TreeNode(2))\nroot.children.append(TreeNode(3))\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 7,
-    "names": [],
-    "target": "root"
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
    }
-  ],
-  "entry": [],
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "children": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    },
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "children": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    },
+    "4": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "TreeNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "TreeNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "children": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    },
+    "6": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {}
+  }
+ ],
+ "status": "ok",
+ "hints": {
   "indexBindings": [],
-  "magic": [],
   "subscripts": [],
   "usage": [
    {
     "func": "<module>",
+    "var": "root.children",
     "ops": [
      "append"
-    ],
-    "var": "root.children"
+    ]
    }
-  ]
- },
- "status": "ok",
- "steps": [
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 1,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 7,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 7,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "TreeNode.__init__",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "TreeNode.__init__",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "children": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    },
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "TreeNode.__init__",
-     "id": 3,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {},
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "TreeNode.__init__",
-     "id": 3,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "children": {
-       "id": 4,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    },
-    "4": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 9,
-     "locals": {
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "id": 3,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "TreeNode.__init__",
-     "id": 4,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 5,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "5": {
-     "attrs": {},
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "TreeNode.__init__",
-     "id": 4,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 5,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "5": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "5": {
-     "attrs": {
-      "children": {
-       "id": 6,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "TreeNode",
-     "t": "instance"
-    },
-    "6": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "id": 3,
-       "k": "ref"
-      },
-      {
-       "id": 5,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
-  }
- ]
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "root",
+    "line": 7,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

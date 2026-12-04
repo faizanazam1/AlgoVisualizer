@@ -1,269 +1,213 @@
 {
  "code": "from dataclasses import dataclass\n\n\n@dataclass\nclass Config:\n    name: str\n    sizes: list\n\n\nclass Slot:\n    __slots__ = (\"key\", \"items\")\n\n    def __init__(self, key):\n        self.key = key\n        self.items = {}\n\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.cache = {}\n        self.order = []\n\n    def put(self, key, value):\n        self.cache[key] = value\n        self.order.append(key)\n\n\nconfig = Config(\"demo\", [3, 1])\nslot = Slot(\"a\")\nslot.items[\"x\"] = 1\ncache = LRUCache(2)\ncache.put(\"a\", 1)\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "Slot",
-    "line": 11,
-    "names": [],
-    "target": "__slots__"
-   },
-   {
-    "func": "<module>",
-    "line": 29,
-    "names": [],
-    "target": "config"
-   },
-   {
-    "func": "<module>",
-    "line": 30,
-    "names": [],
-    "target": "slot"
-   },
-   {
-    "func": "<module>",
-    "line": 32,
-    "names": [],
-    "target": "cache"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [
-   {
-    "array": "self.cache",
-    "func": "LRUCache.put",
-    "index": "key",
-    "kind": "index",
-    "line": 25
-   }
-  ],
-  "magic": [],
-  "subscripts": [],
-  "usage": [
-   {
-    "func": "LRUCache.put",
-    "ops": [
-     "subscript"
-    ],
-    "var": "self.cache"
-   },
-   {
-    "func": "LRUCache.put",
-    "ops": [
-     "append"
-    ],
-    "var": "self.order"
-   },
-   {
-    "func": "<module>",
-    "ops": [
-     "subscript"
-    ],
-    "var": "slot.items"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 4,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 5,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 4,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "Config.__annotate__",
      "id": 2,
+     "func": "Config.__annotate__",
+     "params": [
+      "format"
+     ],
      "line": 4,
      "locals": {
       "format": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "format"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "Config.__annotate__",
      "id": 2,
+     "func": "Config.__annotate__",
+     "params": [
+      "format"
+     ],
      "line": 6,
      "locals": {
       "format": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "format"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 6,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "Config.__annotate__",
      "id": 2,
+     "func": "Config.__annotate__",
+     "params": [
+      "format"
+     ],
      "line": 4,
      "locals": {
       "format": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "format"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "Config.__annotate__",
      "id": 2,
+     "func": "Config.__annotate__",
+     "params": [
+      "format"
+     ],
      "line": 7,
      "locals": {
       "format": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "format"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "Config.__annotate__",
      "id": 2,
+     "func": "Config.__annotate__",
+     "params": [
+      "format"
+     ],
      "line": 4,
      "locals": {
       "format": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "format"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "return",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 1
+   },
    "heapDelta": {
     "1": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -285,120 +229,102 @@
         "repr": "<class 'list'>"
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 4,
-   "returnValue": {
-    "id": 1,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    2
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 5,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 10,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 10,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 10,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 18,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 18,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 29,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 29,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 30,
-     "locals": {
-      "config": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 30,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "Config",
      "attrs": {
       "name": {
        "k": "prim",
        "v": "demo"
       },
       "sizes": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
       }
-     },
-     "cls": "Config",
-     "t": "instance"
+     }
     },
     "3": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -408,173 +334,169 @@
        "k": "prim",
        "v": 1
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 30,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "Slot.__init__",
-     "id": 3,
-     "line": 14,
-     "locals": {
-      "key": {
-       "k": "prim",
-       "v": "a"
-      },
-      "self": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self",
-      "key"
      ]
     }
    },
-   "heapDelta": {
-    "4": {
-     "attrs": {},
-     "cls": "Slot",
-     "t": "instance"
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 30,
+     "locals": {
+      "config": {
+       "k": "ref",
+       "id": 2
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Slot",
+     "attrs": {}
+    }
+   },
    "frameDelta": {
     "3": {
-     "func": "Slot.__init__",
      "id": 3,
-     "line": 15,
-     "locals": {
-      "key": {
-       "k": "prim",
-       "v": "a"
-      },
-      "self": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
+     "func": "Slot.__init__",
      "params": [
       "self",
       "key"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "attrs": {
+     ],
+     "line": 14,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
       "key": {
        "k": "prim",
        "v": "a"
       }
-     },
-     "cls": "Slot",
-     "t": "instance"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
+   ],
    "heapDelta": {
     "4": {
+     "t": "instance",
+     "cls": "Slot",
      "attrs": {
-      "items": {
-       "id": 5,
-       "k": "ref"
+      "key": {
+       "k": "prim",
+       "v": "a"
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Slot.__init__",
+     "params": [
+      "self",
+      "key"
+     ],
+     "line": 15,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
       },
       "key": {
        "k": "prim",
        "v": "a"
       }
-     },
-     "cls": "Slot",
-     "t": "instance"
-    },
-    "5": {
-     "entries": [],
-     "t": "dict"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "return",
    "line": 15,
+   "stack": [
+    1,
+    3
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1,
-    3
-   ]
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Slot",
+     "attrs": {
+      "key": {
+       "k": "prim",
+       "v": "a"
+      },
+      "items": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    },
+    "5": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 31,
-     "locals": {
-      "config": {
-       "id": 2,
-       "k": "ref"
-      },
-      "slot": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 31,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 31,
+     "locals": {
+      "config": {
+       "k": "ref",
+       "id": 2
+      },
+      "slot": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 32,
-     "locals": {
-      "config": {
-       "id": 2,
-       "k": "ref"
-      },
-      "slot": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 32,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "5": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -586,273 +508,266 @@
         "v": 1
        }
       ]
-     ],
-     "t": "dict"
-    }
-   },
-   "line": 32,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "LRUCache.__init__",
-     "id": 4,
-     "line": 20,
-     "locals": {
-      "capacity": {
-       "k": "prim",
-       "v": 2
-      },
-      "self": {
-       "id": 6,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self",
-      "capacity"
      ]
     }
    },
-   "heapDelta": {
-    "6": {
-     "attrs": {},
-     "cls": "LRUCache",
-     "t": "instance"
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 32,
+     "locals": {
+      "config": {
+       "k": "ref",
+       "id": 2
+      },
+      "slot": {
+       "k": "ref",
+       "id": 4
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 20,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "LRUCache",
+     "attrs": {}
+    }
+   },
    "frameDelta": {
     "4": {
-     "func": "LRUCache.__init__",
      "id": 4,
-     "line": 21,
-     "locals": {
-      "capacity": {
-       "k": "prim",
-       "v": 2
-      },
-      "self": {
-       "id": 6,
-       "k": "ref"
-      }
-     },
+     "func": "LRUCache.__init__",
      "params": [
       "self",
       "capacity"
-     ]
-    }
-   },
-   "heapDelta": {
-    "6": {
-     "attrs": {
+     ],
+     "line": 20,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
       "capacity": {
        "k": "prim",
        "v": 2
       }
-     },
-     "cls": "LRUCache",
-     "t": "instance"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 21,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "LRUCache.__init__",
-     "id": 4,
-     "line": 22,
-     "locals": {
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "LRUCache",
+     "attrs": {
       "capacity": {
        "k": "prim",
        "v": 2
-      },
-      "self": {
-       "id": 6,
-       "k": "ref"
       }
-     },
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "LRUCache.__init__",
      "params": [
       "self",
       "capacity"
-     ]
-    }
-   },
-   "heapDelta": {
-    "6": {
-     "attrs": {
-      "cache": {
-       "id": 7,
-       "k": "ref"
+     ],
+     "line": 21,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
       },
       "capacity": {
        "k": "prim",
        "v": 2
       }
-     },
-     "cls": "LRUCache",
-     "t": "instance"
-    },
-    "7": {
-     "entries": [],
-     "t": "dict"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
+   ],
    "heapDelta": {
     "6": {
+     "t": "instance",
+     "cls": "LRUCache",
      "attrs": {
-      "cache": {
-       "id": 7,
-       "k": "ref"
-      },
       "capacity": {
        "k": "prim",
        "v": 2
       },
-      "order": {
-       "id": 8,
-       "k": "ref"
+      "cache": {
+       "k": "ref",
+       "id": 7
       }
-     },
-     "cls": "LRUCache",
-     "t": "instance"
+     }
     },
-    "8": {
-     "items": [],
-     "t": "list"
+    "7": {
+     "t": "dict",
+     "entries": []
     }
    },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "LRUCache.__init__",
+     "params": [
+      "self",
+      "capacity"
+     ],
+     "line": 22,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
+      "capacity": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
    "line": 22,
+   "stack": [
+    1,
+    4
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1,
-    4
-   ]
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "LRUCache",
+     "attrs": {
+      "capacity": {
+       "k": "prim",
+       "v": 2
+      },
+      "cache": {
+       "k": "ref",
+       "id": 7
+      },
+      "order": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    },
+    "8": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 33,
-     "locals": {
-      "cache": {
-       "id": 6,
-       "k": "ref"
-      },
-      "config": {
-       "id": 2,
-       "k": "ref"
-      },
-      "slot": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 33,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 33,
+     "locals": {
+      "config": {
+       "k": "ref",
+       "id": 2
+      },
+      "slot": {
+       "k": "ref",
+       "id": 4
+      },
+      "cache": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "LRUCache.put",
-     "id": 5,
-     "line": 25,
-     "locals": {
-      "key": {
-       "k": "prim",
-       "v": "a"
-      },
-      "self": {
-       "id": 6,
-       "k": "ref"
-      },
-      "value": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "key",
-      "value"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 25,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "LRUCache.put",
      "id": 5,
-     "line": 26,
+     "func": "LRUCache.put",
+     "params": [
+      "self",
+      "key",
+      "value"
+     ],
+     "line": 25,
      "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
       "key": {
        "k": "prim",
        "v": "a"
-      },
-      "self": {
-       "id": 6,
-       "k": "ref"
       },
       "value": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "self",
-      "key",
-      "value"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "7": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -864,52 +779,137 @@
         "v": 1
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LRUCache.put",
+     "params": [
+      "self",
+      "key",
+      "value"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      },
+      "key": {
+       "k": "prim",
+       "v": "a"
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
    "line": 26,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "8": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "a"
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 26,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    5
-   ]
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 33,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "LRUCache.put",
+    "index": "key",
+    "array": "self.cache",
+    "line": 25,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "LRUCache.put",
+    "var": "self.cache",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "LRUCache.put",
+    "var": "self.order",
+    "ops": [
+     "append"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "slot.items",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "Slot",
+    "target": "__slots__",
+    "line": 11,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "config",
+    "line": 29,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "slot",
+    "line": 30,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "cache",
+    "line": 32,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

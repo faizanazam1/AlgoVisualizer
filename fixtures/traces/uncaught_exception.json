@@ -1,79 +1,74 @@
 {
  "code": "def divide(a, b):\n    return a // b\n\n\nprint(\"before\")\ndivide(1, 0)\nprint(\"never reached\")\n",
- "error": {
-  "line": 2,
-  "msg": "division by zero",
-  "type": "ZeroDivisionError"
- },
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "error",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 5,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 6,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 6,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "before\n"
   },
   {
    "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "divide",
      "id": 2,
+     "func": "divide",
+     "params": [
+      "a",
+      "b"
+     ],
      "line": 2,
      "locals": {
       "a": {
@@ -84,34 +79,39 @@
        "k": "prim",
        "v": 0
       }
-     },
-     "params": [
-      "a",
-      "b"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 2,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "exception",
-   "exception": {
-    "caught": false,
-    "msg": "division by zero",
-    "type": "ZeroDivisionError"
-   },
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 2,
    "stack": [
     1,
     2
-   ]
+   ],
+   "exception": {
+    "type": "ZeroDivisionError",
+    "msg": "division by zero",
+    "caught": false
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "error",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ },
+ "error": {
+  "type": "ZeroDivisionError",
+  "msg": "division by zero",
+  "line": 2
+ }
 }

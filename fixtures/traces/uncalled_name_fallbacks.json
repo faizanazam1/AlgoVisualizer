@@ -1,76 +1,75 @@
 {
  "code": "def max_window(nums, k):\n    best = 0\n    for i in range(len(nums) - k + 1):\n        best = max(best, sum(nums[i:i + k]))\n    return best\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "max_window",
-    "line": 2,
-    "names": [],
-    "target": "best"
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
    },
-   {
-    "func": "max_window",
-    "line": 4,
-    "names": [
-     "best",
-     "i",
-     "k"
-    ],
-    "target": "best"
-   }
-  ],
-  "entry": [
-   {
-    "func": "max_window",
-    "line": 1,
-    "params": [
-     {
-      "name": "nums"
-     },
-     {
-      "name": "k"
-     }
-    ]
-   }
-  ],
+   "heapDelta": {},
+   "frameDelta": {}
+  }
+ ],
+ "status": "ok",
+ "hints": {
   "indexBindings": [
    {
-    "array": "nums",
     "func": "max_window",
     "index": "i",
-    "kind": "slice",
-    "line": 4
+    "array": "nums",
+    "line": 4,
+    "kind": "slice"
    },
    {
-    "array": "nums",
     "func": "max_window",
     "index": "k",
-    "kind": "slice",
-    "line": 4
+    "array": "nums",
+    "line": 4,
+    "kind": "slice"
    }
   ],
-  "magic": [],
   "subscripts": [
    {
-    "array": "nums",
     "func": "max_window",
-    "kind": "slice",
+    "array": "nums",
     "line": 4,
+    "kind": "slice",
     "lower": {
-     "id": "i",
-     "k": "name"
+     "k": "name",
+     "id": "i"
     },
     "upper": {
      "k": "bin",
-     "left": {
-      "id": "i",
-      "k": "name"
-     },
      "op": "+",
+     "left": {
+      "k": "name",
+      "id": "i"
+     },
      "right": {
-      "id": "k",
-      "k": "name"
+      "k": "name",
+      "id": "k"
      }
     }
    }
@@ -78,45 +77,46 @@
   "usage": [
    {
     "func": "max_window",
+    "var": "nums",
     "ops": [
      "len",
      "subscript"
-    ],
-    "var": "nums"
+    ]
    }
-  ]
- },
- "status": "ok",
- "steps": [
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
+  ],
+  "assignments": [
+   {
+    "func": "max_window",
+    "target": "best",
+    "line": 2,
+    "names": []
    },
-   "heapDelta": {},
-   "line": 1,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 1,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
-  }
- ]
+   {
+    "func": "max_window",
+    "target": "best",
+    "line": 4,
+    "names": [
+     "best",
+     "i",
+     "k"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [
+   {
+    "func": "max_window",
+    "params": [
+     {
+      "name": "nums"
+     },
+     {
+      "name": "k"
+     }
+    ],
+    "line": 1
+   }
+  ],
+  "anyFunctionCalled": false
+ }
 }

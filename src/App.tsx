@@ -1,22 +1,23 @@
 // The page (DESIGN.md section 10, D26): editor on the left; on the right the Value strip, the canvas with the call
 // stack beside it; the output below the editor. Stacks in one column on narrow screens (full mobile layout is later).
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { DEFAULT_CODE } from './app/store'
 import { Editor } from './ui/Editor'
 import { Controls, RunButton } from './ui/Controls'
 import { GalleryMenu } from './ui/Gallery'
 import { Canvas } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
-import { isTextEntry, keyboardAction } from './ui/keyboard'
+import { isButton, isTextEntry, keyboardAction } from './ui/keyboard'
 import { useApp } from './ui/useApp'
 import type { PythonRunner } from './runner/controller'
 
 export default function App({ runner }: { runner: PythonRunner }) {
-  const { scene, dispatch, run, loadExample } = useApp(runner)
+  const { scene, dispatch, run, loadExample, transitionMs } = useApp(runner)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTextEntry(event.target)) return
+      if (event.key === ' ' && isButton(event.target)) return
       const action = keyboardAction(event)
       if (!action) return
       event.preventDefault()
@@ -47,6 +48,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
             marks={scene.editor.marks}
             replacement={scene.editor.replacement}
             onChange={(code) => dispatch({ type: 'codeEdited', code })}
+            onLineClick={(line) => dispatch({ type: 'runToLine', line })}
           />
           <Output text={scene.stdout} />
         </section>
@@ -54,7 +56,11 @@ export default function App({ runner }: { runner: PythonRunner }) {
           <Controls scene={scene} dispatch={dispatch} />
           <ValueStrip values={scene.values} />
           <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
-            <div data-testid="canvas" className="min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 p-3 dark:border-neutral-700">
+            <div
+              data-testid="canvas"
+              className="algoviz-canvas min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 p-3 dark:border-neutral-700"
+              style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
+            >
               <Canvas canvas={scene.canvas} dispatch={dispatch} />
             </div>
             <CallStack rows={scene.callStack} />

@@ -1,211 +1,211 @@
 {
  "code": "def parse(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n\n\nvalue = parse(\"x\")\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 8,
-    "names": [],
-    "target": "value"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "parse",
      "id": 2,
+     "func": "parse",
+     "params": [
+      "text"
+     ],
      "line": 2,
      "locals": {
       "text": {
        "k": "prim",
        "v": "x"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 2,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "parse",
      "id": 2,
+     "func": "parse",
+     "params": [
+      "text"
+     ],
      "line": 3,
      "locals": {
       "text": {
        "k": "prim",
        "v": "x"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "exception",
-   "exception": {
-    "caught": true,
-    "msg": "invalid literal for int() with base 10: 'x'",
-    "type": "ValueError"
-   },
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 3,
    "stack": [
     1,
     2
-   ]
+   ],
+   "exception": {
+    "type": "ValueError",
+    "msg": "invalid literal for int() with base 10: 'x'",
+    "caught": true
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "parse",
      "id": 2,
+     "func": "parse",
+     "params": [
+      "text"
+     ],
      "line": 4,
      "locals": {
       "text": {
        "k": "prim",
        "v": "x"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "parse",
      "id": 2,
+     "func": "parse",
+     "params": [
+      "text"
+     ],
      "line": 5,
      "locals": {
       "text": {
        "k": "prim",
        "v": "x"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "return",
    "line": 5,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 5,
+   ],
    "returnValue": {
     "k": "prim",
     "v": -1
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
    "frameDelta": {
     "1": {
-     "func": "<module>",
      "id": 1,
+     "func": "<module>",
+     "params": [],
      "line": 8,
      "locals": {
       "value": {
        "k": "prim",
        "v": -1
       }
-     },
-     "params": []
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
+   }
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "value",
+    "line": 8,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

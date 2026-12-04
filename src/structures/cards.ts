@@ -10,6 +10,7 @@ import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowMarks } from './labels'
 import { chainNamesOf, layoutLinked, nodeValueAttrs, type LinkedEdge, type LinkedNode } from './linkedList'
 import { layoutTree, PARENT, type Instance, type NodeSlots, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
+import { structureChanges } from './changes'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
 export interface CardPref {
@@ -149,6 +150,8 @@ export interface CardScene {
   readonly views: readonly { readonly view: ViewId; readonly label: string }[]
   readonly greyed: boolean
   readonly pinned: boolean
+  // Whether the Structure changed at an earlier or a later Step: enables the "◀ change" and "change ▶" buttons (ticket 24).
+  readonly changes: { readonly back: boolean; readonly forward: boolean }
   // The content size, clamped to the Card maximum (layout.ts); it is the same at every Step.
   readonly size: Size
   readonly body: ArrayBody | RawBody | SeqBody | HashMapBody | LinkedBody | TreeBody | RecordBody
@@ -388,6 +391,11 @@ function bodyAt(
   return { kind: 'raw', blocks }
 }
 
+// Whether a sorted list of change Steps has a change before and after Step k (its first and last entries decide).
+function changesAround(steps: readonly number[], k: number): { back: boolean; forward: boolean } {
+  return { back: steps.length > 0 && steps[0] < k, forward: steps.length > 0 && steps[steps.length - 1] > k }
+}
+
 // The Cards at Step k, in the order they are drawn, and the hidden ones that can be shown again.
 export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): CanvasScene {
   const analysis = analysisOf(store)
@@ -422,6 +430,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs): Canvas
       views: info.candidates.map((c) => ({ view: c.view, label: VIEW_LABEL[c.view] })),
       greyed: !present.some((id) => reached.has(id)),
       pinned: pref.pinned === true,
+      changes: changesAround(structureChanges(store).get(info.key) ?? [], k),
       size: clampContent(info.size[view]),
     })
     roots.set(info.key, rootIds)

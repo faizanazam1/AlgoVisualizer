@@ -1,169 +1,169 @@
 {
  "code": "class Bag:\n    def __init__(self):\n        self.items = []\n\n\nbag = Bag()\nbag.items.append(1)\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 6,
-    "names": [],
-    "target": "bag"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": [
-   {
-    "func": "<module>",
-    "ops": [
-     "append"
-    ],
-    "var": "bag.items"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 6,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 6,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "Bag.__init__",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "Bag",
-     "t": "instance"
-    }
-   },
    "line": 3,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Bag",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Bag.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "items": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "cls": "Bag",
-     "t": "instance"
-    },
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
    "line": 3,
+   "stack": [
+    1,
+    2
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Bag",
+     "attrs": {
+      "items": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    },
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 7,
-     "locals": {
-      "bag": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 7,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "bag": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": 1
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 7,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "bag.items",
+    "ops": [
+     "append"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "bag",
+    "line": 6,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

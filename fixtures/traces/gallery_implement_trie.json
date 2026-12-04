@@ -1,624 +1,491 @@
 {
  "code": "# gallery: 11 | Implement Trie | Trie\nclass TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.is_word = False\n\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                node.children[ch] = TrieNode()\n            node = node.children[ch]\n        node.is_word = True\n\n    def search(self, word):\n        node = self.root\n        for ch in word:\n            if ch not in node.children:\n                return False\n            node = node.children[ch]\n        return node.is_word\n\n\ntrie = Trie()\ntrie.insert(\"cat\")\ntrie.insert(\"car\")\nprint(trie.search(\"car\"), trie.search(\"ca\"))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "Trie.insert",
-    "line": 13,
-    "names": [],
-    "target": "node"
-   },
-   {
-    "func": "Trie.insert",
-    "line": 17,
-    "names": [
-     "ch"
-    ],
-    "target": "node"
-   },
-   {
-    "func": "Trie.search",
-    "line": 21,
-    "names": [],
-    "target": "node"
-   },
-   {
-    "func": "Trie.search",
-    "line": 25,
-    "names": [
-     "ch"
-    ],
-    "target": "node"
-   },
-   {
-    "func": "<module>",
-    "line": 29,
-    "names": [],
-    "target": "trie"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [
-   {
-    "array": "node.children",
-    "func": "Trie.insert",
-    "index": "ch",
-    "kind": "index",
-    "line": 16
-   },
-   {
-    "array": "node.children",
-    "func": "Trie.insert",
-    "index": "ch",
-    "kind": "index",
-    "line": 17
-   },
-   {
-    "array": "node.children",
-    "func": "Trie.search",
-    "index": "ch",
-    "kind": "index",
-    "line": 25
-   }
-  ],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "node.children",
-    "func": "Trie.insert",
-    "index": {
-     "id": "ch",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 17
-   },
-   {
-    "array": "node.children",
-    "func": "Trie.search",
-    "index": {
-     "id": "ch",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 25
-   }
-  ],
-  "usage": [
-   {
-    "func": "Trie.insert",
-    "ops": [
-     "subscript"
-    ],
-    "var": "node.children"
-   },
-   {
-    "func": "Trie.search",
-    "ops": [
-     "subscript"
-    ],
-    "var": "node.children"
-   },
-   {
-    "func": "<module>",
-    "ops": [
-     "insert"
-    ],
-    "var": "trie"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 2,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 2,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 29,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 29,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "Trie.__init__",
-     "id": 2,
-     "line": 10,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "Trie",
-     "t": "instance"
-    }
-   },
    "line": 10,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Trie",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Trie.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 10,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "TrieNode.__init__",
-     "id": 3,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {},
-     "cls": "TrieNode",
-     "t": "instance"
-    }
-   },
    "line": 4,
    "stack": [
     1,
     2,
     3
-   ]
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "TrieNode.__init__",
-     "id": 3,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "children": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
-    },
-    "3": {
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 5,
    "stack": [
     1,
     2,
     3
-   ]
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    },
+    "3": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
       },
       "is_word": {
        "k": "prim",
        "v": false
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2,
-    3
-   ]
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "root": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "cls": "Trie",
-     "t": "instance"
-    }
-   },
    "line": 10,
+   "stack": [
+    1,
+    2
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Trie",
+     "attrs": {
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 30,
-     "locals": {
-      "trie": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 30,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 30,
+     "locals": {
+      "trie": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Trie.insert",
-     "id": 4,
-     "line": 13,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "cat"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 13,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 13,
      "locals": {
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 16,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 16,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "TrieNode.__init__",
-     "id": 5,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "attrs": {},
-     "cls": "TrieNode",
-     "t": "instance"
-    }
-   },
    "line": 4,
    "stack": [
     1,
     4,
     5
-   ]
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "TrieNode.__init__",
-     "id": 5,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "attrs": {
-      "children": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
-    },
-    "5": {
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 5,
    "stack": [
     1,
     4,
     5
-   ]
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    },
+    "5": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    4,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "4": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 5,
-       "k": "ref"
+       "k": "ref",
+       "id": 5
       },
       "is_word": {
        "k": "prim",
        "v": false
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4,
-    5
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Trie.insert",
-     "id": 4,
-     "line": 17,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "cat"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
+   "line": 17,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "3": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -626,270 +493,270 @@
         "v": "c"
        },
        {
-        "id": 4,
-        "k": "ref"
+        "k": "ref",
+        "id": 4
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 17,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 16,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 16,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "6": {
-     "func": "TrieNode.__init__",
-     "id": 6,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 6,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "6": {
-     "attrs": {},
-     "cls": "TrieNode",
-     "t": "instance"
-    }
-   },
    "line": 4,
    "stack": [
     1,
     4,
     6
-   ]
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "6": {
-     "func": "TrieNode.__init__",
-     "id": 6,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 6,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "6": {
-     "attrs": {
-      "children": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
-    },
-    "7": {
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 5,
    "stack": [
     1,
     4,
     6
-   ]
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    },
+    "7": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    4,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "6": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 7,
-       "k": "ref"
+       "k": "ref",
+       "id": 7
       },
       "is_word": {
        "k": "prim",
        "v": false
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4,
-    6
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Trie.insert",
-     "id": 4,
-     "line": 17,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "cat"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
+   "line": 17,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "5": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -897,270 +764,270 @@
         "v": "a"
        },
        {
-        "id": 6,
-        "k": "ref"
+        "k": "ref",
+        "id": 6
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 17,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "t"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 16,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "t"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "t"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 16,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "t"
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "7": {
-     "func": "TrieNode.__init__",
-     "id": 7,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 8,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "8": {
-     "attrs": {},
-     "cls": "TrieNode",
-     "t": "instance"
-    }
-   },
    "line": 4,
    "stack": [
     1,
     4,
     7
-   ]
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "7": {
-     "func": "TrieNode.__init__",
-     "id": 7,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 8,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "8": {
-     "attrs": {
-      "children": {
-       "id": 9,
-       "k": "ref"
-      }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
-    },
-    "9": {
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 5,
    "stack": [
     1,
     4,
     7
-   ]
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    },
+    "9": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    4,
+    7
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "8": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 9,
-       "k": "ref"
+       "k": "ref",
+       "id": 9
       },
       "is_word": {
        "k": "prim",
        "v": false
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4,
-    7
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Trie.insert",
-     "id": 4,
-     "line": 17,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "t"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "cat"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
+   "line": 17,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "7": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -1168,651 +1035,651 @@
         "v": "t"
        },
        {
-        "id": 8,
-        "k": "ref"
+        "k": "ref",
+        "id": 8
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 17,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "t"
-      },
-      "node": {
-       "id": 8,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "t"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "Trie.insert",
      "id": 4,
-     "line": 18,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "t"
-      },
-      "node": {
-       "id": 8,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 8
+      },
+      "ch": {
+       "k": "prim",
+       "v": "t"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 18,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 18,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "cat"
+      },
+      "node": {
+       "k": "ref",
+       "id": 8
+      },
+      "ch": {
+       "k": "prim",
+       "v": "t"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "8": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 9,
-       "k": "ref"
+       "k": "ref",
+       "id": 9
       },
       "is_word": {
        "k": "prim",
        "v": true
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 18,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    4
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 31,
-     "locals": {
-      "trie": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 31,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 31,
+     "locals": {
+      "trie": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "8": {
-     "func": "Trie.insert",
-     "id": 8,
-     "line": 13,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "car"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 13,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 13,
      "locals": {
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 17,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 17,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 17,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 17,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 15,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 16,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 15,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 16,
    "stack": [
     1,
     8
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "9": {
-     "func": "TrieNode.__init__",
-     "id": 9,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 10,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "10": {
-     "attrs": {},
-     "cls": "TrieNode",
-     "t": "instance"
-    }
-   },
    "line": 4,
    "stack": [
     1,
     8,
     9
-   ]
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "9": {
-     "func": "TrieNode.__init__",
-     "id": 9,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 10,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
-     ]
-    }
-   },
-   "heapDelta": {
-    "10": {
-     "attrs": {
-      "children": {
-       "id": 11,
-       "k": "ref"
-      }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
-    },
-    "11": {
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 5,
    "stack": [
     1,
     8,
     9
-   ]
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "instance",
+     "cls": "TrieNode",
+     "attrs": {
+      "children": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    },
+    "11": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "TrieNode.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    8,
+    9
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "10": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 11,
-       "k": "ref"
+       "k": "ref",
+       "id": 11
       },
       "is_word": {
        "k": "prim",
        "v": false
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    8,
-    9
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "8": {
-     "func": "Trie.insert",
-     "id": 8,
-     "line": 17,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "car"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
+   "line": 17,
+   "stack": [
+    1,
+    8
+   ],
    "heapDelta": {
     "7": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -1820,8 +1687,8 @@
         "v": "t"
        },
        {
-        "id": 8,
-        "k": "ref"
+        "k": "ref",
+        "id": 8
        }
       ],
       [
@@ -1830,962 +1697,1095 @@
         "v": "r"
        },
        {
-        "id": 10,
-        "k": "ref"
+        "k": "ref",
+        "id": 10
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 17,
-   "stack": [
-    1,
-    8
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 14,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 17,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 10,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 14,
    "stack": [
     1,
     8
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "8": {
-     "func": "Trie.insert",
      "id": 8,
-     "line": 18,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 14,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 10,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 10
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 18,
    "stack": [
     1,
     8
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Trie.insert",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 18,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 10
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 18,
+   "stack": [
+    1,
+    8
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "10": {
+     "t": "instance",
+     "cls": "TrieNode",
      "attrs": {
       "children": {
-       "id": 11,
-       "k": "ref"
+       "k": "ref",
+       "id": 11
       },
       "is_word": {
        "k": "prim",
        "v": true
       }
-     },
-     "cls": "TrieNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 18,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    8
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 32,
-     "locals": {
-      "trie": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 32,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 32,
+     "locals": {
+      "trie": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "10": {
-     "func": "Trie.search",
-     "id": 10,
-     "line": 21,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "car"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 21,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 21,
      "locals": {
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 23,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 25,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 23,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 25,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 25,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 23,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 25,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 23,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 25,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 25,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 23,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 25,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 23,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 25,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 25,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 10,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     10
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "10": {
-     "func": "Trie.search",
      "id": 10,
-     "line": 26,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "r"
-      },
-      "node": {
-       "id": 10,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 10
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 26,
    "stack": [
     1,
     10
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "car"
+      },
+      "node": {
+       "k": "ref",
+       "id": 10
+      },
+      "ch": {
+       "k": "prim",
+       "v": "r"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 26,
+   "stack": [
+    1,
+    10
+   ],
    "returnValue": {
     "k": "prim",
     "v": true
    },
-   "stack": [
-    1,
-    10
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "11": {
-     "func": "Trie.search",
-     "id": 11,
-     "line": 21,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "word": {
-       "k": "prim",
-       "v": "ca"
-      }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 21,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 21,
      "locals": {
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 23,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 25,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 23,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 2,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 25,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 25,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "c"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 23,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "c"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 25,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 23,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 4,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 25,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 22,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 25,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     11
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "11": {
-     "func": "Trie.search",
      "id": 11,
-     "line": 26,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 22,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "a"
-      },
-      "node": {
-       "id": 6,
-       "k": "ref"
-      },
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "word": {
        "k": "prim",
        "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
       }
-     },
-     "params": [
-      "self",
-      "word"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 26,
    "stack": [
     1,
     11
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "Trie.search",
+     "params": [
+      "self",
+      "word"
+     ],
+     "line": 26,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "word": {
+       "k": "prim",
+       "v": "ca"
+      },
+      "node": {
+       "k": "ref",
+       "id": 6
+      },
+      "ch": {
+       "k": "prim",
+       "v": "a"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 26,
+   "stack": [
+    1,
+    11
+   ],
    "returnValue": {
     "k": "prim",
     "v": false
    },
-   "stack": [
-    1,
-    11
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 32,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "True False\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "Trie.insert",
+    "index": "ch",
+    "array": "node.children",
+    "line": 16,
+    "kind": "index"
+   },
+   {
+    "func": "Trie.insert",
+    "index": "ch",
+    "array": "node.children",
+    "line": 17,
+    "kind": "index"
+   },
+   {
+    "func": "Trie.search",
+    "index": "ch",
+    "array": "node.children",
+    "line": 25,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "Trie.insert",
+    "array": "node.children",
+    "line": 17,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "ch"
+    }
+   },
+   {
+    "func": "Trie.search",
+    "array": "node.children",
+    "line": 25,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "ch"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "Trie.insert",
+    "var": "node.children",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "Trie.search",
+    "var": "node.children",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "trie",
+    "ops": [
+     "insert"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "Trie.insert",
+    "target": "node",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "Trie.insert",
+    "target": "node",
+    "line": 17,
+    "names": [
+     "ch"
+    ]
+   },
+   {
+    "func": "Trie.search",
+    "target": "node",
+    "line": 21,
+    "names": []
+   },
+   {
+    "func": "Trie.search",
+    "target": "node",
+    "line": 25,
+    "names": [
+     "ch"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "trie",
+    "line": 29,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

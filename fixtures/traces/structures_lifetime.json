@@ -1,81 +1,49 @@
 {
  "code": "class Holder:\n    def __init__(self):\n        self.items = None\n\n\narr = [1, 2]\nh = Holder()\nh.items = arr\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 6,
-    "names": [],
-    "target": "arr"
-   },
-   {
-    "func": "<module>",
-    "line": 7,
-    "names": [],
-    "target": "h"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 6,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 6,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 7,
-     "locals": {
-      "arr": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 7,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -85,120 +53,152 @@
        "k": "prim",
        "v": 2
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "Holder.__init__",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "self"
      ]
     }
    },
-   "heapDelta": {
-    "2": {
-     "attrs": {},
-     "cls": "Holder",
-     "t": "instance"
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "arr": {
+       "k": "ref",
+       "id": 1
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 3,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Holder",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Holder.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "Holder",
      "attrs": {
       "items": {
        "k": "prim",
        "v": null
       }
-     },
-     "cls": "Holder",
-     "t": "instance"
+     }
     }
    },
-   "line": 3,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {
-      "arr": {
-       "id": 1,
-       "k": "ref"
-      },
-      "h": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "arr": {
+       "k": "ref",
+       "id": 1
+      },
+      "h": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "items": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "cls": "Holder",
-     "t": "instance"
-    }
-   },
    "line": 8,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Holder",
+     "attrs": {
+      "items": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "arr",
+    "line": 6,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "h",
+    "line": 7,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

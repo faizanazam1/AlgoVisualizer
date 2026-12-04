@@ -1,63 +1,63 @@
 {
  "code": "def count_islands(matrix):\n    return len(matrix)\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [],
-  "entry": [
-   {
-    "func": "count_islands",
-    "line": 1,
-    "params": [
-     {
-      "name": "matrix"
-     }
-    ]
-   }
-  ],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": [
-   {
-    "func": "count_islands",
-    "ops": [
-     "len"
-    ],
-    "var": "matrix"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 1,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "count_islands",
+    "var": "matrix",
+    "ops": [
+     "len"
+    ]
+   }
+  ],
+  "assignments": [],
+  "magic": [],
+  "entry": [
+   {
+    "func": "count_islands",
+    "params": [
+     {
+      "name": "matrix"
+     }
+    ],
+    "line": 1
+   }
+  ],
+  "anyFunctionCalled": false
+ }
 }

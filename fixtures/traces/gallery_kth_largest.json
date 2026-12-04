@@ -1,1248 +1,1248 @@
 {
  "code": "# gallery: 12 | Kth Largest Element in an Array | Heap\nimport heapq\n\n\ndef find_kth_largest(nums, k):\n    heap = []\n    for num in nums:\n        heapq.heappush(heap, num)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]\n\n\nprint(find_kth_largest([3, 2, 1, 5, 6, 4], 2))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "find_kth_largest",
-    "line": 6,
-    "names": [],
-    "target": "heap"
+ "steps": [
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
    }
-  ],
-  "entry": [],
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 14,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 6,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 10,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 10,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 10,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 8,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      },
+      {
+       "k": "prim",
+       "v": 6
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 9,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 10,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 6
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 7,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_kth_largest",
+     "params": [
+      "nums",
+      "k"
+     ],
+     "line": 11,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "k": {
+       "k": "prim",
+       "v": 2
+      },
+      "heap": {
+       "k": "ref",
+       "id": 2
+      },
+      "num": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 5
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "5\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
   "indexBindings": [],
-  "magic": [],
   "subscripts": [
    {
-    "array": "heap",
     "func": "find_kth_largest",
+    "array": "heap",
+    "line": 11,
+    "kind": "index",
     "index": {
      "k": "int",
      "v": 0
-    },
-    "kind": "index",
-    "line": 11
+    }
    }
   ],
   "usage": [
    {
     "func": "find_kth_largest",
+    "var": "heap",
     "ops": [
      "heapq.heappush",
      "len",
      "heapq.heappop",
      "subscript"
-    ],
-    "var": "heap"
+    ]
    }
-  ]
- },
- "status": "ok",
- "steps": [
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 2,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 2,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 5,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 14,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 14,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 6,
-     "locals": {
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 2
-      },
-      {
-       "k": "prim",
-       "v": 1
-      },
-      {
-       "k": "prim",
-       "v": 5
-      },
-      {
-       "k": "prim",
-       "v": 6
-      },
-      {
-       "k": "prim",
-       "v": 4
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 6,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 3
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 3
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 3
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 2
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 2
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 2
-      },
-      {
-       "k": "prim",
-       "v": 3
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 2
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 1
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 1
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 1
-      },
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 2
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 10,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 1
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 10,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 1
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 2
-      },
-      {
-       "k": "prim",
-       "v": 3
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 5
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 5
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 2
-      },
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 5
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 10,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 5
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 10,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 5
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 5
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 6
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 6
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 5
-      },
-      {
-       "k": "prim",
-       "v": 6
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 10,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 6
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 10,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 6
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 5
-      },
-      {
-       "k": "prim",
-       "v": 6
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 8,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 4
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 9,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 4
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 4
-      },
-      {
-       "k": "prim",
-       "v": 6
-      },
-      {
-       "k": "prim",
-       "v": 5
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 9,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 10,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 4
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 10,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 7,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 4
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 5
-      },
-      {
-       "k": "prim",
-       "v": 6
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 7,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "find_kth_largest",
-     "id": 2,
-     "line": 11,
-     "locals": {
-      "heap": {
-       "id": 2,
-       "k": "ref"
-      },
-      "k": {
-       "k": "prim",
-       "v": 2
-      },
-      "num": {
-       "k": "prim",
-       "v": 4
-      },
-      "nums": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "nums",
-      "k"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 11,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 11,
-   "returnValue": {
-    "k": "prim",
-    "v": 5
-   },
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 14,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ],
-   "stdoutDelta": "5\n"
-  }
- ]
+  ],
+  "assignments": [
+   {
+    "func": "find_kth_largest",
+    "target": "heap",
+    "line": 6,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

@@ -1,173 +1,66 @@
 {
  "code": "def both(a, b, i):\n    return a[i] + b[i]\n\n\ndef helper(arr, j):\n    return arr[j]\n\n\nxs = [5, 6, 7]\nys = [1, 2, 3]\nprint(both(xs, ys, 1))\nprint(helper(xs, 2))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 9,
-    "names": [],
-    "target": "xs"
-   },
-   {
-    "func": "<module>",
-    "line": 10,
-    "names": [],
-    "target": "ys"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [
-   {
-    "array": "a",
-    "func": "both",
-    "index": "i",
-    "kind": "index",
-    "line": 2
-   },
-   {
-    "array": "b",
-    "func": "both",
-    "index": "i",
-    "kind": "index",
-    "line": 2
-   },
-   {
-    "array": "arr",
-    "func": "helper",
-    "index": "j",
-    "kind": "index",
-    "line": 6
-   }
-  ],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "a",
-    "func": "both",
-    "index": {
-     "id": "i",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 2
-   },
-   {
-    "array": "b",
-    "func": "both",
-    "index": {
-     "id": "i",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 2
-   },
-   {
-    "array": "arr",
-    "func": "helper",
-    "index": {
-     "id": "j",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 6
-   }
-  ],
-  "usage": [
-   {
-    "func": "both",
-    "ops": [
-     "subscript"
-    ],
-    "var": "a"
-   },
-   {
-    "func": "both",
-    "ops": [
-     "subscript"
-    ],
-    "var": "b"
-   },
-   {
-    "func": "helper",
-    "ops": [
-     "subscript"
-    ],
-    "var": "arr"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 5,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 9,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 9,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 10,
-     "locals": {
-      "xs": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 10,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -181,37 +74,33 @@
        "k": "prim",
        "v": 7
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 10,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 10,
+     "locals": {
+      "xs": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 11,
-     "locals": {
-      "xs": {
-       "id": 1,
-       "k": "ref"
-      },
-      "ys": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 11,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -225,148 +114,259 @@
        "k": "prim",
        "v": 3
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 11,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 11,
+     "locals": {
+      "xs": {
+       "k": "ref",
+       "id": 1
+      },
+      "ys": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "both",
      "id": 2,
+     "func": "both",
+     "params": [
+      "a",
+      "b",
+      "i"
+     ],
      "line": 2,
      "locals": {
       "a": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "b": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
       },
       "i": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "a",
-      "b",
-      "i"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "return",
    "line": 2,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 2,
+   ],
    "returnValue": {
     "k": "prim",
     "v": 8
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 12,
-     "locals": {
-      "xs": {
-       "id": 1,
-       "k": "ref"
-      },
-      "ys": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 12,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 12,
+     "locals": {
+      "xs": {
+       "k": "ref",
+       "id": 1
+      },
+      "ys": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   },
    "stdoutDelta": "8\n"
   },
   {
    "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "3": {
-     "func": "helper",
      "id": 3,
+     "func": "helper",
+     "params": [
+      "arr",
+      "j"
+     ],
      "line": 6,
      "locals": {
       "arr": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "j": {
        "k": "prim",
        "v": 2
       }
-     },
-     "params": [
-      "arr",
-      "j"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "return",
    "line": 6,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 6,
+   ],
    "returnValue": {
     "k": "prim",
     "v": 7
    },
-   "stack": [
-    1,
-    3
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 12,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "7\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "both",
+    "index": "i",
+    "array": "a",
+    "line": 2,
+    "kind": "index"
+   },
+   {
+    "func": "both",
+    "index": "i",
+    "array": "b",
+    "line": 2,
+    "kind": "index"
+   },
+   {
+    "func": "helper",
+    "index": "j",
+    "array": "arr",
+    "line": 6,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "both",
+    "array": "a",
+    "line": 2,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   },
+   {
+    "func": "both",
+    "array": "b",
+    "line": 2,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   },
+   {
+    "func": "helper",
+    "array": "arr",
+    "line": 6,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "j"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "both",
+    "var": "a",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "both",
+    "var": "b",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "helper",
+    "var": "arr",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "xs",
+    "line": 9,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "ys",
+    "line": 10,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

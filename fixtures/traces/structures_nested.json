@@ -1,181 +1,111 @@
 {
  "code": "from collections import defaultdict\n\ngrid = [[0, 0], [0, 0]]\ngrid[1][0] = 5\ngroups = defaultdict(list)\ngroups[\"a\"].append(1)\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 3,
-    "names": [],
-    "target": "grid"
-   },
-   {
-    "func": "<module>",
-    "line": 5,
-    "names": [
-     "list"
-    ],
-    "target": "groups"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "grid",
-    "dim": 0,
-    "func": "<module>",
-    "index": {
-     "k": "int",
-     "v": 1
-    },
-    "kind": "index",
-    "line": 4
-   },
-   {
-    "array": "groups",
-    "func": "<module>",
-    "index": {
-     "k": "other"
-    },
-    "kind": "index",
-    "line": 6
-   }
-  ],
-  "usage": [
-   {
-    "func": "<module>",
-    "ops": [
-     "subscript"
-    ],
-    "var": "grid"
-   },
-   {
-    "func": "<module>",
-    "ops": [
-     "subscript"
-    ],
-    "var": "groups"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 3,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 3,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {
-      "grid": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "items": [
-      {
-       "id": 2,
-       "k": "ref"
-      },
-      {
-       "id": 3,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    },
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 0
-      },
-      {
-       "k": "prim",
-       "v": 0
-      }
-     ],
-     "t": "list"
-    },
-    "3": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 0
-      },
-      {
-       "k": "prim",
-       "v": 0
-      }
-     ],
-     "t": "list"
-    }
-   },
    "line": 4,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 2
+      },
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    },
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    },
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {
-      "grid": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 5,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "3": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -185,53 +115,69 @@
        "k": "prim",
        "v": 0
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 6,
-     "locals": {
-      "grid": {
-       "id": 1,
-       "k": "ref"
-      },
-      "groups": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "cls": "defaultdict",
-     "entries": [],
-     "t": "dict"
-    }
-   },
    "line": 6,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "dict",
+     "entries": [],
+     "cls": "defaultdict"
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {
+      "grid": {
+       "k": "ref",
+       "id": 1
+      },
+      "groups": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "4": {
-     "cls": "defaultdict",
+     "t": "dict",
      "entries": [
       [
        {
@@ -239,31 +185,85 @@
         "v": "a"
        },
        {
-        "id": 5,
-        "k": "ref"
+        "k": "ref",
+        "id": 5
        }
       ]
      ],
-     "t": "dict"
+     "cls": "defaultdict"
     },
     "5": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": 1
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 6,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [
+   {
+    "func": "<module>",
+    "array": "grid",
+    "line": 4,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 1
+    },
+    "dim": 0
+   },
+   {
+    "func": "<module>",
+    "array": "groups",
+    "line": 6,
+    "kind": "index",
+    "index": {
+     "k": "other"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "<module>",
+    "var": "grid",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "<module>",
+    "var": "groups",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "grid",
+    "line": 3,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "groups",
+    "line": 5,
+    "names": [
+     "list"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

@@ -1,132 +1,36 @@
 {
  "code": "from __future__ import annotations\n\n\ndef two_sum(nums: List[int], target: int) -> List[int]:\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "two_sum",
-    "line": 5,
-    "names": [],
-    "target": "seen"
-   }
-  ],
-  "entry": [
-   {
-    "func": "two_sum",
-    "line": 4,
-    "params": [
-     {
-      "hint": "List[int]",
-      "name": "nums"
-     },
-     {
-      "hint": "int",
-      "name": "target"
-     }
-    ]
-   }
-  ],
-  "indexBindings": [
-   {
-    "array": "seen",
-    "func": "two_sum",
-    "index": "target",
-    "kind": "index",
-    "line": 8
-   },
-   {
-    "array": "seen",
-    "func": "two_sum",
-    "index": "n",
-    "kind": "index",
-    "line": 8
-   },
-   {
-    "array": "seen",
-    "func": "two_sum",
-    "index": "n",
-    "kind": "index",
-    "line": 9
-   }
-  ],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "seen",
-    "func": "two_sum",
-    "index": {
-     "k": "bin",
-     "left": {
-      "id": "target",
-      "k": "name"
-     },
-     "op": "-",
-     "right": {
-      "id": "n",
-      "k": "name"
-     }
-    },
-    "kind": "index",
-    "line": 8
-   }
-  ],
-  "usage": [
-   {
-    "func": "two_sum",
-    "ops": [
-     "subscript"
-    ],
-    "var": "seen"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {
-      "annotations": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 4,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "1": {
+     "t": "instance",
+     "cls": "_Feature",
      "attrs": {
-      "compiler_flag": {
-       "k": "prim",
-       "v": 16777216
-      },
-      "mandatory": {
-       "k": "prim",
-       "v": null
-      },
       "optional": {
+       "k": "tuple",
        "items": [
         {
          "k": "prim",
@@ -148,31 +52,127 @@
          "k": "prim",
          "v": 1
         }
-       ],
-       "k": "tuple"
+       ]
+      },
+      "mandatory": {
+       "k": "prim",
+       "v": null
+      },
+      "compiler_flag": {
+       "k": "prim",
+       "v": 16777216
       }
-     },
-     "cls": "_Feature",
-     "t": "instance"
+     }
     }
    },
-   "line": 4,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "annotations": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 4,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "two_sum",
+    "index": "target",
+    "array": "seen",
+    "line": 8,
+    "kind": "index"
+   },
+   {
+    "func": "two_sum",
+    "index": "n",
+    "array": "seen",
+    "line": 8,
+    "kind": "index"
+   },
+   {
+    "func": "two_sum",
+    "index": "n",
+    "array": "seen",
+    "line": 9,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "two_sum",
+    "array": "seen",
+    "line": 8,
+    "kind": "index",
+    "index": {
+     "k": "bin",
+     "op": "-",
+     "left": {
+      "k": "name",
+      "id": "target"
+     },
+     "right": {
+      "k": "name",
+      "id": "n"
+     }
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "two_sum",
+    "var": "seen",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "two_sum",
+    "target": "seen",
+    "line": 5,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [
+   {
+    "func": "two_sum",
+    "params": [
+     {
+      "name": "nums",
+      "hint": "List[int]"
+     },
+     {
+      "name": "target",
+      "hint": "int"
+     }
+    ],
+    "line": 4
+   }
+  ],
+  "anyFunctionCalled": false
+ }
 }

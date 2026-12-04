@@ -1,433 +1,335 @@
 {
  "code": "def check_brackets(text):\n    stack = []\n    for ch in text:\n        if ch == \"(\":\n            stack.append(ch)\n        elif ch == \")\":\n            if not stack:\n                return False\n            stack.pop()\n    return not stack\n\n\ndef name_only(values):\n    stk = []\n    for v in values:\n        stk.extend([v])\n    return stk\n\n\ndef queue_named_stack(items):\n    stack = list(items)\n    out = []\n    while stack:\n        out.append(stack.pop(0))\n    return out\n\n\ndef results_only(values):\n    result = []\n    for v in values:\n        result.append(v * 2)\n    return result\n\n\nprint(check_brackets(\"(())\"))\nprint(name_only([1, 2]))\nprint(queue_named_stack([3, 4]))\nprint(results_only([5]))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "check_brackets",
-    "line": 2,
-    "names": [],
-    "target": "stack"
-   },
-   {
-    "func": "name_only",
-    "line": 14,
-    "names": [],
-    "target": "stk"
-   },
-   {
-    "func": "queue_named_stack",
-    "line": 21,
-    "names": [
-     "items"
-    ],
-    "target": "stack"
-   },
-   {
-    "func": "queue_named_stack",
-    "line": 22,
-    "names": [],
-    "target": "out"
-   },
-   {
-    "func": "results_only",
-    "line": 29,
-    "names": [],
-    "target": "result"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": [
-   {
-    "func": "check_brackets",
-    "ops": [
-     "append",
-     "pop"
-    ],
-    "var": "stack"
-   },
-   {
-    "func": "name_only",
-    "ops": [
-     "extend"
-    ],
-    "var": "stk"
-   },
-   {
-    "func": "queue_named_stack",
-    "ops": [
-     "append"
-    ],
-    "var": "out"
-   },
-   {
-    "func": "queue_named_stack",
-    "ops": [
-     "pop(0)"
-    ],
-    "var": "stack"
-   },
-   {
-    "func": "results_only",
-    "ops": [
-     "append"
-    ],
-    "var": "result"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 13,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 13,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 13,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 20,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 20,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 20,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 28,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 28,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 28,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 35,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 35,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 35,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
      "line": 2,
      "locals": {
       "text": {
        "k": "prim",
        "v": "(())"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 2,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "check_brackets",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
-      "text": {
-       "k": "prim",
-       "v": "(())"
-      }
-     },
-     "params": [
-      "text"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "items": [],
-     "t": "list"
-    }
-   },
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": []
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 4,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 3,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 5,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 4,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 3,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "check_brackets",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
-      "text": {
-       "k": "prim",
-       "v": "(())"
-      }
-     },
-     "params": [
-      "text"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 3,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 5,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 4,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 3,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -437,636 +339,454 @@
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "check_brackets",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
-      "text": {
-       "k": "prim",
-       "v": "(())"
-      }
-     },
-     "params": [
-      "text"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 3,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 6,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 4,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 7,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 7,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 9,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 7,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 9,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 3,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 9,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "check_brackets",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
-      "text": {
-       "k": "prim",
-       "v": "(())"
-      }
-     },
-     "params": [
-      "text"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 3,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 6,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 4,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 7,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 7,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 9,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 7,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 9,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 3,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 9,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "1": {
-     "items": [],
-     "t": "list"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": []
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "check_brackets",
      "id": 2,
-     "line": 10,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 3,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "stack": {
-       "id": 1,
-       "k": "ref"
-      },
       "text": {
        "k": "prim",
        "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "text"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 10,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "check_brackets",
+     "params": [
+      "text"
+     ],
+     "line": 10,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "(())"
+      },
+      "stack": {
+       "k": "ref",
+       "id": 1
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 10,
+   "stack": [
+    1,
+    2
+   ],
    "returnValue": {
     "k": "prim",
     "v": true
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 36,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 36,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 36,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "True\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 14,
-     "locals": {
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 1
-      },
-      {
-       "k": "prim",
-       "v": 2
-      }
-     ],
-     "t": "list"
-    }
-   },
    "line": 14,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 15,
-     "locals": {
-      "stk": {
-       "id": 3,
-       "k": "ref"
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
+   ],
    "heapDelta": {
-    "3": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 15,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 16,
-     "locals": {
-      "stk": {
-       "id": 3,
-       "k": "ref"
-      },
-      "v": {
-       "k": "prim",
-       "v": 1
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 16,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 15,
-     "locals": {
-      "stk": {
-       "id": 3,
-       "k": "ref"
-      },
-      "v": {
-       "k": "prim",
-       "v": 1
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 1
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 15,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 16,
-     "locals": {
-      "stk": {
-       "id": 3,
-       "k": "ref"
-      },
-      "v": {
-       "k": "prim",
-       "v": 2
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 16,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "name_only",
-     "id": 3,
-     "line": 15,
-     "locals": {
-      "stk": {
-       "id": 3,
-       "k": "ref"
-      },
-      "v": {
-       "k": "prim",
-       "v": 2
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
+    "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -1076,144 +796,291 @@
        "k": "prim",
        "v": 2
       }
-     ],
-     "t": "list"
+     ]
     }
    },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 14,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 15,
    "stack": [
     1,
     3
-   ]
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 15,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
+      "stk": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "3": {
-     "func": "name_only",
      "id": 3,
-     "line": 17,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 16,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
       "stk": {
-       "id": 3,
-       "k": "ref"
+       "k": "ref",
+       "id": 3
+      },
+      "v": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 15,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
+      "stk": {
+       "k": "ref",
+       "id": 3
+      },
+      "v": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 16,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
+      "stk": {
+       "k": "ref",
+       "id": 3
       },
       "v": {
        "k": "prim",
        "v": 2
-      },
-      "values": {
-       "id": 2,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 15,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
+      "stk": {
+       "k": "ref",
+       "id": 3
+      },
+      "v": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 17,
    "stack": [
     1,
     3
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "name_only",
+     "params": [
+      "values"
+     ],
+     "line": 17,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 2
+      },
+      "stk": {
+       "k": "ref",
+       "id": 3
+      },
+      "v": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 17,
-   "returnValue": {
-    "id": 3,
-    "k": "ref"
-   },
    "stack": [
     1,
     3
-   ]
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 3
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 37,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 37,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 37,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "[1, 2]\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 21,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      },
-      {
-       "k": "prim",
-       "v": 4
-      }
-     ],
-     "t": "list"
-    }
-   },
    "line": 21,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 22,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
+   ],
    "heapDelta": {
-    "5": {
+    "4": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -1223,204 +1090,36 @@
        "k": "prim",
        "v": 4
       }
-     ],
-     "t": "list"
+     ]
     }
    },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 21,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 22,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 23,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
-   "heapDelta": {
-    "6": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 23,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 24,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 24,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 23,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
+   ],
    "heapDelta": {
     "5": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 4
-      }
-     ],
-     "t": "list"
-    },
-    "6": {
-     "items": [
-      {
-       "k": "prim",
-       "v": 3
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 23,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 24,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 24,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "queue_named_stack",
-     "id": 4,
-     "line": 23,
-     "locals": {
-      "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
-      },
-      "stack": {
-       "id": 5,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "items"
-     ]
-    }
-   },
-   "heapDelta": {
-    "5": {
-     "items": [],
-     "t": "list"
-    },
-    "6": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -1430,286 +1129,587 @@
        "k": "prim",
        "v": 4
       }
-     ],
-     "t": "list"
+     ]
     }
    },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 22,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 23,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {
+    "6": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 23,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
+   "line": 24,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "queue_named_stack",
      "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 24,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 23,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    },
+    "6": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 23,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 24,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 24,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 23,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "list",
+     "items": []
+    },
+    "6": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
+     "line": 23,
+     "locals": {
+      "items": {
+       "k": "ref",
+       "id": 4
+      },
+      "stack": {
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 25,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "queue_named_stack",
+     "params": [
+      "items"
+     ],
      "line": 25,
      "locals": {
       "items": {
-       "id": 4,
-       "k": "ref"
-      },
-      "out": {
-       "id": 6,
-       "k": "ref"
+       "k": "ref",
+       "id": 4
       },
       "stack": {
-       "id": 5,
-       "k": "ref"
+       "k": "ref",
+       "id": 5
+      },
+      "out": {
+       "k": "ref",
+       "id": 6
       }
-     },
-     "params": [
-      "items"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 25,
-   "stack": [
-    1,
-    4
-   ]
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 25,
-   "returnValue": {
-    "id": 6,
-    "k": "ref"
-   },
    "stack": [
     1,
     4
-   ]
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 6
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 38,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 38,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 38,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "[3, 4]\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "results_only",
-     "id": 5,
-     "line": 29,
-     "locals": {
-      "values": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
+   "line": 29,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "7": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": 5
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 29,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "results_only",
-     "id": 5,
-     "line": 30,
-     "locals": {
-      "result": {
-       "id": 8,
-       "k": "ref"
-      },
-      "values": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
      ]
     }
    },
-   "heapDelta": {
-    "8": {
-     "items": [],
-     "t": "list"
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "results_only",
+     "params": [
+      "values"
+     ],
+     "line": 29,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 7
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 30,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "results_only",
+     "params": [
+      "values"
+     ],
+     "line": 30,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 7
+      },
+      "result": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "results_only",
-     "id": 5,
-     "line": 31,
-     "locals": {
-      "result": {
-       "id": 8,
-       "k": "ref"
-      },
-      "v": {
-       "k": "prim",
-       "v": 5
-      },
-      "values": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 31,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "5": {
-     "func": "results_only",
      "id": 5,
-     "line": 30,
+     "func": "results_only",
+     "params": [
+      "values"
+     ],
+     "line": 31,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 7
+      },
       "result": {
-       "id": 8,
-       "k": "ref"
+       "k": "ref",
+       "id": 8
       },
       "v": {
        "k": "prim",
        "v": 5
-      },
-      "values": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 30,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "8": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": 10
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 30,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "5": {
-     "func": "results_only",
      "id": 5,
-     "line": 32,
+     "func": "results_only",
+     "params": [
+      "values"
+     ],
+     "line": 30,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 7
+      },
       "result": {
-       "id": 8,
-       "k": "ref"
+       "k": "ref",
+       "id": 8
       },
       "v": {
        "k": "prim",
        "v": 5
-      },
-      "values": {
-       "id": 7,
-       "k": "ref"
       }
-     },
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 32,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "results_only",
      "params": [
       "values"
-     ]
+     ],
+     "line": 32,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 7
+      },
+      "result": {
+       "k": "ref",
+       "id": 8
+      },
+      "v": {
+       "k": "prim",
+       "v": 5
+      }
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "return",
    "line": 32,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 32,
+   ],
    "returnValue": {
-    "id": 8,
-    "k": "ref"
+    "k": "ref",
+    "id": 8
    },
-   "stack": [
-    1,
-    5
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 38,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "[10]\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [
+   {
+    "func": "check_brackets",
+    "var": "stack",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   },
+   {
+    "func": "name_only",
+    "var": "stk",
+    "ops": [
+     "extend"
+    ]
+   },
+   {
+    "func": "queue_named_stack",
+    "var": "out",
+    "ops": [
+     "append"
+    ]
+   },
+   {
+    "func": "queue_named_stack",
+    "var": "stack",
+    "ops": [
+     "pop(0)"
+    ]
+   },
+   {
+    "func": "results_only",
+    "var": "result",
+    "ops": [
+     "append"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "check_brackets",
+    "target": "stack",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "name_only",
+    "target": "stk",
+    "line": 14,
+    "names": []
+   },
+   {
+    "func": "queue_named_stack",
+    "target": "stack",
+    "line": 21,
+    "names": [
+     "items"
+    ]
+   },
+   {
+    "func": "queue_named_stack",
+    "target": "out",
+    "line": 22,
+    "names": []
+   },
+   {
+    "func": "results_only",
+    "target": "result",
+    "line": 29,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

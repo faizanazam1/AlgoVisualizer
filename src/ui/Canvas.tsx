@@ -72,6 +72,26 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
               ))}
             </select>
           </label>
+          <button
+            type="button"
+            data-testid="card-change-back"
+            title="Previous change of this Structure"
+            disabled={!card.changes.back}
+            onClick={() => dispatch({ type: 'changeJumped', key: card.key, direction: 'back' })}
+            className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-800"
+          >
+            ◀ change
+          </button>
+          <button
+            type="button"
+            data-testid="card-change-forward"
+            title="Next change of this Structure"
+            disabled={!card.changes.forward}
+            onClick={() => dispatch({ type: 'changeJumped', key: card.key, direction: 'forward' })}
+            className="rounded border border-neutral-400 px-2 py-0.5 hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-neutral-800"
+          >
+            change ▶
+          </button>
           {card.pinned && <span className="text-xs text-neutral-500">pinned</span>}
           <button
             type="button"

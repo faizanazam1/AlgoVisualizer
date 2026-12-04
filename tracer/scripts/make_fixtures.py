@@ -47,7 +47,7 @@ def limits_for(code):
 
 
 def render(trace):
-    return json.dumps(trace, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    return json.dumps(trace, indent=1, ensure_ascii=False) + "\n"
 
 
 def main():

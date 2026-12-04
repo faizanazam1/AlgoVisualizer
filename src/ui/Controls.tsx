@@ -1,6 +1,7 @@
 // Run button, step buttons and scrubber (DESIGN.md section 10; ticket 08). Draws the Scene and dispatches actions.
 import type { Scene } from '../app/scene'
 import type { Action } from '../app/store'
+import { SPEEDS } from '../app/timeline'
 
 export function RunButton({ run, onRun }: { run: Scene['run']; onRun: () => void }) {
   return (
@@ -43,6 +44,36 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
         {button('step-forward', 'Step ▶', 'Step forward (→)', controls.forward, { type: 'stepBy', direction: 'forward' })}
         {button('step-over-forward', 'Over ▶', 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
         {button('step-out-forward', 'Out ▶', 'Step out (Shift+→)', controls.outForward, { type: 'stepOut', direction: 'forward' })}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-testid="play"
+          title={scene.play.playing ? 'Pause (Space)' : 'Play (Space)'}
+          aria-label={scene.play.playing ? 'Pause' : 'Play'}
+          aria-pressed={scene.play.playing}
+          disabled={!scene.play.canPlay}
+          onClick={() => dispatch({ type: 'playToggled' })}
+          className="min-w-24 rounded border border-neutral-300 px-2 py-1 text-sm hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-600 dark:hover:bg-neutral-800"
+        >
+          {scene.play.playing ? '❚❚ Pause' : '▶ Play'}
+        </button>
+        <label className="flex items-center gap-1 text-sm text-neutral-600 dark:text-neutral-400">
+          Speed
+          <select
+            data-testid="speed"
+            value={scene.play.speed}
+            disabled={!scene.play.canPlay && !scene.play.playing}
+            onChange={(event) => dispatch({ type: 'speedChosen', speed: Number(event.target.value) })}
+            className="rounded border border-neutral-400 bg-white px-1 text-sm dark:bg-neutral-900"
+          >
+            {SPEEDS.map((speed) => (
+              <option key={speed} value={speed}>
+                {speed}×
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <input
         type="range"

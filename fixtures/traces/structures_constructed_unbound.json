@@ -1,141 +1,141 @@
 {
  "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n\n\nNode(1)\nprint(\"done\")\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 6,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 6,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "Node.__init__",
      "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
      "line": 3,
      "locals": {
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "val": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "Node",
-     "t": "instance"
-    }
-   },
+   }
+  },
+  {
+   "event": "return",
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "1": {
+     "t": "instance",
+     "cls": "Node",
      "attrs": {
       "val": {
        "k": "prim",
        "v": 1
       }
-     },
-     "cls": "Node",
-     "t": "instance"
+     }
     }
    },
-   "line": 3,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 7,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 7,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 7,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "done\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

@@ -18,8 +18,9 @@ describe('keyboardAction', () => {
     expect(keyboardAction(press('ArrowRight', { shiftKey: true }))).toEqual({ type: 'stepOver', direction: 'forward' })
   })
 
-  it('Space is a no-op until play arrives (ticket 24), and other keys do nothing', () => {
-    expect(keyboardAction(press(' '))).toBeNull()
+  it('Space toggles play, and other keys do nothing', () => {
+    expect(keyboardAction(press(' '))).toEqual({ type: 'playToggled' })
+    expect(keyboardAction(press(' ', { shiftKey: true }))).toBeNull()
     expect(keyboardAction(press('a'))).toBeNull()
     expect(keyboardAction(press('ArrowUp'))).toBeNull()
   })

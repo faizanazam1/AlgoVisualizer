@@ -1,214 +1,118 @@
 {
  "code": "from collections import Counter, defaultdict\n\n\ndef count_words(words):\n    counts = Counter(words)\n    return counts\n\n\ndef group_by_length(words):\n    groups = defaultdict(list)\n    for w in words:\n        groups[len(w)].append(w)\n    return groups\n\n\ndef first_seen(words):\n    seen = {}\n    for i, w in enumerate(words):\n        if w not in seen:\n            seen[w] = i\n    return seen\n\n\ndef nested_depth():\n    tree = {\"k\": [[1, [2, 3]]]}\n    return tree\n\n\nprint(count_words([\"a\", \"b\", \"a\"]))\nprint(group_by_length([\"ab\", \"c\", \"de\"]))\nprint(first_seen([\"x\", \"y\", \"x\"]))\nprint(nested_depth())\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "count_words",
-    "line": 5,
-    "names": [
-     "words"
-    ],
-    "target": "counts"
-   },
-   {
-    "func": "group_by_length",
-    "line": 10,
-    "names": [
-     "list"
-    ],
-    "target": "groups"
-   },
-   {
-    "func": "first_seen",
-    "line": 17,
-    "names": [],
-    "target": "seen"
-   },
-   {
-    "func": "nested_depth",
-    "line": 25,
-    "names": [],
-    "target": "tree"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [
-   {
-    "array": "groups",
-    "func": "group_by_length",
-    "index": "w",
-    "kind": "index",
-    "line": 12
-   },
-   {
-    "array": "seen",
-    "func": "first_seen",
-    "index": "w",
-    "kind": "index",
-    "line": 20
-   }
-  ],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "groups",
-    "func": "group_by_length",
-    "index": {
-     "k": "other"
-    },
-    "kind": "index",
-    "line": 12
-   }
-  ],
-  "usage": [
-   {
-    "func": "group_by_length",
-    "ops": [
-     "subscript"
-    ],
-    "var": "groups"
-   },
-   {
-    "func": "group_by_length",
-    "ops": [
-     "len"
-    ],
-    "var": "w"
-   },
-   {
-    "func": "first_seen",
-    "ops": [
-     "subscript"
-    ],
-    "var": "seen"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 4,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 9,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 9,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 16,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 16,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 16,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 24,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 24,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 24,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 29,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 29,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "count_words",
-     "id": 2,
-     "line": 5,
-     "locals": {
-      "words": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
-     ]
-    }
-   },
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -222,41 +126,36 @@
        "k": "prim",
        "v": "a"
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "count_words",
-     "id": 2,
-     "line": 6,
-     "locals": {
-      "counts": {
-       "id": 2,
-       "k": "ref"
-      },
-      "words": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "count_words",
+     "params": [
+      "words"
+     ],
+     "line": 5,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
-     "cls": "Counter",
+     "t": "dict",
      "entries": [
       [
        {
@@ -279,67 +178,72 @@
        }
       ]
      ],
-     "t": "dict"
+     "cls": "Counter"
     }
    },
-   "line": 6,
-   "stack": [
-    1,
-    2
-   ]
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "count_words",
+     "params": [
+      "words"
+     ],
+     "line": 6,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 1
+      },
+      "counts": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 6,
-   "returnValue": {
-    "id": 2,
-    "k": "ref"
-   },
    "stack": [
     1,
     2
-   ]
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 2
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 30,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 30,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 30,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "Counter({'a': 2, 'b': 1})\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "group_by_length",
-     "id": 3,
-     "line": 10,
-     "locals": {
-      "words": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
-     ]
-    }
-   },
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ],
    "heapDelta": {
     "3": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -353,113 +257,104 @@
        "k": "prim",
        "v": "de"
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "group_by_length",
-     "id": 3,
-     "line": 11,
-     "locals": {
-      "groups": {
-       "id": 4,
-       "k": "ref"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {
-    "4": {
-     "cls": "defaultdict",
-     "entries": [],
-     "t": "dict"
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 10,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 11,
    "stack": [
     1,
     3
-   ]
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "dict",
+     "entries": [],
+     "cls": "defaultdict"
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 11,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
+      "groups": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "group_by_length",
-     "id": 3,
-     "line": 12,
-     "locals": {
-      "groups": {
-       "id": 4,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "ab"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 12,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "3": {
-     "func": "group_by_length",
      "id": 3,
-     "line": 11,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 12,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
       "groups": {
-       "id": 4,
-       "k": "ref"
+       "k": "ref",
+       "id": 4
       },
       "w": {
        "k": "prim",
        "v": "ab"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    3
+   ],
    "heapDelta": {
     "4": {
-     "cls": "defaultdict",
+     "t": "dict",
      "entries": [
       [
        {
@@ -467,91 +362,91 @@
         "v": 2
        },
        {
-        "id": 5,
-        "k": "ref"
+        "k": "ref",
+        "id": 5
        }
       ]
      ],
-     "t": "dict"
+     "cls": "defaultdict"
     },
     "5": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "ab"
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 11,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "group_by_length",
-     "id": 3,
-     "line": 12,
-     "locals": {
-      "groups": {
-       "id": 4,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "c"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 11,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
+      "groups": {
+       "k": "ref",
+       "id": 4
+      },
+      "w": {
+       "k": "prim",
+       "v": "ab"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 12,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "3": {
-     "func": "group_by_length",
      "id": 3,
-     "line": 11,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 12,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
       "groups": {
-       "id": 4,
-       "k": "ref"
+       "k": "ref",
+       "id": 4
       },
       "w": {
        "k": "prim",
        "v": "c"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    3
+   ],
    "heapDelta": {
     "4": {
-     "cls": "defaultdict",
+     "t": "dict",
      "entries": [
       [
        {
@@ -559,8 +454,8 @@
         "v": 2
        },
        {
-        "id": 5,
-        "k": "ref"
+        "k": "ref",
+        "id": 5
        }
       ],
       [
@@ -569,90 +464,91 @@
         "v": 1
        },
        {
-        "id": 6,
-        "k": "ref"
+        "k": "ref",
+        "id": 6
        }
       ]
      ],
-     "t": "dict"
+     "cls": "defaultdict"
     },
     "6": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "c"
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 11,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "group_by_length",
-     "id": 3,
-     "line": 12,
-     "locals": {
-      "groups": {
-       "id": 4,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "de"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 11,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
+      "groups": {
+       "k": "ref",
+       "id": 4
+      },
+      "w": {
+       "k": "prim",
+       "v": "c"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 12,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "3": {
-     "func": "group_by_length",
      "id": 3,
-     "line": 11,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 12,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
       "groups": {
-       "id": 4,
-       "k": "ref"
+       "k": "ref",
+       "id": 4
       },
       "w": {
        "k": "prim",
        "v": "de"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    3
+   ],
    "heapDelta": {
     "5": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -662,101 +558,109 @@
        "k": "prim",
        "v": "de"
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 11,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "3": {
-     "func": "group_by_length",
      "id": 3,
-     "line": 13,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 11,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
       "groups": {
-       "id": 4,
-       "k": "ref"
+       "k": "ref",
+       "id": 4
       },
       "w": {
        "k": "prim",
        "v": "de"
-      },
-      "words": {
-       "id": 3,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 13,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 13,
-   "returnValue": {
-    "id": 4,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    3
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
    "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 31,
-     "locals": {},
-     "params": []
+    "3": {
+     "id": 3,
+     "func": "group_by_length",
+     "params": [
+      "words"
+     ],
+     "line": 13,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 3
+      },
+      "groups": {
+       "k": "ref",
+       "id": 4
+      },
+      "w": {
+       "k": "prim",
+       "v": "de"
+      }
+     }
     }
+   }
+  },
+  {
+   "event": "return",
+   "line": 13,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 4
    },
    "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
    "line": 31,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 31,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "defaultdict(<class 'list'>, {2: ['ab', 'de'], 1: ['c']})\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "first_seen",
-     "id": 4,
-     "line": 17,
-     "locals": {
-      "words": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
-     ]
-    }
-   },
+   "line": 17,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "7": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -770,156 +674,144 @@
        "k": "prim",
        "v": "x"
       }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 17,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "first_seen",
-     "id": 4,
-     "line": 18,
-     "locals": {
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {
-    "8": {
-     "entries": [],
-     "t": "dict"
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 17,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      }
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 18,
    "stack": [
     1,
     4
-   ]
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "dict",
+     "entries": []
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 18,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "first_seen",
-     "id": 4,
-     "line": 19,
-     "locals": {
-      "i": {
-       "k": "prim",
-       "v": 0
-      },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 19,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 20,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 19,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 0
       },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
       "w": {
        "k": "prim",
        "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 20,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 18,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 20,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 0
       },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
       "w": {
        "k": "prim",
        "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "8": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -931,122 +823,122 @@
         "v": 0
        }
       ]
-     ],
-     "t": "dict"
-    }
-   },
-   "line": 18,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "first_seen",
-     "id": 4,
-     "line": 19,
-     "locals": {
-      "i": {
-       "k": "prim",
-       "v": 1
-      },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "y"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 18,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
+      "i": {
+       "k": "prim",
+       "v": 0
+      },
+      "w": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 19,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 20,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 19,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 1
       },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
       "w": {
        "k": "prim",
        "v": "y"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 20,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 18,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 20,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 1
       },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
       "w": {
        "k": "prim",
        "v": "y"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    4
+   ],
    "heapDelta": {
     "8": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -1068,195 +960,209 @@
         "v": 1
        }
       ]
-     ],
-     "t": "dict"
-    }
-   },
-   "line": 18,
-   "stack": [
-    1,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "first_seen",
-     "id": 4,
-     "line": 19,
-     "locals": {
-      "i": {
-       "k": "prim",
-       "v": 2
-      },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
-      "w": {
-       "k": "prim",
-       "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "words"
      ]
     }
    },
-   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 18,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "w": {
+       "k": "prim",
+       "v": "y"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
    "line": 19,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 18,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 19,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 2
       },
-      "seen": {
-       "id": 8,
-       "k": "ref"
-      },
       "w": {
        "k": "prim",
        "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 18,
    "stack": [
     1,
     4
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "4": {
-     "func": "first_seen",
      "id": 4,
-     "line": 21,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 18,
      "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
+      "seen": {
+       "k": "ref",
+       "id": 8
+      },
       "i": {
        "k": "prim",
        "v": 2
       },
+      "w": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "first_seen",
+     "params": [
+      "words"
+     ],
+     "line": 21,
+     "locals": {
+      "words": {
+       "k": "ref",
+       "id": 7
+      },
       "seen": {
-       "id": 8,
-       "k": "ref"
+       "k": "ref",
+       "id": 8
+      },
+      "i": {
+       "k": "prim",
+       "v": 2
       },
       "w": {
        "k": "prim",
        "v": "x"
-      },
-      "words": {
-       "id": 7,
-       "k": "ref"
       }
-     },
-     "params": [
-      "words"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 21,
-   "stack": [
-    1,
-    4
-   ]
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 21,
-   "returnValue": {
-    "id": 8,
-    "k": "ref"
-   },
    "stack": [
     1,
     4
-   ]
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 8
+   },
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 32,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 32,
    "stack": [
     1
    ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 32,
+     "locals": {}
+    }
+   },
    "stdoutDelta": "{'x': 0, 'y': 1}\n"
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "nested_depth",
-     "id": 5,
-     "line": 25,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 25,
    "stack": [
     1,
     5
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "nested_depth",
+     "params": [],
+     "line": 25,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "nested_depth",
-     "id": 5,
-     "line": 26,
-     "locals": {
-      "tree": {
-       "id": 9,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 26,
+   "stack": [
+    1,
+    5
+   ],
    "heapDelta": {
     "9": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -1264,36 +1170,36 @@
         "v": "k"
        },
        {
-        "id": 10,
-        "k": "ref"
+        "k": "ref",
+        "id": 10
        }
       ]
-     ],
-     "t": "dict"
+     ]
     },
     "10": {
+     "t": "list",
      "items": [
       {
-       "id": 11,
-       "k": "ref"
+       "k": "ref",
+       "id": 11
       }
-     ],
-     "t": "list"
+     ]
     },
     "11": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": 1
       },
       {
-       "id": 12,
-       "k": "ref"
+       "k": "ref",
+       "id": 12
       }
-     ],
-     "t": "list"
+     ]
     },
     "12": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -1303,43 +1209,137 @@
        "k": "prim",
        "v": 3
       }
-     ],
-     "t": "list"
+     ]
     }
    },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "nested_depth",
+     "params": [],
+     "line": 26,
+     "locals": {
+      "tree": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
    "line": 26,
    "stack": [
     1,
     5
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 26,
+   ],
    "returnValue": {
-    "id": 9,
-    "k": "ref"
+    "k": "ref",
+    "id": 9
    },
-   "stack": [
-    1,
-    5
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 32,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "{'k': [[1, [2, 3]]]}\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "group_by_length",
+    "index": "w",
+    "array": "groups",
+    "line": 12,
+    "kind": "index"
+   },
+   {
+    "func": "first_seen",
+    "index": "w",
+    "array": "seen",
+    "line": 20,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "group_by_length",
+    "array": "groups",
+    "line": 12,
+    "kind": "index",
+    "index": {
+     "k": "other"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "group_by_length",
+    "var": "groups",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "group_by_length",
+    "var": "w",
+    "ops": [
+     "len"
+    ]
+   },
+   {
+    "func": "first_seen",
+    "var": "seen",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "count_words",
+    "target": "counts",
+    "line": 5,
+    "names": [
+     "words"
+    ]
+   },
+   {
+    "func": "group_by_length",
+    "target": "groups",
+    "line": 10,
+    "names": [
+     "list"
+    ]
+   },
+   {
+    "func": "first_seen",
+    "target": "seen",
+    "line": 17,
+    "names": []
+   },
+   {
+    "func": "nested_depth",
+    "target": "tree",
+    "line": 25,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

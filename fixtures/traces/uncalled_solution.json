@@ -1,106 +1,36 @@
 {
  "code": "from __future__ import annotations\n\n\nclass Solution:\n    def find(self, nums: List[int], target: int) -> int:\n        return nums.index(target)\n\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        first = self.find(nums, target - nums[0])\n        return [0, first]\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "Solution.twoSum",
-    "line": 9,
-    "names": [
-     "nums",
-     "target"
-    ],
-    "target": "first"
-   }
-  ],
-  "entry": [
-   {
-    "cls": "Solution",
-    "func": "Solution.twoSum",
-    "line": 8,
-    "params": [
-     {
-      "hint": "List[int]",
-      "name": "nums"
-     },
-     {
-      "hint": "int",
-      "name": "target"
-     }
-    ]
-   }
-  ],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "nums",
-    "func": "Solution.twoSum",
-    "index": {
-     "k": "int",
-     "v": 0
-    },
-    "kind": "index",
-    "line": 9
-   }
-  ],
-  "usage": [
-   {
-    "func": "Solution.twoSum",
-    "ops": [
-     "subscript"
-    ],
-    "var": "nums"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 4,
-     "locals": {
-      "annotations": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 4,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "1": {
+     "t": "instance",
+     "cls": "_Feature",
      "attrs": {
-      "compiler_flag": {
-       "k": "prim",
-       "v": 16777216
-      },
-      "mandatory": {
-       "k": "prim",
-       "v": null
-      },
       "optional": {
+       "k": "tuple",
        "items": [
         {
          "k": "prim",
@@ -122,31 +52,101 @@
          "k": "prim",
          "v": 1
         }
-       ],
-       "k": "tuple"
+       ]
+      },
+      "mandatory": {
+       "k": "prim",
+       "v": null
+      },
+      "compiler_flag": {
+       "k": "prim",
+       "v": 16777216
       }
-     },
-     "cls": "_Feature",
-     "t": "instance"
+     }
     }
    },
-   "line": 4,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 4,
+     "locals": {
+      "annotations": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 4,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [
+   {
+    "func": "Solution.twoSum",
+    "array": "nums",
+    "line": 9,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 0
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "Solution.twoSum",
+    "var": "nums",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "Solution.twoSum",
+    "target": "first",
+    "line": 9,
+    "names": [
+     "nums",
+     "target"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [
+   {
+    "func": "Solution.twoSum",
+    "cls": "Solution",
+    "params": [
+     {
+      "name": "nums",
+      "hint": "List[int]"
+     },
+     {
+      "name": "target",
+      "hint": "int"
+     }
+    ],
+    "line": 8
+   }
+  ],
+  "anyFunctionCalled": true
+ }
 }

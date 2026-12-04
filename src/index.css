@@ -28,3 +28,9 @@
 .cm-line.algoviz-syntax {
   background-color: rgb(220 38 38 / 0.12);
 }
+
+/* Card animations (ticket 24; DESIGN.md section 10). The canvas sets --algoviz-ms for the current Step: 250 ms for a
+   step, 80% of the Step interval while playing, 0 when scrubbing or when a Step interrupts an animation. */
+.algoviz-canvas * {
+  transition-duration: var(--algoviz-ms, 250ms) !important;
+}

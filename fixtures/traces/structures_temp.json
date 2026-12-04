@@ -1,86 +1,50 @@
 {
  "code": "def total(values):\n    result = 0\n    for v in values:\n        result = result + v\n    return result\n\n\nprint(total([4, 5, 6]))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "total",
-    "line": 2,
-    "names": [],
-    "target": "result"
-   },
-   {
-    "func": "total",
-    "line": 4,
-    "names": [
-     "result",
-     "v"
-    ],
-    "target": "result"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "total",
-     "id": 2,
-     "line": 2,
-     "locals": {
-      "values": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -94,86 +58,109 @@
        "k": "prim",
        "v": 6
       }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "values"
      ],
-     "t": "list"
+     "line": 2,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      }
+     }
     }
-   },
-   "line": 2,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "total",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "result": {
-       "k": "prim",
-       "v": 0
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
-     "line": 4,
+     "func": "total",
+     "params": [
+      "values"
+     ],
+     "line": 3,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 0
-      },
-      "v": {
-       "k": "prim",
-       "v": 4
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
+     "line": 4,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
+      "result": {
+       "k": "prim",
+       "v": 0
+      },
+      "v": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
      "line": 3,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 4
@@ -181,32 +168,32 @@
       "v": {
        "k": "prim",
        "v": 4
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
      "line": 4,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 4
@@ -214,32 +201,32 @@
       "v": {
        "k": "prim",
        "v": 5
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
      "line": 3,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 9
@@ -247,32 +234,32 @@
       "v": {
        "k": "prim",
        "v": 5
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
      "line": 4,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 9
@@ -280,65 +267,32 @@
       "v": {
        "k": "prim",
        "v": 6
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "total",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "result": {
-       "k": "prim",
-       "v": 15
-      },
-      "v": {
-       "k": "prim",
-       "v": 6
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": [
-      "values"
-     ]
-    }
-   },
-   "heapDelta": {},
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "total",
      "id": 2,
-     "line": 5,
+     "func": "total",
+     "params": [
+      "values"
+     ],
+     "line": 3,
      "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
       "result": {
        "k": "prim",
        "v": 15
@@ -346,51 +300,97 @@
       "v": {
        "k": "prim",
        "v": 6
-      },
-      "values": {
-       "id": 1,
-       "k": "ref"
       }
-     },
-     "params": [
-      "values"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "values"
+     ],
+     "line": 5,
+     "locals": {
+      "values": {
+       "k": "ref",
+       "id": 1
+      },
+      "result": {
+       "k": "prim",
+       "v": 15
+      },
+      "v": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "returnValue": {
     "k": "prim",
     "v": 15
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 8,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "15\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "total",
+    "target": "result",
+    "line": 2,
+    "names": []
+   },
+   {
+    "func": "total",
+    "target": "result",
+    "line": 4,
+    "names": [
+     "result",
+     "v"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

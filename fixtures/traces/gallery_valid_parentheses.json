@@ -1,147 +1,75 @@
 {
  "code": "# gallery: 4 | Valid Parentheses | Stack\ndef is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif not stack or stack.pop() != pairs[ch]:\n            return False\n    return not stack\n\n\nprint(is_valid(\"([]{})\"))\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "is_valid",
-    "line": 3,
-    "names": [],
-    "target": "pairs"
-   },
-   {
-    "func": "is_valid",
-    "line": 4,
-    "names": [],
-    "target": "stack"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [
-   {
-    "array": "pairs",
-    "func": "is_valid",
-    "index": "ch",
-    "kind": "index",
-    "line": 8
-   }
-  ],
-  "magic": [],
-  "subscripts": [
-   {
-    "array": "pairs",
-    "func": "is_valid",
-    "index": {
-     "id": "ch",
-     "k": "name"
-    },
-    "kind": "index",
-    "line": 8
-   }
-  ],
-  "usage": [
-   {
-    "func": "is_valid",
-    "ops": [
-     "append",
-     "pop"
-    ],
-    "var": "stack"
-   },
-   {
-    "func": "is_valid",
-    "ops": [
-     "subscript"
-    ],
-    "var": "pairs"
-   }
-  ]
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 2,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 2,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 13,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 13,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 13,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
      "line": 3,
      "locals": {
       "s": {
        "k": "prim",
        "v": "([]{})"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "is_valid",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
-      "s": {
-       "k": "prim",
-       "v": "([]{})"
-      }
-     },
-     "params": [
-      "s"
-     ]
-    }
-   },
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "1": {
+     "t": "dict",
      "entries": [
       [
        {
@@ -173,281 +101,273 @@
         "v": "{"
        }
       ]
-     ],
-     "t": "dict"
+     ]
     }
    },
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 4,
      "locals": {
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
-      "stack": {
-       "id": 2,
-       "k": "ref"
+      "pairs": {
+       "k": "ref",
+       "id": 1
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 7,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 7,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 7,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "("
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "["
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "("
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 7,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "["
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "["
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 7,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 7,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "["
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "["
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -457,243 +377,243 @@
        "k": "prim",
        "v": "["
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "]"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "["
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 8,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "]"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "]"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 8,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 8,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "]"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "]"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "{"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "]"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 7,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "{"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "{"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 7,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 7,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "{"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "{"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
@@ -703,317 +623,397 @@
        "k": "prim",
        "v": "{"
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "}"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "{"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 8,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "}"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "}"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 8,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 8,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": "}"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "}"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
    "heapDelta": {
     "2": {
+     "t": "list",
      "items": [
       {
        "k": "prim",
        "v": "("
       }
-     ],
-     "t": "list"
+     ]
     }
    },
-   "line": 5,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 6,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": "}"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 6,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 8,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 6,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 8,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {},
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 5,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 8,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "is_valid",
      "id": 2,
-     "line": 10,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 5,
      "locals": {
-      "ch": {
-       "k": "prim",
-       "v": ")"
-      },
-      "pairs": {
-       "id": 1,
-       "k": "ref"
-      },
       "s": {
        "k": "prim",
        "v": "([]{})"
       },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
       "stack": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
       }
-     },
-     "params": [
-      "s"
-     ]
+     }
     }
-   },
-   "heapDelta": {},
+   }
+  },
+  {
+   "event": "line",
    "line": 10,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "is_valid",
+     "params": [
+      "s"
+     ],
+     "line": 10,
+     "locals": {
+      "s": {
+       "k": "prim",
+       "v": "([]{})"
+      },
+      "pairs": {
+       "k": "ref",
+       "id": 1
+      },
+      "stack": {
+       "k": "ref",
+       "id": 2
+      },
+      "ch": {
+       "k": "prim",
+       "v": ")"
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 10,
+   "stack": [
+    1,
+    2
+   ],
    "returnValue": {
     "k": "prim",
     "v": true
    },
-   "stack": [
-    1,
-    2
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 13,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "True\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "is_valid",
+    "index": "ch",
+    "array": "pairs",
+    "line": 8,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "is_valid",
+    "array": "pairs",
+    "line": 8,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "ch"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "is_valid",
+    "var": "stack",
+    "ops": [
+     "append",
+     "pop"
+    ]
+   },
+   {
+    "func": "is_valid",
+    "var": "pairs",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "is_valid",
+    "target": "pairs",
+    "line": 3,
+    "names": []
+   },
+   {
+    "func": "is_valid",
+    "target": "stack",
+    "line": 4,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }

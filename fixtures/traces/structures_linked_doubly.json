@@ -1,191 +1,182 @@
 {
  "code": "class DNode:\n    def __init__(self, val):\n        self.val = val\n        self.next = None\n        self.prev = None\n\n\na = DNode(1)\nb = DNode(2)\na.next = b\nb.prev = a\nprint(b.prev.val)\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [
-   {
-    "func": "<module>",
-    "line": 8,
-    "names": [],
-    "target": "a"
-   },
-   {
-    "func": "<module>",
-    "line": 9,
-    "names": [],
-    "target": "b"
-   }
-  ],
-  "entry": [],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 8,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 8,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "DNode.__init__",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "DNode",
-     "t": "instance"
-    }
-   },
    "line": 3,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {}
+    }
+   },
    "frameDelta": {
     "2": {
-     "func": "DNode.__init__",
      "id": 2,
-     "line": 4,
+     "func": "DNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
      "locals": {
       "self": {
-       "id": 1,
-       "k": "ref"
+       "k": "ref",
+       "id": 1
       },
       "val": {
        "k": "prim",
        "v": 1
       }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "DNode",
-     "t": "instance"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "DNode.__init__",
-     "id": 2,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {
       "val": {
        "k": "prim",
        "v": 1
       }
-     },
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "DNode.__init__",
      "params": [
       "self",
       "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "next": {
-       "k": "prim",
-       "v": null
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
       },
       "val": {
        "k": "prim",
        "v": 1
       }
-     },
-     "cls": "DNode",
-     "t": "instance"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     2
-   ]
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "DNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "1": {
+     "t": "instance",
+     "cls": "DNode",
      "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
       "next": {
        "k": "prim",
        "v": null
@@ -193,176 +184,176 @@
       "prev": {
        "k": "prim",
        "v": null
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
       }
-     },
-     "cls": "DNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 9,
-     "locals": {
-      "a": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 9,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "DNode.__init__",
-     "id": 3,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {},
-     "cls": "DNode",
-     "t": "instance"
-    }
-   },
    "line": 3,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {}
+    }
+   },
    "frameDelta": {
     "3": {
-     "func": "DNode.__init__",
      "id": 3,
-     "line": 4,
+     "func": "DNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
      "locals": {
       "self": {
-       "id": 2,
-       "k": "ref"
+       "k": "ref",
+       "id": 2
       },
       "val": {
        "k": "prim",
        "v": 2
       }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
+     }
     }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "DNode",
-     "t": "instance"
-    }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 4,
    "stack": [
     1,
     3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "DNode.__init__",
-     "id": 3,
-     "line": 5,
-     "locals": {
-      "self": {
-       "id": 2,
-       "k": "ref"
-      },
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {
       "val": {
        "k": "prim",
        "v": 2
       }
-     },
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "DNode.__init__",
      "params": [
       "self",
       "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "attrs": {
-      "next": {
-       "k": "prim",
-       "v": null
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
       },
       "val": {
        "k": "prim",
        "v": 2
       }
-     },
-     "cls": "DNode",
-     "t": "instance"
+     }
     }
-   },
+   }
+  },
+  {
+   "event": "line",
    "line": 5,
    "stack": [
     1,
     3
-   ]
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "DNode.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "DNode",
      "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
       "next": {
        "k": "prim",
        "v": null
@@ -370,155 +361,164 @@
       "prev": {
        "k": "prim",
        "v": null
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
       }
-     },
-     "cls": "DNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 5,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    3
-   ]
+   "frameDelta": {}
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 10,
-     "locals": {
-      "a": {
-       "id": 1,
-       "k": "ref"
-      },
-      "b": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 10,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 10,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 11,
-     "locals": {
-      "a": {
-       "id": 1,
-       "k": "ref"
-      },
-      "b": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "next": {
-       "id": 2,
-       "k": "ref"
-      },
-      "prev": {
-       "k": "prim",
-       "v": null
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "DNode",
-     "t": "instance"
-    }
-   },
    "line": 11,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "DNode",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 2
+      },
+      "prev": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 11,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 12,
-     "locals": {
-      "a": {
-       "id": 1,
-       "k": "ref"
-      },
-      "b": {
-       "id": 2,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
+   "line": 12,
+   "stack": [
+    1
+   ],
    "heapDelta": {
     "2": {
+     "t": "instance",
+     "cls": "DNode",
      "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
       "next": {
        "k": "prim",
        "v": null
       },
       "prev": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
+       "k": "ref",
+       "id": 1
       }
-     },
-     "cls": "DNode",
-     "t": "instance"
+     }
     }
    },
-   "line": 12,
-   "stack": [
-    1
-   ]
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 12,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 12,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ],
+   "heapDelta": {},
+   "frameDelta": {},
    "stdoutDelta": "1\n"
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "a",
+    "line": 8,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "b",
+    "line": 9,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

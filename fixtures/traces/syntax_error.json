@@ -1,19 +1,19 @@
 {
  "code": "print(\"never runs\")\nvalue = (1,\n",
+ "steps": [],
+ "status": "error",
  "error": {
-  "line": 2,
+  "type": "SyntaxError",
   "msg": "'(' was never closed",
-  "type": "SyntaxError"
+  "line": 2
  },
  "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [],
-  "entry": [],
   "indexBindings": [],
-  "magic": [],
   "subscripts": [],
-  "usage": []
- },
- "status": "error",
- "steps": []
+  "usage": [],
+  "assignments": [],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": false
+ }
 }

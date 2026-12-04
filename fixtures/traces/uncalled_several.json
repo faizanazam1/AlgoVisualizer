@@ -1,110 +1,110 @@
 {
  "code": "def first_word(s: str) -> str:\n    return s.split()[0]\n\n\ndef last_word(s: str) -> str:\n    return s.split()[-1]\n\n\ndef word_count(s: str) -> int:\n    return len(s.split())\n",
- "hints": {
-  "anyFunctionCalled": false,
-  "assignments": [],
-  "entry": [
-   {
-    "func": "first_word",
-    "line": 1,
-    "params": [
-     {
-      "hint": "str",
-      "name": "s"
-     }
-    ]
-   },
-   {
-    "func": "last_word",
-    "line": 5,
-    "params": [
-     {
-      "hint": "str",
-      "name": "s"
-     }
-    ]
-   },
-   {
-    "func": "word_count",
-    "line": 9,
-    "params": [
-     {
-      "hint": "str",
-      "name": "s"
-     }
-    ]
-   }
-  ],
-  "indexBindings": [],
-  "magic": [],
-  "subscripts": [],
-  "usage": []
- },
- "status": "ok",
  "steps": [
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 1,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 5,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 5,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 5,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 9,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
    "line": 9,
    "stack": [
     1
-   ]
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
   },
   {
    "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
    "line": 9,
+   "stack": [
+    1
+   ],
    "returnValue": {
     "k": "prim",
     "v": null
    },
-   "stack": [
-    1
-   ]
+   "heapDelta": {},
+   "frameDelta": {}
   }
- ]
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [],
+  "magic": [],
+  "entry": [
+   {
+    "func": "first_word",
+    "params": [
+     {
+      "name": "s",
+      "hint": "str"
+     }
+    ],
+    "line": 1
+   },
+   {
+    "func": "last_word",
+    "params": [
+     {
+      "name": "s",
+      "hint": "str"
+     }
+    ],
+    "line": 5
+   },
+   {
+    "func": "word_count",
+    "params": [
+     {
+      "name": "s",
+      "hint": "str"
+     }
+    ],
+    "line": 9
+   }
+  ],
+  "anyFunctionCalled": false
+ }
 }

@@ -1,1814 +1,1814 @@
 {
  "code": "class Rose:\n    def __init__(self, val):\n        self.val = val\n        self.children = []\n\n\ndef add(parent, val):\n    child = Rose(val)\n    parent.children.append(child)\n    return child\n\n\nroot = Rose(1)\na = add(root, 2)\nadd(a, 3)\nadd(a, 4)\nb = add(root, 5)\nadd(b, 6)\nadd(root, 7)\n",
- "hints": {
-  "anyFunctionCalled": true,
-  "assignments": [
-   {
-    "func": "add",
-    "line": 8,
-    "names": [
-     "val"
-    ],
-    "target": "child"
-   },
-   {
-    "func": "<module>",
-    "line": 13,
-    "names": [],
-    "target": "root"
-   },
-   {
-    "func": "<module>",
-    "line": 14,
-    "names": [
-     "root"
-    ],
-    "target": "a"
-   },
-   {
-    "func": "<module>",
-    "line": 17,
-    "names": [
-     "root"
-    ],
-    "target": "b"
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
    }
-  ],
-  "entry": [],
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 13,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "children": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    },
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "children": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    },
+    "4": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "child": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "child": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 3
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 15,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "a": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "children": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    },
+    "6": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "child": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "child": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 5
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 16,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "a": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "children": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    },
+    "8": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "child": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 5
+      },
+      {
+       "k": "ref",
+       "id": 7
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "child": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    7
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 7
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 17,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "a": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    9
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    9,
+    10
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    9,
+    10
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    9,
+    10
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "9": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 5
+      },
+      "children": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    },
+    "10": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    9
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 5
+      },
+      "child": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    9
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 9
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 5
+      },
+      "child": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    9
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 9
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "a": {
+       "k": "ref",
+       "id": 3
+      },
+      "b": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    11
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    11,
+    12
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 11
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    11,
+    12
+   ],
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "12": {
+     "id": 12,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 11
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    11,
+    12
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "11": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 6
+      },
+      "children": {
+       "k": "ref",
+       "id": 12
+      }
+     }
+    },
+    "12": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    11
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      },
+      "child": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    11
+   ],
+   "heapDelta": {
+    "10": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 11
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "11": {
+     "id": 11,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 9
+      },
+      "val": {
+       "k": "prim",
+       "v": 6
+      },
+      "child": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    11
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 11
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 19,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 1
+      },
+      "a": {
+       "k": "ref",
+       "id": 3
+      },
+      "b": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    13
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 8,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    13,
+    14
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 13
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    13,
+    14
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "14": {
+     "id": 14,
+     "func": "Rose.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 13
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    13,
+    14
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Rose",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 7
+      },
+      "children": {
+       "k": "ref",
+       "id": 14
+      }
+     }
+    },
+    "14": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    13
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 9,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      },
+      "child": {
+       "k": "ref",
+       "id": 13
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    13
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 9
+      },
+      {
+       "k": "ref",
+       "id": 13
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "13": {
+     "id": 13,
+     "func": "add",
+     "params": [
+      "parent",
+      "val"
+     ],
+     "line": 10,
+     "locals": {
+      "parent": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 7
+      },
+      "child": {
+       "k": "ref",
+       "id": 13
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 10,
+   "stack": [
+    1,
+    13
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 13
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  }
+ ],
+ "status": "ok",
+ "hints": {
   "indexBindings": [],
-  "magic": [],
   "subscripts": [],
   "usage": [
    {
     "func": "add",
+    "var": "parent.children",
     "ops": [
      "append"
-    ],
-    "var": "parent.children"
+    ]
    }
-  ]
- },
- "status": "ok",
- "steps": [
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 1,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 1,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 7,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 7,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 13,
-     "locals": {},
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 13,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "Rose.__init__",
-     "id": 2,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "2": {
-     "func": "Rose.__init__",
-     "id": 2,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "1": {
-     "attrs": {
-      "children": {
-       "id": 2,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 1
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "2": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    2
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 14,
-     "locals": {
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 14,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "add",
-     "id": 3,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Rose.__init__",
-     "id": 4,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    3,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "4": {
-     "func": "Rose.__init__",
-     "id": 4,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    3,
-    4
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "3": {
-     "attrs": {
-      "children": {
-       "id": 4,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "4": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    3,
-    4
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "add",
-     "id": 3,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 3,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "3": {
-     "func": "add",
-     "id": 3,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 3,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 2
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "id": 3,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 3,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    3
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 15,
-     "locals": {
-      "a": {
-       "id": 3,
-       "k": "ref"
-      },
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 15,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "add",
-     "id": 5,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "6": {
-     "func": "Rose.__init__",
-     "id": 6,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 5,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "5": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    5,
-    6
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "6": {
-     "func": "Rose.__init__",
-     "id": 6,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 5,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "5": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    5,
-    6
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "5": {
-     "attrs": {
-      "children": {
-       "id": 6,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "6": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    5,
-    6
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "add",
-     "id": 5,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 5,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "5": {
-     "func": "add",
-     "id": 5,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 5,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 3
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "items": [
-      {
-       "id": 5,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 5,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    5
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 16,
-     "locals": {
-      "a": {
-       "id": 3,
-       "k": "ref"
-      },
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 16,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "7": {
-     "func": "add",
-     "id": 7,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    7
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "8": {
-     "func": "Rose.__init__",
-     "id": 8,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 7,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "7": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    7,
-    8
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "8": {
-     "func": "Rose.__init__",
-     "id": 8,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 7,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "7": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    7,
-    8
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "7": {
-     "attrs": {
-      "children": {
-       "id": 8,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "8": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    7,
-    8
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "7": {
-     "func": "add",
-     "id": 7,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 7,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    7
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "7": {
-     "func": "add",
-     "id": 7,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 7,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 3,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 4
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "4": {
-     "items": [
-      {
-       "id": 5,
-       "k": "ref"
-      },
-      {
-       "id": 7,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    7
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 7,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    7
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 17,
-     "locals": {
-      "a": {
-       "id": 3,
-       "k": "ref"
-      },
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 17,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "9": {
-     "func": "add",
-     "id": 9,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    9
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "10": {
-     "func": "Rose.__init__",
-     "id": 10,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 9,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "9": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    9,
-    10
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "10": {
-     "func": "Rose.__init__",
-     "id": 10,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 9,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "9": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    9,
-    10
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "9": {
-     "attrs": {
-      "children": {
-       "id": 10,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "10": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    9,
-    10
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "9": {
-     "func": "add",
-     "id": 9,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 9,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    9
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "9": {
-     "func": "add",
-     "id": 9,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 9,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 5
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "id": 3,
-       "k": "ref"
-      },
-      {
-       "id": 9,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    9
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 9,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    9
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 18,
-     "locals": {
-      "a": {
-       "id": 3,
-       "k": "ref"
-      },
-      "b": {
-       "id": 9,
-       "k": "ref"
-      },
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 18,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "11": {
-     "func": "add",
-     "id": 11,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 9,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    11
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "12": {
-     "func": "Rose.__init__",
-     "id": 12,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 11,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "11": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    11,
-    12
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "12": {
-     "func": "Rose.__init__",
-     "id": 12,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 11,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "11": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    11,
-    12
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "11": {
-     "attrs": {
-      "children": {
-       "id": 12,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "12": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    11,
-    12
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "11": {
-     "func": "add",
-     "id": 11,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 11,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 9,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    11
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "11": {
-     "func": "add",
-     "id": 11,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 11,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 9,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 6
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "10": {
-     "items": [
-      {
-       "id": 11,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    11
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 11,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    11
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "1": {
-     "func": "<module>",
-     "id": 1,
-     "line": 19,
-     "locals": {
-      "a": {
-       "id": 3,
-       "k": "ref"
-      },
-      "b": {
-       "id": 9,
-       "k": "ref"
-      },
-      "root": {
-       "id": 1,
-       "k": "ref"
-      }
-     },
-     "params": []
-    }
-   },
-   "heapDelta": {},
-   "line": 19,
-   "stack": [
-    1
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "13": {
-     "func": "add",
-     "id": 13,
-     "line": 8,
-     "locals": {
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 8,
-   "stack": [
-    1,
-    13
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "14": {
-     "func": "Rose.__init__",
-     "id": 14,
-     "line": 3,
-     "locals": {
-      "self": {
-       "id": 13,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "13": {
-     "attrs": {},
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 3,
-   "stack": [
-    1,
-    13,
-    14
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "14": {
-     "func": "Rose.__init__",
-     "id": 14,
-     "line": 4,
-     "locals": {
-      "self": {
-       "id": 13,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "params": [
-      "self",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "13": {
-     "attrs": {
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    }
-   },
-   "line": 4,
-   "stack": [
-    1,
-    13,
-    14
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {
-    "13": {
-     "attrs": {
-      "children": {
-       "id": 14,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "cls": "Rose",
-     "t": "instance"
-    },
-    "14": {
-     "items": [],
-     "t": "list"
-    }
-   },
-   "line": 4,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1,
-    13,
-    14
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "13": {
-     "func": "add",
-     "id": 13,
-     "line": 9,
-     "locals": {
-      "child": {
-       "id": 13,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {},
-   "line": 9,
-   "stack": [
-    1,
-    13
-   ]
-  },
-  {
-   "event": "line",
-   "frameDelta": {
-    "13": {
-     "func": "add",
-     "id": 13,
-     "line": 10,
-     "locals": {
-      "child": {
-       "id": 13,
-       "k": "ref"
-      },
-      "parent": {
-       "id": 1,
-       "k": "ref"
-      },
-      "val": {
-       "k": "prim",
-       "v": 7
-      }
-     },
-     "params": [
-      "parent",
-      "val"
-     ]
-    }
-   },
-   "heapDelta": {
-    "2": {
-     "items": [
-      {
-       "id": 3,
-       "k": "ref"
-      },
-      {
-       "id": 9,
-       "k": "ref"
-      },
-      {
-       "id": 13,
-       "k": "ref"
-      }
-     ],
-     "t": "list"
-    }
-   },
-   "line": 10,
-   "stack": [
-    1,
-    13
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 10,
-   "returnValue": {
-    "id": 13,
-    "k": "ref"
-   },
-   "stack": [
-    1,
-    13
-   ]
-  },
-  {
-   "event": "return",
-   "frameDelta": {},
-   "heapDelta": {},
-   "line": 19,
-   "returnValue": {
-    "k": "prim",
-    "v": null
-   },
-   "stack": [
-    1
-   ]
-  }
- ]
+  ],
+  "assignments": [
+   {
+    "func": "add",
+    "target": "child",
+    "line": 8,
+    "names": [
+     "val"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "root",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "a",
+    "line": 14,
+    "names": [
+     "root"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "b",
+    "line": 17,
+    "names": [
+     "root"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
 }
