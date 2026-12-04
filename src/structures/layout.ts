@@ -27,16 +27,20 @@ export interface Size {
 
 export const NO_SIZE: Size = { width: 0, height: 0 }
 
+// An Index Label past either end of an array is drawn on a line under its row (ArrayView.tsx): a margin and one text line.
+export const EDGE_LABEL_LINE = 20
+
 // The content size of an array View with one row per root list, given each row's cell count.
-// Cells wrap after CELLS_PER_ROW, so a row is at most CELLS_PER_ROW cells wide.
-export function arraySize(rowLengths: readonly number[]): Size {
+// Cells wrap after CELLS_PER_ROW, so a row is at most CELLS_PER_ROW cells wide. `edgeLabels` reserves the line under each
+// row for an out-of-range Label (ticket 53, D75); a program with Index bindings may draw one at any Step.
+export function arraySize(rowLengths: readonly number[], edgeLabels = false): Size {
   if (rowLengths.length === 0) return NO_SIZE
   let width = 0
   let height = 0
   for (const length of rowLengths) {
     const cells = Math.max(length, 1) // an empty list shows one placeholder cell
     width = Math.max(width, Math.min(cells, CELLS_PER_ROW) * CELL_WIDTH)
-    height += Math.ceil(cells / CELLS_PER_ROW) * CELL_HEIGHT
+    height += Math.ceil(cells / CELLS_PER_ROW) * CELL_HEIGHT + (edgeLabels ? EDGE_LABEL_LINE : 0)
   }
   height += (rowLengths.length - 1) * ROW_GAP
   return { width, height }

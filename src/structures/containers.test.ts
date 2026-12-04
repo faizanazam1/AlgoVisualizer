@@ -2,7 +2,7 @@
 // what the Views draw with (containers.ts), so a Card's size never changes while the user scrubs.
 import { describe, expect, it } from 'vitest'
 import type { HeapObj } from '../trace/types'
-import { hashSize, itemCount, rowsSize, stackSize } from './containers'
+import { hashSize, itemCount, rowsSize, setSize, stackSize } from './containers'
 
 describe('container Views: sizes (containers.ts)', () => {
   it('a stack is one 160 px column, one 40 px item per entry 6 px apart, and an empty stack is one item tall', () => {
@@ -15,6 +15,12 @@ describe('container Views: sizes (containers.ts)', () => {
   it('a queue or set is a row of 72 px cells, with its front and back labels under them', () => {
     expect(rowsSize([2])).toEqual({ width: 144, height: 40 + 16 })
     expect(rowsSize([2, 0])).toEqual({ width: 144, height: 2 * (40 + 16) + 8 })
+  })
+
+  it('a set row is also wide enough for its braces and gaps, so its last cell does not wrap (ticket 53, D75)', () => {
+    // Three cells: 3 × 72 px, plus two 12 px braces and two 8 px gaps beside them.
+    expect(setSize([3])).toEqual({ width: 216 + 2 * 12 + 2 * 8, height: 40 + 16 })
+    expect(setSize([])).toEqual({ width: 0, height: 0 })
   })
 
   it('a hash map is a 120 px key column and a 200 px value column, one 40 px row per entry', () => {

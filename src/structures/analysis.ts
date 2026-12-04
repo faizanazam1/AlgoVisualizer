@@ -8,7 +8,7 @@ import { DETECTORS, rankCandidates, type Candidate, type Evidence, type Shape, t
 import { appliesTo, labelKey, magicWarnings, rejectedWarning, viewNamed, type MagicFact } from './magic'
 import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
-import { hashSize, isSequence, itemCount, rowsSize, stackSize } from './containers'
+import { hashSize, isSequence, itemCount, rowsSize, setSize, stackSize } from './containers'
 import { heapSize } from './heap'
 import { layoutLinked, linkNodeClasses, type LinkedContext } from './linkedList'
 import { recordSize } from './record'
@@ -226,6 +226,8 @@ function analyse(trace: Trace): Analysis {
   const { structureOf, members } = groupHeap(trace.steps)
   // An array Card reserves one cell past its last item for a ghost cell (D37), when the program has Index bindings.
   const ghostCells = trace.hints.indexBindings.length > 0 ? 1 : 0
+  // A grid reserves a row and a column past its end when a dimension is indexed (ticket 53, D75): an Index Label can sit there.
+  const gridGhost = indexBindingsOf(trace.hints).some((b) => b.dim !== undefined) ? 1 : 0
   const usage = usageByVariable(trace)
   // The variables indexed with two subscripts, in any function (a grid's evidence, ticket 21).
   const twoD = new Set(indexBindingsOf(trace.hints).filter((b) => b.dim !== undefined).map((b) => labelKey(b.func, b.array)))
@@ -327,8 +329,8 @@ function analyse(trace: Trace): Analysis {
         return cells === null ? [] : [cells + ghostCells]
       })
       w.size = {
-        array: maxSize(w.size.array, arraySize([...lists.map((obj) => arrayCellCount(obj) + ghostCells), ...intKeyed])),
-        grid: maxSize(w.size.grid, grid === null ? NO_SIZE : gridSizeOf(grid)),
+        array: maxSize(w.size.array, arraySize([...lists.map((obj) => arrayCellCount(obj) + ghostCells), ...intKeyed], ghostCells > 0)),
+        grid: maxSize(w.size.grid, grid === null ? NO_SIZE : gridSizeOf(grid, gridGhost)),
         stack: maxSize(w.size.stack, stackSize(sequences.map((obj) => itemCount(obj)))),
         queue: maxSize(w.size.queue, rowsSize(sequences.map((obj) => itemCount(obj)))),
         heap: maxSize(
@@ -338,7 +340,7 @@ function analyse(trace: Trace): Analysis {
           ),
         ),
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
-        set: maxSize(w.size.set, rowsSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
+        set: maxSize(w.size.set, setSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
         linked: maxSize(w.size.linked, layoutLinked(present, heap).size),
         binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary')),

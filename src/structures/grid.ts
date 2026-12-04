@@ -132,9 +132,10 @@ export function intKeysFit(members: readonly HeapObj[], roots: readonly HeapObj[
   return roots.length === 1 && intKeyCells(roots[0]) !== null && members.every((m) => m.t !== 'instance')
 }
 
-// The content size of a grid's matrix: one cell per row and column.
-export function gridSizeOf(grid: GridMatrix): Size {
-  return gridSize(grid.cells.length, grid.cols)
+// The content size of a grid's matrix: one cell per row and column, plus `ghost` rows and columns past the end for an Index
+// Label that sits on the end (placeLabel puts a value equal to the length there; ticket 53, D75).
+export function gridSizeOf(grid: GridMatrix, ghost = 0): Size {
+  return gridSize(grid.cells.length + ghost, grid.cols + ghost)
 }
 
 // Whether a cell is inside a grid: a row that exists, and a column inside that row (ragged rows have their own width).

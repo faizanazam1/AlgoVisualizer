@@ -5,7 +5,7 @@ import { loadFixture } from '../testing/fixtures'
 import { groupHeap } from './grouping'
 import { DETECTORS, rankCandidates, type ViewId } from './detect'
 import { viewNamed } from './magic'
-import { arraySize, clampContent, orderCards, rawLineCount, rawSize, CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from './layout'
+import { arraySize, clampContent, gridSize, orderCards, rawLineCount, rawSize, CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from './layout'
 
 function groupOf(name: string, id: number): number[] | undefined {
   const { structureOf, members } = groupHeap(loadFixture(name).steps)
@@ -85,6 +85,16 @@ describe('layout (DESIGN.md section 10)', () => {
     expect(arraySize([30])).toEqual({ width: 616, height: 192 })
     expect(arraySize([0])).toEqual({ width: 56, height: 64 })
     expect(arraySize([])).toEqual({ width: 0, height: 0 })
+  })
+
+  it('an array that can draw an Index Label past its end reserves a 20 px line under each row (ticket 53, D75)', () => {
+    expect(arraySize([3], true)).toEqual({ width: 168, height: 64 + 20 })
+    expect(arraySize([3, 3], true)).toEqual({ width: 168, height: 2 * (64 + 20) + 8 })
+  })
+
+  it('a grid reserves a row and a column past its end when it can draw an Index Label on the end (ticket 53, D75)', () => {
+    expect(gridSize(2, 3)).toEqual({ width: 32 + 3 * 48 - 8, height: 16 + 2 * 48 - 8 })
+    expect(gridSize(2 + 1, 3 + 1)).toEqual({ width: 32 + 4 * 48 - 8, height: 16 + 3 * 48 - 8 })
   })
 
   it('a raw block is its lines, with the attribute lines of an instance counted', () => {
