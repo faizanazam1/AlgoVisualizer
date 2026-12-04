@@ -1,6 +1,6 @@
 # 30: Card titles never name `self` or `cls`
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 

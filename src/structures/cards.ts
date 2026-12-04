@@ -4,7 +4,7 @@ import { formatValue } from '../app/format'
 import type { Frame, HeapObj, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { VIEW_LABEL, type ViewId } from './detect'
-import { analysisOf, presentRoots, reachableOwners } from './analysis'
+import { analysisOf, KEY_SKIPPED, presentRoots, reachableOwners } from './analysis'
 import { clampContent, orderCards, type Size } from './layout'
 import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
@@ -18,7 +18,7 @@ import { chipTextAt, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectTex
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
 import { slideSources } from './sliding'
-import { stringCells, stringItems, stringRefKey, stringStateAt, stringStructuresOf, type StringRun } from './strings'
+import { shownRun, stringCells, stringItems, stringRefKey, stringStateAt, stringStructuresOf, type StringRun } from './strings'
 
 // What the user chose for a Structure, kept per identity key (D38): the View, and pin or hide.
 export interface CardPref {
@@ -515,7 +515,12 @@ export function canvasAt(
     if (info.appearsAt > k) continue
     const { present, roots: rootIds } = presentRoots(info.members, heap)
     const rootSet = new Set(rootIds)
-    const names = selected ? Object.entries(selected.locals).filter(([, v]) => v.k === 'ref' && rootSet.has(v.id)).map(([name]) => name) : []
+    // The Selected Frame's names for it, skipping `self` and `cls` (ticket 30); with none left, the key variable.
+    const names = selected
+      ? Object.entries(selected.locals)
+          .filter(([name, v]) => !KEY_SKIPPED.has(name) && v.k === 'ref' && rootSet.has(v.id))
+          .map(([name]) => name)
+      : []
     const title = names.length > 0 ? names.join(' = ') : info.keyVar
     const pref = prefs[info.key] ?? {}
     if (pref.hidden) {
@@ -552,7 +557,7 @@ export function canvasAt(
       hidden.push({ key: structure.key, title: structure.keyVar })
       continue
     }
-    strings.set(structure.key, state)
+    strings.set(structure.key, { run: shownRun(structure, state.run, labelFrame), present: state.present })
     pending.push({
       key: structure.key,
       index: structure.index,
