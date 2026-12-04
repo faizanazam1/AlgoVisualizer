@@ -338,6 +338,22 @@ def test_self_attribute_container_usage():
     ]
 
 
+def test_self_attribute_usage_is_a_dotted_fact_per_function_and_attribute():
+    # Ticket 39: an attribute is recorded as the dotted var "<name>.<attr>", which no local name can be, per function.
+    code = (
+        "class MinStack:\n"
+        "    def push(self, x):\n"
+        "        self.stack.append(x)\n"
+        "\n"
+        "    def pop(self):\n"
+        "        return self.stack.pop()\n"
+    )
+    assert hints(code)["usage"] == [
+        {"func": "MinStack.push", "var": "self.stack", "ops": ["append"]},
+        {"func": "MinStack.pop", "var": "self.stack", "ops": ["pop"]},
+    ]
+
+
 # Magic comments
 
 def test_viz_magic_comments_with_tolerant_whitespace_and_line_numbers():

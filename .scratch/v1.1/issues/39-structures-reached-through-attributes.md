@@ -1,6 +1,6 @@
 # 39: Structures reached through an attribute (`self.stack`, `self.s`, `self.items`)
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Stage: v1.1
 
@@ -29,3 +29,14 @@ DESIGN.md §18: ticket 14 ("Usage through attributes. `self.stack` is not matche
 ## Decision
 
 Decided: count attribute usage (`self.stack.append`) for View choice only, as a first step. Attribute Labels and attribute strings stay out.
+
+## Implementation finding (blocked, not done)
+
+- The tracer already records attribute usage: `self.stack.append` gives the usage fact `{func: "MinStack.push", var: "self.stack", ops: ["append"]}`. That dotted var cannot be a local name, so no tracer change is needed; a pytest covers it (`test_self_attribute_usage_is_a_dotted_fact_per_function_and_attribute`).
+- The TS half cannot change the View as the ticket describes. `groupHeap` (grouping.ts) always unions an instance with the containers it links to (D36, ADR-0001), so `self.stack`'s list is a member of its instance's Structure and is never a root. The instance is the root, and the stack detector's shape check (`fits`: every member is a list or deque) fails. The existing test `structures_attr_list` asserts the same grouping (`bag` is one record Card with the list inside).
+- Making `self.stack` a Structure of its own would change Cards and identity, which this ticket forbids (option 3 territory). The evidence matching alone would be dead code, so it is not implemented.
+- Decision needed: either accept option 1 (document that Views follow local names), or reopen the grouping rule for attribute-held containers (a Card-identity change, to be decided in ADR-0001 terms).
+
+## Revised decision
+
+Revised (Claude, on the user's delegation), after the finding above: take option 1. An attribute-held container is part of its instance's Structure (D36, ADR-0001) and is drawn inside the record table, so attribute usage has nothing to choose a View for. Views, Cards, Labels and `# viz:` comments follow local names only; this is documented in DESIGN.md §18. The tracer's dotted usage fact is kept and pinned by the pytest above, so a later grouping change can use it. Reopen as a new ticket only if attribute-held containers get Cards of their own (an ADR-0001 decision).
