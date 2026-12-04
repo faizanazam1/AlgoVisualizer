@@ -1,0 +1,1022 @@
+{
+ "code": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\n\ndef build():\n    shared = Node(3)\n    root = Node(1)\n    root.left = Node(2)\n    root.right = Node(4)\n    root.left.left = shared\n    root.right.left = shared\n    return root\n\n\nroot = build()\nprint(root.left.left.val)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 18,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 10,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    4
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    4
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    4
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 11,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      },
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    5
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    5
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    5
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "ref",
+       "id": 3
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 12,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      },
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    6
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    6
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    6
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "left": {
+       "k": "prim",
+       "v": null
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "left": {
+       "k": "ref",
+       "id": 3
+      },
+      "right": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 13,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      },
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "left": {
+       "k": "ref",
+       "id": 1
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 14,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      },
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "left": {
+       "k": "ref",
+       "id": 1
+      },
+      "right": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "build",
+     "params": [],
+     "line": 15,
+     "locals": {
+      "shared": {
+       "k": "ref",
+       "id": 1
+      },
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 2
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 19,
+     "locals": {
+      "root": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 19,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "3\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "build",
+    "target": "shared",
+    "line": 9,
+    "names": []
+   },
+   {
+    "func": "build",
+    "target": "root",
+    "line": 10,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "root",
+    "line": 18,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": []
+ }
+}

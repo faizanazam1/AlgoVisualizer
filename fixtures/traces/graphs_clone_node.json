@@ -1,0 +1,3755 @@
+{
+ "code": "class Node:\n    def __init__(self, val=0, neighbors=None):\n        self.val = val\n        self.neighbors = neighbors if neighbors is not None else []\n\n\ndef clone_graph(node):\n    if node is None:\n        return None\n    copies = {node: Node(node.val)}\n    stack = [node]\n    while stack:\n        cur = stack.pop()\n        for nb in cur.neighbors:\n            if nb not in copies:\n                copies[nb] = Node(nb.val)\n                stack.append(nb)\n            copies[cur].neighbors.append(copies[nb])\n    return copies[node]\n\n\na = Node(1)\nb = Node(2)\nc = Node(3)\nd = Node(4)\na.neighbors = [b, d]\nb.neighbors = [a, c]\nc.neighbors = [b, d]\nd.neighbors = [a, c]\nclone = clone_graph(a)\nprint(clone.val)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 22,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 22,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    },
+    "2": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 23,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 23,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    },
+    "4": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 24,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 24,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 5
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 6
+      }
+     }
+    },
+    "6": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 25,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 25,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 7
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 8
+      }
+     }
+    },
+    "8": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 26,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 9
+      }
+     }
+    },
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 7
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 27,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 10
+      }
+     }
+    },
+    "10": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      },
+      {
+       "k": "ref",
+       "id": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 28,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 29,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "5": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 11
+      }
+     }
+    },
+    "11": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 7
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 30,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "7": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 12
+      }
+     }
+    },
+    "12": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      },
+      {
+       "k": "ref",
+       "id": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 30,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 8,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 10,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 13
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 13
+      },
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    7
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "13": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 1
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 14
+      }
+     }
+    },
+    "14": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "15": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "ref",
+        "id": 1
+       },
+       {
+        "k": "ref",
+        "id": 13
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 11,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 12,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 13,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 16,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    6,
+    8
+   ],
+   "heapDelta": {
+    "17": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 17
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    8
+   ],
+   "heapDelta": {
+    "17": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 17
+      },
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    8
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "17": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 2
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 18
+      }
+     }
+    },
+    "18": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "15": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "ref",
+        "id": 1
+       },
+       {
+        "k": "ref",
+        "id": 13
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 3
+       },
+       {
+        "k": "ref",
+        "id": 17
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 17,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "14": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 17
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 16,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    6,
+    9
+   ],
+   "heapDelta": {
+    "19": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 19
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    9
+   ],
+   "heapDelta": {
+    "19": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "9": {
+     "id": 9,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 19
+      },
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    9
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "19": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 4
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 20
+      }
+     }
+    },
+    "20": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "15": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "ref",
+        "id": 1
+       },
+       {
+        "k": "ref",
+        "id": 13
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 3
+       },
+       {
+        "k": "ref",
+        "id": 17
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 7
+       },
+       {
+        "k": "ref",
+        "id": 19
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 17,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 7
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "14": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 17
+      },
+      {
+       "k": "ref",
+       "id": 19
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 12,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 13,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 1
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "20": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 13
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 16,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    6,
+    10
+   ],
+   "heapDelta": {
+    "21": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 3,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 21
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    10
+   ],
+   "heapDelta": {
+    "21": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "10": {
+     "id": 10,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "val",
+      "neighbors"
+     ],
+     "line": 4,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 21
+      },
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 4,
+   "stack": [
+    1,
+    6,
+    10
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "21": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "val": {
+       "k": "prim",
+       "v": 3
+      },
+      "neighbors": {
+       "k": "ref",
+       "id": 22
+      }
+     }
+    },
+    "22": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "15": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "ref",
+        "id": 1
+       },
+       {
+        "k": "ref",
+        "id": 13
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 3
+       },
+       {
+        "k": "ref",
+        "id": 17
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 7
+       },
+       {
+        "k": "ref",
+        "id": 19
+       }
+      ],
+      [
+       {
+        "k": "ref",
+        "id": 5
+       },
+       {
+        "k": "ref",
+        "id": 21
+       }
+      ]
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 17,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      },
+      {
+       "k": "ref",
+       "id": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "20": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 13
+      },
+      {
+       "k": "ref",
+       "id": 21
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 12,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 13,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 7
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "22": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 17
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "22": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 17
+      },
+      {
+       "k": "ref",
+       "id": 19
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 12,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 13,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 5
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "16": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 7
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "18": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 13
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 15,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 18,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {
+    "18": {
+     "t": "list",
+     "items": [
+      {
+       "k": "ref",
+       "id": 13
+      },
+      {
+       "k": "ref",
+       "id": 21
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 14,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 12,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    6
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "clone_graph",
+     "params": [
+      "node"
+     ],
+     "line": 19,
+     "locals": {
+      "node": {
+       "k": "ref",
+       "id": 1
+      },
+      "copies": {
+       "k": "ref",
+       "id": 15
+      },
+      "stack": {
+       "k": "ref",
+       "id": 16
+      },
+      "cur": {
+       "k": "ref",
+       "id": 3
+      },
+      "nb": {
+       "k": "ref",
+       "id": 5
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 19,
+   "stack": [
+    1,
+    6
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 13
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 31,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 31,
+     "locals": {
+      "a": {
+       "k": "ref",
+       "id": 1
+      },
+      "b": {
+       "k": "ref",
+       "id": 3
+      },
+      "c": {
+       "k": "ref",
+       "id": 5
+      },
+      "d": {
+       "k": "ref",
+       "id": 7
+      },
+      "clone": {
+       "k": "ref",
+       "id": 13
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 31,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "1\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "clone_graph",
+    "index": "nb",
+    "array": "copies",
+    "line": 16,
+    "kind": "index"
+   },
+   {
+    "func": "clone_graph",
+    "index": "cur",
+    "array": "copies",
+    "line": 18,
+    "kind": "index"
+   },
+   {
+    "func": "clone_graph",
+    "index": "nb",
+    "array": "copies",
+    "line": 18,
+    "kind": "index"
+   },
+   {
+    "func": "clone_graph",
+    "index": "node",
+    "array": "copies",
+    "line": 19,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "clone_graph",
+    "array": "copies",
+    "line": 18,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "cur"
+    }
+   },
+   {
+    "func": "clone_graph",
+    "array": "copies",
+    "line": 18,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "nb"
+    }
+   },
+   {
+    "func": "clone_graph",
+    "array": "copies",
+    "line": 19,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "node"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "clone_graph",
+    "var": "stack",
+    "ops": [
+     "pop",
+     "append"
+    ]
+   },
+   {
+    "func": "clone_graph",
+    "var": "copies",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "clone_graph",
+    "target": "copies",
+    "line": 10,
+    "names": [
+     "node"
+    ]
+   },
+   {
+    "func": "clone_graph",
+    "target": "stack",
+    "line": 11,
+    "names": [
+     "node"
+    ]
+   },
+   {
+    "func": "clone_graph",
+    "target": "cur",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "a",
+    "line": 22,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "b",
+    "line": 23,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "c",
+    "line": 24,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "d",
+    "line": 25,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "clone",
+    "line": 30,
+    "names": [
+     "a"
+    ]
+   }
+  ],
+  "magic": [],
+  "entry": []
+ }
+}
