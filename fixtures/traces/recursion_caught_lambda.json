@@ -1,0 +1,116 @@
+{
+ "code": "f = lambda n: f(n - 1) + 1 if n else 0\ntry:\n    x = f(5000)\nexcept RecursionError:\n    pass\ny = 2\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 2,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {
+      "y": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "f",
+    "line": 1,
+    "names": [
+     "n"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "x",
+    "line": 3,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "y",
+    "line": 6,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": []
+ },
+ "notice": {
+  "type": "TracingStopped",
+  "line": 3
+ }
+}

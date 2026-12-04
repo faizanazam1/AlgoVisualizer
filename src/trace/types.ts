@@ -111,10 +111,18 @@ export interface StaticHints {
 
 export type ParamKind = 'positional' | 'varargs' | 'kwonly' | 'varkw'
 
+// Set when tracing was switched off before the code finished, after a RecursionError was caught (ticket 47): the
+// code after `line` ran, but no Steps were recorded for it. `line` is the line of the last Step recorded.
+export interface TraceNotice {
+  type: 'TracingStopped'
+  line: number
+}
+
 export interface Trace {
   code: string
   steps: Step[]
   status: TraceStatus
   error?: TraceError
+  notice?: TraceNotice
   hints: StaticHints
 }

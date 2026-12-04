@@ -361,7 +361,7 @@ const PARAM_KINDS: readonly string[] = ['positional', 'varargs', 'kwonly', 'vark
 export function validateTrace(x: unknown): string[] {
   const out: string[] = []
   if (!expectObj(x, 'trace', 'a Trace', out)) return out
-  checkKeys(x, 'trace', ['code', 'steps', 'status', 'hints'], ['error'], out)
+  checkKeys(x, 'trace', ['code', 'steps', 'status', 'hints'], ['error', 'notice'], out)
   expectString(x.code, 'trace.code', out)
   expectOneOf(x.status, 'trace.status', STATUSES, out)
   if ('steps' in x && expectArray(x.steps, 'trace.steps', out)) {
@@ -373,6 +373,11 @@ export function validateTrace(x: unknown): string[] {
     expectString(x.error.msg, 'trace.error.msg', out)
     expectInt(x.error.line, 'trace.error.line', 1, out)
     if ('truncated' in x.error) expectInt(x.error.truncated, 'trace.error.truncated', 1, out)
+  }
+  if ('notice' in x && expectObj(x.notice, 'trace.notice', 'a notice', out)) {
+    checkKeys(x.notice, 'trace.notice', ['type', 'line'], [], out)
+    if ('type' in x.notice && x.notice.type !== 'TracingStopped') out.push('trace.notice.type: expected "TracingStopped"')
+    expectInt(x.notice.line, 'trace.notice.line', 1, out)
   }
   if ('hints' in x) validateHints(x.hints, 'trace.hints', out)
   return out

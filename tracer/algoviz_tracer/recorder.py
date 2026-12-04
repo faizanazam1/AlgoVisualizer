@@ -196,12 +196,19 @@ class Recorder:
         real_recursion_limit = sys.getrecursionlimit()
         sys.setrecursionlimit(_python_depth() + self.limits.recursion_limit + TRACER_HEADROOM)
         escaped = None
+        notice_line = None
         sys.stdout = self.stdout
         sys.settrace(self._global_trace)
         try:
-            exec(compiled, user_globals)
-        except BaseException as exc:  # noqa: BLE001 - any escape from user code is a run error
-            escaped = exc
+            try:
+                exec(compiled, user_globals)
+            except BaseException as exc:  # noqa: BLE001 - any escape from user code is a run error
+                escaped = exc
+            # CPython clears the trace function once an exception passes through it, so tracing that is off
+            # here, before the end, means it stopped early (ticket 47). Bound methods are compared with ==.
+            if sys.gettrace() != self._global_trace and self._stop is None:
+                if not isinstance(escaped, RecursionError):
+                    notice_line = self.steps[-1]["line"] if self.steps else 1
         finally:
             sys.settrace(None)
             sys.stdout = real_stdout
@@ -229,6 +236,8 @@ class Recorder:
         trace = {"code": code, "steps": self.steps, "status": self._status, "hints": hints}
         if self._error is not None:
             trace["error"] = self._error
+        if notice_line is not None and self._stop is None:
+            trace["notice"] = {"type": "TracingStopped", "line": notice_line}
         return trace
 
     def _exception_message(self, exc):
