@@ -10,6 +10,7 @@ import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage
 import { formatValue } from './format'
 import type { AppState } from './store'
 import { stepOut, stepOver } from './navigation'
+import type { Motion, Speed } from './timeline'
 
 export type EditorMarkKind = 'current' | 'caught' | 'uncaught' | 'syntax'
 
@@ -77,6 +78,9 @@ export interface Scene {
   // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
   canvas: CanvasScene
   callStub: CallStubScene | null
+  // Playback (ticket 24): Play/Pause, the speed, and how the current Step was reached. Run to line is offered on a
+  // Trace that matches the code (the gutter is not a line of a stale Trace, D42).
+  play: { playing: boolean; canPlay: boolean; canRunToLine: boolean; speed: Speed; motion: Motion }
   // The gallery menu (ticket 27): the examples, whether one can be loaded now, and whether the editor holds edits
   // that loading an example would replace.
   gallery: { enabled: boolean; dirty: boolean; options: { id: string; label: string }[] }
@@ -221,6 +225,13 @@ export function selectScene(state: AppState): Scene {
     stdout,
     canvas,
     callStub: offered.length === 0 ? null : callStubScene(offered, state.callStubChoice),
+    play: {
+      playing: state.play.playing,
+      canPlay: count > 0,
+      canRunToLine: count > 0 && !stale,
+      speed: state.play.speed,
+      motion: state.motion,
+    },
     gallery: {
       enabled: !state.busy,
       dirty: state.code !== state.loadedCode,

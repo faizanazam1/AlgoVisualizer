@@ -68,17 +68,22 @@ export function Editor({
   marks,
   replacement,
   onChange,
+  onLineClick,
 }: {
   initialCode: string
   marks: readonly EditorMark[]
   // Code the app put into the editor (the Call stub). Applied once per new replacement; typing never uses it.
   replacement: { code: string; seq: number } | null
   onChange: (code: string) => void
+  // A click on a line number in the gutter (ticket 24: play to that line).
+  onLineClick: (line: number) => void
 }) {
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
+  const onLineClickRef = useRef(onLineClick)
+  onLineClickRef.current = onLineClick
 
   useEffect(() => {
     const editor = new EditorView({
@@ -96,7 +101,17 @@ export function Editor({
       ],
     })
     view.current = editor
+    // A press on a line number plays to that line (ticket 24). CodeMirror consumes gutter presses itself, so this
+    // listener runs in the capture phase, on the host, before CodeMirror sees the event.
+    const pressGutter = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.cm-gutters')) return
+      const block = editor.lineBlockAtHeight(event.clientY - editor.documentTop)
+      onLineClickRef.current(editor.state.doc.lineAt(block.from).number)
+    }
+    const container = host.current!
+    container.addEventListener('mousedown', pressGutter, true)
     return () => {
+      container.removeEventListener('mousedown', pressGutter, true)
       editor.destroy()
       view.current = null
     }

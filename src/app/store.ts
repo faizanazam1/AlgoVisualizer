@@ -10,6 +10,8 @@ import { codeLimitMessage } from './codeLimit'
 import { withHiddenToggled, withPinToggled, withView } from './cardPrefs'
 import { appendCallStub, offeredEntries, placeholderMessage } from './callStub'
 import { type Direction, stepBy, stepOut, stepOver } from './navigation'
+import { DEFAULT_SPEED, isSpeed, nextLineStep, type Motion, type Speed } from './timeline'
+import { changeTarget } from '../structures/changes'
 
 export const DEFAULT_CODE = `def add(a, b):
     total = a + b
@@ -23,6 +25,13 @@ print("y is", y)
 
 // Why the last run produced no Trace (the Trace itself is in state.trace when there is one).
 export type Failure = { kind: 'none' } | { kind: 'timeout' } | { kind: 'crash'; message: string }
+
+// Playback (ticket 24; D41). `until` is the Step index where a run-to-line stops, or null to play to the end.
+export interface PlayState {
+  readonly playing: boolean
+  readonly speed: Speed
+  readonly until: number | null
+}
 
 export interface AppState {
   code: string
@@ -42,6 +51,9 @@ export interface AppState {
   callStubChoice: number
   // The last code the Call stub put into the editor. The editor replaces its document when this changes (ticket 10).
   codeReplacement: { code: string; seq: number } | null
+  play: PlayState
+  // How the current Step was reached, which decides whether its Cards animate (D44).
+  motion: Motion
 }
 
 export type Action =
@@ -59,6 +71,11 @@ export type Action =
   | { type: 'chooseEntry'; index: number }
   | { type: 'insertCallStub' }
   | { type: 'exampleLoaded'; code: string }
+  | { type: 'playToggled' }
+  | { type: 'speedChosen'; speed: number }
+  | { type: 'tick' }
+  | { type: 'runToLine'; line: number }
+  | { type: 'changeJumped'; key: string; direction: Direction }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -72,14 +89,24 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     cardPrefs: {},
     callStubChoice: 0,
     codeReplacement: null,
+    play: { playing: false, speed: DEFAULT_SPEED, until: null },
+    motion: 'step',
   }
 }
 
-// Moves the current Step with a navigation function; a no-op without Steps.
+// Playback is paused by anything that moves the Step by hand, and by a new run.
+const PAUSED: PlayState = { playing: false, speed: DEFAULT_SPEED, until: null }
+
+// True when the Trace has Steps. A stale Trace is still scrubbable and playable (D42).
+function hasSteps(state: AppState): boolean {
+  return state.trace !== null && state.trace.length > 0
+}
+
+// Moves the current Step with a navigation function; a no-op without Steps. A move by hand pauses playback.
 function move(state: AppState, to: (steps: readonly Step[], k: number) => number): AppState {
   if (!state.trace || state.trace.length === 0) return state
   const next = to(state.trace.trace.steps, state.step)
-  return next === state.step ? state : { ...state, step: next }
+  return next === state.step ? state : { ...state, step: next, motion: 'step', play: PAUSED }
 }
 
 export function reducer(state: AppState, action: Action): AppState {
@@ -93,10 +120,10 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'runRequested':
       // The Run button is disabled in these cases; the reducer refuses them too.
       if (state.busy || codeLimitMessage(state.code) !== null || placeholderMessage(state.code) !== null) return state
-      return { ...state, busy: true }
+      return { ...state, busy: true, play: PAUSED }
 
     case 'runFinished': {
-      const base = { ...state, busy: false, step: 0, callStubChoice: 0 }
+      const base = { ...state, busy: false, step: 0, callStubChoice: 0, motion: 'step' as const, play: PAUSED }
       const { outcome } = action
       if (outcome.kind === 'trace') {
         return { ...base, trace: new TraceStore(outcome.trace), failure: { kind: 'none' } }
@@ -118,7 +145,48 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'jumpToStep': {
       if (!state.trace || state.trace.length === 0) return state
       const index = Math.min(state.trace.length - 1, Math.max(0, Math.trunc(action.index)))
-      return index === state.step ? state : { ...state, step: index }
+      return index === state.step ? state : { ...state, step: index, motion: 'scrub', play: PAUSED }
+    }
+
+    case 'playToggled': {
+      if (state.play.playing) return { ...state, play: { ...state.play, playing: false, until: null } }
+      if (!hasSteps(state)) return state
+      // Playing from the last Step starts again from the first.
+      const step = state.step === state.trace!.length - 1 ? 0 : state.step
+      return { ...state, step, motion: 'step', play: { ...state.play, playing: true, until: null } }
+    }
+
+    case 'speedChosen': {
+      if (!isSpeed(action.speed) || action.speed === state.play.speed) return state
+      return { ...state, play: { ...state.play, speed: action.speed } }
+    }
+
+    case 'tick': {
+      if (!state.play.playing || !hasSteps(state)) return state
+      const last = state.trace!.length - 1
+      const next = Math.min(last, state.step + 1)
+      const reached = next === state.play.until || next === last
+      return {
+        ...state,
+        step: next,
+        motion: 'play',
+        play: { ...state.play, playing: !reached, until: reached ? null : state.play.until },
+      }
+    }
+
+    case 'runToLine': {
+      // Only a Trace that matches the code has lines to run to (D42).
+      if (!hasSteps(state) || state.trace!.trace.code !== state.code) return state
+      const steps = state.trace!.trace.steps
+      if (state.step >= steps.length - 1) return state
+      const until = nextLineStep(steps, state.step, action.line)
+      return { ...state, play: { playing: true, speed: state.play.speed, until } }
+    }
+
+    case 'changeJumped': {
+      if (!hasSteps(state)) return state
+      const target = changeTarget(state.trace!, action.key, state.step, action.direction)
+      return target === null ? state : { ...state, step: target, motion: 'step', play: PAUSED }
     }
 
     case 'cardViewChosen':

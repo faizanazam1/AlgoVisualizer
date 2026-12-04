@@ -1,11 +1,23 @@
 // Connects the app store to React and to the runner (ticket 08). The reducer and the Scene are pure (src/app);
 // this hook is the only place that starts a run, and it does so only when the Run button is enabled, or when an
 // example from the gallery is loaded (ticket 27).
-import { useCallback, useEffect, useMemo, useReducer } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { initialState, reducer } from '../app/store'
 import { selectScene } from '../app/scene'
+import { stepIntervalMs, transitionMs, type Motion, type Speed } from '../app/timeline'
 import { exampleById } from '../gallery/gallery'
 import type { PythonRunner } from '../runner/controller'
+
+// The Card transition duration for the current Step (ticket 24). A Step that arrives before the previous animation
+// has ended jumps to the end state, so the duration is 0 then. Recomputed only when the Step or the motion changes.
+function useTransitionMs(index: number, motion: Motion, speed: Speed): number {
+  const last = useRef({ index: -1, motion, speed, endsAt: 0, ms: 0 })
+  const prev = last.current
+  if (prev.index === index && prev.motion === motion && prev.speed === speed) return prev.ms
+  const ms = transitionMs(motion, speed, Date.now() < prev.endsAt)
+  last.current = { index, motion, speed, endsAt: Date.now() + ms, ms }
+  return ms
+}
 
 export function useApp(runner: PythonRunner) {
   const [state, dispatch] = useReducer(reducer, undefined, () => initialState())
@@ -13,6 +25,17 @@ export function useApp(runner: PythonRunner) {
   const scene = useMemo(() => selectScene(state), [state])
   const enabled = scene.run.enabled
   const code = state.code
+  const { playing, speed, motion } = scene.play
+  const index = scene.step.index
+  const transitionMsNow = useTransitionMs(index, motion, speed)
+
+  // Play (ticket 24): one tick per Step interval while playing. Each tick is a store action, so the timer only
+  // schedules the next one; the reducer decides where playback stops.
+  useEffect(() => {
+    if (!playing) return
+    const id = setTimeout(() => dispatch({ type: 'tick' }), stepIntervalMs(speed))
+    return () => clearTimeout(id)
+  }, [playing, speed, index])
 
   // Hands `source` to the runner; the reducer refuses a run it cannot start, and the Run button is disabled then.
   const start = useCallback(
@@ -46,5 +69,5 @@ export function useApp(runner: PythonRunner) {
     [scene.gallery.enabled, start],
   )
 
-  return { scene, dispatch, run, loadExample }
+  return { scene, dispatch, run, loadExample, transitionMs: transitionMsNow }
 }
