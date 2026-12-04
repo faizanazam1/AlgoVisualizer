@@ -9,6 +9,7 @@ import functools
 import itertools
 import json
 import math
+import operator
 import re
 import types
 from collections import deque
@@ -114,6 +115,35 @@ def _mangle(klass, name):
     return name
 
 
+def _same_shallow(old, new):
+    """True when two shallow identities name the same type, length and item objects."""
+    return (
+        old[0] is new[0]
+        and old[1] == new[1]
+        and len(old[2]) == len(new[2])
+        and all(map(operator.is_, old[2], new[2]))
+    )
+
+
+def _value_has_opaque(value):
+    kind = value["k"]
+    if kind == "opaque":
+        return True
+    if kind in ("tuple", "frozenset"):
+        return any(_value_has_opaque(item) for item in value["items"])
+    return False
+
+
+def _has_opaque_state(state):
+    """True when a HeapObj holds an opaque Value: its object may be mutable in place (ticket 46)."""
+    tag = state["t"]
+    if tag == "dict":
+        return any(_value_has_opaque(k) or _value_has_opaque(v) for k, v in state["entries"])
+    if tag == "instance":
+        return any(_value_has_opaque(v) for v in state["attrs"].values())
+    return any(_value_has_opaque(item) for item in state["items"])
+
+
 class HeapTable:
     """Assigns heap ids and produces, for each Step, the heap objects that changed.
 
@@ -122,6 +152,10 @@ class HeapTable:
     `max_value_depth` levels, and a Step carries at most `max_heap_objects_per_step` changed
     objects (see accept()).
     """
+
+    # Ticket 46: when True, an object whose items are the same objects as at its last full
+    # serialisation reuses that serialisation. Tests switch it off to compare Traces.
+    fast_path = True
 
     def __init__(self, limits: Limits | None = None):
         limits = limits if limits is not None else Limits()
@@ -133,6 +167,7 @@ class HeapTable:
         self._objs = {}       # heap id -> object (strong reference for the whole run)
         self._kinds = {}      # heap id -> "list" | "set" | "deque" | "dict" | "instance"
         self._last = {}       # heap id -> last HeapObj emitted
+        self._snaps = {}      # heap id -> (shallow, state, children) from its last full serialisation
         self._set_order = {}  # heap id -> item keys in first-appearance order
         self._pending = []    # heap ids referenced since the last flush()
         self._next_id = 1
@@ -232,11 +267,70 @@ class HeapTable:
             if hid in visited:
                 continue
             visited.add(hid)
-            state = self._serialise(hid)
-            if self._last.get(hid) != state:
+            state = self._state_for(hid, queue)
+            last = self._last.get(hid)
+            if last is not state and last != state:
                 changes[hid] = state
         self._pending = []
         return changes
+
+    def _state_for(self, hid, queue):
+        """The HeapObj for hid, reusing its last serialisation when its items are unchanged (ticket 46).
+
+        Appends the heap ids the walk must visit next to `queue`, in the order a full serialisation
+        would append them.
+        """
+        shallow = self._shallow(hid) if self.fast_path else None
+        if shallow is None:
+            self._snaps.pop(hid, None)
+            return self._serialise(hid)
+        snap = self._snaps.get(hid)
+        if snap is not None and _same_shallow(snap[0], shallow):
+            queue.extend(snap[2])
+            return snap[1]
+        mark = len(queue)
+        state = self._serialise(hid)
+        children = tuple(queue[mark:])
+        if _has_opaque_state(state):
+            self._snaps.pop(hid, None)
+        else:
+            self._snaps[hid] = (shallow, state, children)
+        return state
+
+    def _shallow(self, hid):
+        """The identity of the items that decide hid's serialisation, or None when it has no snapshot.
+
+        Holds the item objects themselves, so they cannot be freed and their ids reused while the
+        snapshot exists. Sets, classes with __slots__ and objects without a plain __dict__ have none.
+        """
+        obj = self._objs[hid]
+        kind = self._kinds[hid]
+        limit = self._max_items
+        if kind == "list":
+            return (type(obj), len(obj), tuple(itertools.islice(list.__iter__(obj), limit)))
+        if kind == "deque":
+            return (type(obj), len(obj), tuple(itertools.islice(deque.__iter__(obj), limit)))
+        if kind == "dict":
+            flat = []
+            for key, value in itertools.islice(dict.items(obj), limit):
+                flat.append(key)
+                flat.append(value)
+            return (type(obj), len(obj), tuple(flat))
+        if kind == "instance":
+            if any("__slots__" in klass.__dict__ for klass in type(obj).__mro__):
+                return None
+            try:
+                instance_dict = object.__getattribute__(obj, "__dict__")
+            except AttributeError:
+                return None
+            if type(instance_dict) is not dict:
+                return None
+            flat = []
+            for key, value in list(instance_dict.items()):
+                flat.append(key)
+                flat.append(value)
+            return (type(obj), len(instance_dict), tuple(flat))
+        return None
 
     def accept(self, changes, delta):
         """Add changed objects to a Step's heapDelta, up to max_heap_objects_per_step.
