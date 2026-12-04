@@ -107,3 +107,31 @@ test('the edge a step adds is drawn in the write style, and the edge already the
   await expect(graph.locator('[data-testid="graph-edge"][data-changed="write"]')).toHaveCount(1)
   await expect(graph.locator('[data-testid="graph-edge"][data-edge="0->1"]')).not.toHaveAttribute('data-changed', 'write')
 })
+
+// Course Schedule's graph has no cycle and no mutual edge, so it is drawn in layers: every arrow points down (ticket 69).
+test('Course Schedule is drawn in layers, every arrow pointing down', async ({ page }) => {
+  await openRunner(page)
+  await page.getByTestId('gallery').selectOption('gallery_course_schedule')
+  await page.getByTestId('run').click()
+  const label = page.getByTestId('step-label')
+  await expect(label).toHaveText(/^Step 1 of \d+$/)
+  const total = Number((await label.textContent())?.match(/of (\d+)$/)?.[1])
+  // The scrubber can be filled before the run's first render settles; fill again until the last Step shows.
+  await expect(async () => {
+    await page.getByTestId('scrubber').fill(String(total - 1))
+    await expect(label).toHaveText(`Step ${total} of ${total}`, { timeout: 1000 })
+  }).toPass()
+
+  const graph = page.locator('[data-testid="card"][data-view="graph"]').first()
+  const centres = new Map<string, number>()
+  for (const vertex of await graph.locator('[data-testid="graph-vertex"]').all()) {
+    const box = await vertex.boundingBox()
+    centres.set((await vertex.getAttribute('data-vertex'))!, box!.y + box!.height / 2)
+  }
+  const ids = await graph.locator('[data-testid="graph-edge"]').evaluateAll((edges) => edges.map((e) => e.getAttribute('data-edge')!))
+  expect(ids.length).toBeGreaterThan(0)
+  for (const id of ids) {
+    const [from, to] = id.split('->')
+    expect(centres.get(to)!, `${id} points down`).toBeGreaterThan(centres.get(from)!)
+  }
+})
