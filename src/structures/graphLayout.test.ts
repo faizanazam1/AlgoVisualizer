@@ -1,9 +1,14 @@
 // The graph layout and per-Step edges (DESIGN.md section 6; ticket 52; graphLayout.ts). The positions are worked out once over
 // the lifetime (D16), in order of first appearance; a mutual pair is one edge; a weight is the text of a `(v, w)` tuple or an
-// inner dict's value. These tests build their Heap by hand, so they do not depend on a golden Trace.
+// inner dict's value. Most tests build their Heap by hand; the layered layout (ticket 69) is also checked on the golden Traces.
 import { describe, expect, it } from 'vitest'
 import type { HeapObj, Value } from '../trace/types'
 import type { Shape } from './detect'
+import { analysisOf, lifetimeOf, type StructureInfo } from './analysis'
+import { fixtureNames, loadFixture, openTrace } from '../testing/fixtures'
+import { TraceStore } from '../trace/traceStore'
+import { reducer } from '../app/store'
+import { selectScene } from '../app/scene'
 import {
   circleLayout,
   edgeGeometry,
@@ -13,13 +18,17 @@ import {
   graphTagBoxes,
   GRAPH_PAD,
   GRAPH_VERTEX_SIZE,
+  layeredLayout,
   SELF_LOOP_MIN,
   SELF_LOOP_SIZE,
   selfLoopBox,
   selfLoopGeometry,
+  weightPillOf,
+  type GraphLayout,
   type GraphPlace,
   type TagSide,
 } from './graphLayout'
+import { tagWidth, TAG_HEIGHT } from './tags'
 import { roomOf, type Box } from './tags'
 import { pathPoints } from '../testing/paths'
 
@@ -245,5 +254,202 @@ describe('selfLoopGeometry: a loop on the side opposite its tags, inside the lay
   it('an edge from a vertex to itself is not a straight edge: edgeGeometry refuses it', () => {
     const place = { id: '0', x: 0, y: 0 }
     expect(() => edgeGeometry(place, place)).toThrow()
+  })
+})
+
+// The arrows a graph Structure has at some Step, as [from, to] pairs over its whole lifetime.
+function arrowsOf(store: TraceStore, info: StructureInfo): [string, string][] {
+  const plan = info.graph!
+  const arrows = new Map<string, [string, string]>()
+  for (const shape of lifetimeOf(store, info.index).shapes) {
+    for (const a of graphStepOf(plan.kind, shape.roots, shape.ids, shape.ctx.heap).arrows) {
+      arrows.set(`${a.from}\u0000${a.to}`, [a.from, a.to])
+    }
+  }
+  return [...arrows.values()]
+}
+
+// The graph Structure `key` of a golden Trace: its layout and its arrows.
+function graphOf(name: string, key: string): { store: TraceStore; layout: GraphLayout; arrows: [string, string][] } {
+  const store = new TraceStore(loadFixture(name))
+  const info = analysisOf(store).structures.find((s) => s.key === key)!
+  return { store, layout: info.graph!.layout, arrows: arrowsOf(store, info) }
+}
+
+function placeOf(layout: GraphLayout, id: string): GraphPlace {
+  return layout.places.find((p) => p.id === id)!
+}
+
+// The layer of each vertex, from its height: layers are 72 px apart, and the top one is layer 0 (ticket 69).
+function layersOf(layout: GraphLayout): Record<string, number> {
+  const top = Math.min(...layout.places.map((p) => p.y))
+  return Object.fromEntries(layout.places.map((p) => [p.id, Math.round((p.y - top) / 72)]))
+}
+
+// A layered graph has every tag on its vertex's right side (ticket 69); a circle has tags on the side away from its centre.
+function isLayered(layout: GraphLayout): boolean {
+  return layout.places.every((p) => p.side === 'right')
+}
+
+// A circle: every vertex sits where circleLayout puts it, and no edge is bent.
+function expectCircle(layout: GraphLayout): void {
+  expect(layout.places).toEqual(circleLayout(layout.places.map((p) => p.id), layout.tags).places)
+  expect(layout.bends.size).toBe(0)
+}
+
+describe('Course Schedule: a dependency graph is laid out in layers, every arrow pointing down (ticket 69)', () => {
+  it('a prerequisite sits one layer above the courses that need it, and every arrow points down', () => {
+    const { layout, arrows } = graphOf('gallery_course_schedule', 'find_order::graph')
+    expect(isLayered(layout)).toBe(true)
+    expect(arrows).toHaveLength(5)
+    for (const [from, to] of arrows) {
+      expect(placeOf(layout, to).y, `${from} -> ${to}`).toBeGreaterThan(placeOf(layout, from).y)
+    }
+    // 0 is taken first; 1 and 3 need 0; 2 needs 1, 5 needs 3, and 4 needs 5.
+    expect(layersOf(layout)).toEqual({ '0': 0, '1': 1, '2': 2, '3': 1, '5': 2, '4': 3 })
+  })
+
+  it('the vertices sit at the same places at every Step where they are drawn (D16)', () => {
+    const start = openTrace(loadFixture('gallery_course_schedule'))
+    const store = start.trace!
+    const { layout } = graphOf('gallery_course_schedule', 'find_order::graph')
+    const drawn = new Set<string>()
+    for (let k = 0; k < store.length; k++) {
+      const scene = selectScene(reducer(start, { type: 'jumpToStep', index: k }))
+      const card = scene.canvas.cards.find((c) => c.key === 'find_order::graph')
+      if (card === undefined || card.body.kind !== 'graph') continue
+      for (const vertex of card.body.vertices) {
+        drawn.add(vertex.id)
+        const place = placeOf(layout, vertex.id)
+        expect(vertex.x, `Step ${k} vertex ${vertex.id}`).toBe(place.x)
+        expect(vertex.y, `Step ${k} vertex ${vertex.id}`).toBe(place.y)
+      }
+    }
+    expect([...drawn].sort()).toEqual(['0', '1', '2', '3', '4', '5'])
+  })
+})
+
+describe('graphs with a mutual pair, a self-loop or a cycle keep the circle (ticket 69)', () => {
+  const circles: [string, string][] = [
+    ['gallery_shortest_path_bfs', 'shortest_path::graph'],
+    ['graphs_adjacency_dict', 'bfs::graph'],
+    ['gallery_clone_graph', '<module>::a'],
+    ['graphs_self_loop', '<module>::graph'],
+    ['structures_tree_cycle', '<module>::root'],
+  ]
+  for (const [name, key] of circles) {
+    it(`${name} ${key}`, () => {
+      expectCircle(graphOf(name, key).layout)
+    })
+  }
+})
+
+describe('every layered graph of the golden Traces: no edge passes through a vertex (ticket 69)', () => {
+  it('no straight or bent edge comes within 20 px of a vertex it does not join, at any Step', () => {
+    let checked = 0
+    for (const name of fixtureNames()) {
+      const store = new TraceStore(loadFixture(name))
+      for (const info of analysisOf(store).structures) {
+        if (info.graph === undefined || !isLayered(info.graph.layout)) continue
+        const layout = info.graph.layout
+        for (const [from, to] of arrowsOf(store, info)) {
+          const geometry = edgeGeometry(placeOf(layout, from), placeOf(layout, to), layout.bends.get(`${from}->${to}`))
+          for (const [x, y] of pathPoints(geometry.d)) {
+            for (const p of layout.places) {
+              if (p.id === from || p.id === to) continue
+              expect(Math.hypot(x - p.x, y - p.y), `${name} ${info.key}: ${from} -> ${to} near ${p.id}`).toBeGreaterThanOrEqual(20)
+            }
+          }
+          checked++
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+})
+
+describe('layeredLayout: layers are longest paths, rows are ordered by the barycentre (ticket 69)', () => {
+  it('a vertex is one layer below its highest parent; sources and isolated vertices are in layer 0', () => {
+    // a -> b -> c, and a -> c: c is two layers down, through b. d -> c as well, and g stands alone.
+    const layout = layeredLayout(['a', 'b', 'c', 'd', 'g'], [['a', 'b'], ['b', 'c'], ['a', 'c'], ['d', 'c']])!
+    expect(layersOf(layout)).toEqual({ a: 0, b: 1, c: 2, d: 0, g: 0 })
+  })
+
+  it('a row is ordered by the barycentre of its parents, and a tie keeps first appearance', () => {
+    // b -> c and a -> d: the row below starts as c, d, but d's parent a is left of c's parent b, so d goes first.
+    const swapped = layeredLayout(['a', 'b', 'c', 'd'], [['b', 'c'], ['a', 'd']])!
+    expect(placeOf(swapped, 'd').x).toBeLessThan(placeOf(swapped, 'c').x)
+    expect(placeOf(swapped, 'a').x).toBeLessThan(placeOf(swapped, 'b').x)
+    // a -> p and a -> q: both have the same parent, so p keeps its place before q.
+    const tied = layeredLayout(['a', 'p', 'q'], [['a', 'p'], ['a', 'q']])!
+    expect(placeOf(tied, 'p').x).toBeLessThan(placeOf(tied, 'q').x)
+  })
+
+  it('a row is centred under the widest row, and neighbours are 64 px apart, or 60 px plus the tag width apart', () => {
+    const layout = layeredLayout(['a', 'b', 'c', 'd', 'g'], [['a', 'b'], ['b', 'c'], ['a', 'c'], ['d', 'c']])!
+    // Layer 0 is a, d, g: 64 px apart. b, alone in layer 1, is centred under d.
+    expect(placeOf(layout, 'd').x - placeOf(layout, 'a').x).toBe(64)
+    expect(placeOf(layout, 'b').x).toBe(placeOf(layout, 'd').x)
+    const wide = layeredLayout(['a', 'p', 'q'], [['a', 'p'], ['a', 'q']], { count: 1, width: 100 })!
+    expect(placeOf(wide, 'q').x - placeOf(wide, 'p').x).toBe(GRAPH_VERTEX_SIZE + 4 + 100 + 16)
+  })
+
+  it('layers are 72 px apart, with 32 px above the top circle and below the bottom one', () => {
+    const layout = layeredLayout(['a', 'b', 'c'], [['a', 'b'], ['b', 'c']])!
+    expect(placeOf(layout, 'a').y).toBe(GRAPH_PAD + GRAPH_VERTEX_SIZE / 2)
+    expect(placeOf(layout, 'b').y - placeOf(layout, 'a').y).toBe(72)
+    expect(layout.size.height).toBe(2 * GRAPH_PAD + GRAPH_VERTEX_SIZE + 2 * 72)
+  })
+
+  it('a graph with a cycle, or a mutual pair, has no layers', () => {
+    expect(layeredLayout(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['c', 'a']])).toBeNull()
+    expect(layeredLayout(['a', 'b'], [['a', 'b'], ['b', 'a']])).toBeNull()
+  })
+})
+
+describe('an arrow that would pass through a vertex is bent into a curve (ticket 69)', () => {
+  it('a -> c runs straight through b, so it curves to one side and clears b; the other arrows stay straight', () => {
+    // a -> b -> c, and a -> c: the three sit in one column, so the straight a -> c passes through b.
+    const layout = layeredLayout(['a', 'b', 'c'], [['a', 'b'], ['b', 'c'], ['a', 'c']])!
+    expect([...layout.bends.keys()]).toEqual(['a->c'])
+    const a = placeOf(layout, 'a')
+    const b = placeOf(layout, 'b')
+    const c = placeOf(layout, 'c')
+    const bend = layout.bends.get('a->c')!
+    // The two sides clear b equally, and a tie goes to the right.
+    expect(bend.cx).toBeGreaterThan(a.x)
+    const geometry = edgeGeometry(a, c, bend)
+    expect(geometry.d).toContain(' Q ')
+    const points = pathPoints(geometry.d)
+    // The curve leaves a's circle and reaches c's circle, so the arrowhead lands on the circle.
+    const last = points[points.length - 1]
+    expect(Math.hypot(points[0][0] - a.x, points[0][1] - a.y)).toBeCloseTo(GRAPH_VERTEX_SIZE / 2, 0)
+    expect(Math.hypot(last[0] - c.x, last[1] - c.y)).toBeCloseTo(GRAPH_VERTEX_SIZE / 2, 0)
+    expect(Math.min(...points.map(([x, y]) => Math.hypot(x - b.x, y - b.y)))).toBeGreaterThanOrEqual(20)
+  })
+
+  it('a weight on a bent edge sits on its curve, clear of the vertices and the other pills', () => {
+    // graph = {0: [(1, 5), (2, 7)], 1: [(2, 3)]}: the arrow 0 -> 2 is weighted 7, and it passes through vertex 1.
+    const heap = new Map<number, HeapObj>([
+      [1, { t: 'dict', entries: [[int(0), ref(2)], [int(1), ref(3)]] }],
+      [2, { t: 'list', items: [pair(1, 5), pair(2, 7)] }],
+      [3, { t: 'list', items: [pair(2, 3)] }],
+    ])
+    const layout = graphLayoutOf('dict', [shapeOf(heap, [1])])
+    expect([...layout.bends.keys()]).toEqual(['0->2'])
+    const pill = weightPillOf(layout, '0', '2', '7')!
+    expect(pill).not.toBeNull()
+    // The pill's centre is on the curve.
+    const centre = { x: pill.x + pill.width / 2, y: pill.y + TAG_HEIGHT / 2 }
+    const geometry = edgeGeometry(placeOf(layout, '0'), placeOf(layout, '2'), layout.bends.get('0->2'))
+    expect(Math.min(...pathPoints(geometry.d).map(([x, y]) => Math.hypot(x - centre.x, y - centre.y)))).toBeLessThan(1.5)
+    // The pill does not cover a vertex.
+    for (const p of layout.places) {
+      const r = GRAPH_VERTEX_SIZE / 2
+      const overlaps =
+        pill.x < p.x + r && p.x - r < pill.x + pill.width && pill.y < p.y + r && p.y - r < pill.y + TAG_HEIGHT
+      expect(overlaps, `pill over vertex ${p.id}`).toBe(false)
+    }
+    expect(pill.width).toBe(tagWidth('7'))
   })
 })

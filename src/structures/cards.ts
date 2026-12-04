@@ -464,7 +464,7 @@ function graphBodyAt(
     const geometry =
       edge.from === edge.to
         ? selfLoopGeometry(places.get(edge.from)!, plan.layout.loops.get(edge.from) ?? SELF_LOOP_SIZE)
-        : edgeGeometry(places.get(edge.from)!, places.get(edge.to)!)
+        : edgeGeometry(places.get(edge.from)!, places.get(edge.to)!, plan.layout.bends.get(edge.id))
     const pill = edge.weight === null ? null : weightPillOf(plan.layout, edge.from, edge.to, edge.weight)
     return { id: edge.id, mutual: edge.mutual, d: geometry.d, weight: edge.weight, pill, written: writes.edges.has(edge.id) }
   })
