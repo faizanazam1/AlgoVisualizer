@@ -61,6 +61,13 @@ export interface AppState {
   shareLinkRejected: boolean
   // The node whose Chip the pointer or focus is on, highlighted on its own Card (ticket 17); null when none.
   hoveredNode: number | null
+  // The Frame the user chose in the call stack or the recursion tree (ticket 18; D61): its id, or null for the innermost
+  // Frame. A Frame keeps its id for its whole call, so the choice holds while it stays on the stack.
+  selectedFrame: number | null
+  // The Frame the pointer or focus is on in the call stack, whose Labels are previewed faded; null when none (D61).
+  hoveredFrame: number | null
+  // The calls whose open or closed state the user has flipped in the recursion tree (D62), by Frame id.
+  callToggles: readonly number[]
 }
 
 export type Action =
@@ -87,6 +94,9 @@ export type Action =
   | { type: 'shareRejected' }
   // The pointer or focus reached a Chip (or left it, with null): the node it stands for (ticket 17).
   | { type: 'chipHovered'; id: number | null }
+  | { type: 'frameSelected'; id: number }
+  | { type: 'frameHovered'; id: number | null }
+  | { type: 'callToggled'; id: number }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -105,6 +115,9 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     landStep: null,
     shareLinkRejected: false,
     hoveredNode: null,
+    selectedFrame: null,
+    hoveredFrame: null,
+    callToggles: [],
   }
 }
 
@@ -148,6 +161,10 @@ export function reducer(state: AppState, action: Action): AppState {
         landStep: null,
         // A node id belongs to one run's Trace, so a hover does not carry over to the next run (ticket 17).
         hoveredNode: null,
+        // Frame ids belong to one run too (ticket 18).
+        selectedFrame: null,
+        hoveredFrame: null,
+        callToggles: [],
       }
       const { outcome } = action
       if (outcome.kind === 'trace') {
@@ -228,6 +245,20 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'chipHovered':
       return state.hoveredNode === action.id ? state : { ...state, hoveredNode: action.id }
+
+    // Choosing a Frame does not move the Step, so it does not pause playback.
+    case 'frameSelected':
+      return state.selectedFrame === action.id ? state : { ...state, selectedFrame: action.id }
+
+    case 'frameHovered':
+      return state.hoveredFrame === action.id ? state : { ...state, hoveredFrame: action.id }
+
+    case 'callToggled': {
+      const toggled = state.callToggles.includes(action.id)
+      const callToggles = toggled ? state.callToggles.filter((id) => id !== action.id) : [...state.callToggles, action.id]
+      return { ...state, callToggles }
+    }
+
     case 'chooseEntry': {
       const count = offeredEntries(state.trace, state.code).length
       if (count === 0) return state

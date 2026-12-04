@@ -1,5 +1,6 @@
 // Banners, the Value strip, the call stack and the output panel (DESIGN.md sections 5 and 10; ticket 08).
 // Each draws its part of the Scene and nothing else.
+import type { Dispatch } from 'react'
 import type { Banner, CallStubScene, Scene } from '../app/scene'
 import type { Action } from '../app/store'
 
@@ -53,7 +54,9 @@ export function ValueStrip({ values }: { values: Scene['values'] }) {
   )
 }
 
-export function CallStack({ rows }: { rows: Scene['callStack'] }) {
+// The call stack (ticket 18). A row selects its Frame when clicked, and previews its Labels while the pointer or focus is on
+// it (D61). The Selected Frame is marked with aria-current.
+export function CallStack({ rows, dispatch }: { rows: Scene['callStack']; dispatch: Dispatch<Action> }) {
   return (
     <section aria-label="Call stack" className="min-w-0 rounded border border-neutral-300 p-3 dark:border-neutral-700">
       <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">Call stack</h2>
@@ -62,10 +65,22 @@ export function CallStack({ rows }: { rows: Scene['callStack'] }) {
           <li
             key={row.frameId}
             data-testid="call-row"
-            aria-current={row.innermost ? 'true' : undefined}
-            className={row.innermost ? 'font-semibold' : 'text-neutral-600 dark:text-neutral-400'}
+            data-previewed={row.previewed ? 'true' : undefined}
+            aria-current={row.selected ? 'true' : undefined}
+            className={row.selected ? 'font-semibold' : 'text-neutral-600 dark:text-neutral-400'}
           >
-            {row.text}
+            <button
+              type="button"
+              data-testid="call-select"
+              onClick={() => dispatch({ type: 'frameSelected', id: row.frameId })}
+              onMouseEnter={() => dispatch({ type: 'frameHovered', id: row.frameId })}
+              onMouseLeave={() => dispatch({ type: 'frameHovered', id: null })}
+              onFocus={() => dispatch({ type: 'frameHovered', id: row.frameId })}
+              onBlur={() => dispatch({ type: 'frameHovered', id: null })}
+              className={`w-full rounded px-1 text-left hover:bg-neutral-200 dark:hover:bg-neutral-800 ${row.selected ? 'bg-indigo-100 dark:bg-indigo-950' : ''}`}
+            >
+              {row.text}
+            </button>
           </li>
         ))}
       </ol>

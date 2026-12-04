@@ -2,8 +2,10 @@
 // ticket 08). React components only draw it and dispatch actions. No functions, Maps or classes in here.
 import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
-import type { Frame, Value } from '../trace/types'
+import type { Frame, HeapObj } from '../trace/types'
 import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
+import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
+import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
 import { EXAMPLES, exampleLabel } from '../gallery/gallery'
 import { codeLimitMessage } from './codeLimit'
 import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
@@ -50,6 +52,9 @@ export interface CallRow {
   text: string
   line: number
   innermost: boolean
+  // The Selected Frame (ticket 18), and the Frame previewed while the pointer is on it (D61).
+  selected: boolean
+  previewed: boolean
 }
 
 // The Call stub notice (ticket 10): shown when a run called no function and some were defined.
@@ -89,25 +94,19 @@ export interface Scene {
   gallery: { enabled: boolean; dirty: boolean; options: { id: string; label: string }[] }
   // The share link for the code, Card choices and current Step (ticket 26). Over LONG_LINK_CHARS it is warned about.
   share: ShareLink
+  // The recursion tree up to this Step (ticket 18; D61, D62). Empty before a run.
+  recursion: RecursionTreeScene
+  // The Frame whose Labels are previewed faded (the pointer is on it in the call stack); null when none (D61).
+  preview: number | null
 }
 
-// How an argument (or a local) shows in the call stack: inline values as Python-like text, refs as their type.
-function argumentText(value: Value, heap: ReadonlyMap<number, { t: string; cls?: string }>): string {
-  if (value.k !== 'ref') return formatValue(value)
-  const obj = heap.get(value.id)
-  if (!obj) return '<not recorded>'
-  if (obj.t === 'instance') return `<${obj.cls}>`
-  if (obj.t === 'dict') return `<${obj.cls ?? 'dict'}>`
-  return `<${obj.t}>`
-}
-
-function frameRow(frame: Frame, innermost: boolean, heap: ReadonlyMap<number, { t: string; cls?: string }>): CallRow {
+function frameRow(frame: Frame, innermost: boolean, heap: ReadonlyMap<number, HeapObj>, selected: number, previewed: number | null): CallRow {
   const args = frame.params
     .filter((name) => name in frame.locals)
     .map((name) => `${name}=${argumentText(frame.locals[name], heap)}`)
     .join(', ')
   const text = frame.func === '<module>' ? '<module>' : `${frame.func}(${args})`
-  return { frameId: frame.id, text, line: frame.line, innermost }
+  return { frameId: frame.id, text, line: frame.line, innermost, selected: frame.id === selected, previewed: frame.id === previewed }
 }
 
 function stepLabel(index: number, count: number): string {
@@ -202,22 +201,31 @@ export function selectScene(state: AppState): Scene {
   let callStack: CallRow[] = []
   let stdout = ''
   let canvas: CanvasScene = NO_CANVAS
+  let recursion: RecursionTreeScene = NO_RECURSION
+  let preview: number | null = null
   if (trace && count > 0) {
     const heap = trace.heapAt(index)
     const frames = trace.stackAt(index)
-    const innermost = frames[frames.length - 1]
-    // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37).
-    canvas = canvasAt(trace, index, state.cardPrefs, state.hoveredNode)
+    // The Selected Frame (ticket 18) is the innermost unless the user chose another; titles, the Value strip and the Labels
+    // follow it. A Frame previewed in the call stack changes only the Labels, faded (D61).
+    const selected = selectedFrameOf(frames, state.selectedFrame)
+    const previewed = previewedFrameOf(frames, selected, state.hoveredFrame)
+    preview = previewed?.id ?? null
+    canvas = canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id, preview)
+    // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37). The strip does not
+    // change while a Frame is previewed, so its Labels are those of the Selected Frame.
+    const labelled = preview === null ? canvas.labelled : canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id).labelled
     const items: ValueItem[] = []
     let hiddenObjects = 0
-    for (const [name, value] of Object.entries(innermost.locals)) {
+    for (const [name, value] of Object.entries(selected.locals)) {
       if (value.k === 'ref') hiddenObjects += 1
-      else if (!canvas.labelled.includes(name)) items.push({ name, text: formatValue(value) })
+      else if (!labelled.includes(name)) items.push({ name, text: formatValue(value) })
     }
-    values = { frame: innermost.func, items, hiddenObjects }
+    values = { frame: selected.func, items, hiddenObjects }
     callStack = frames
-      .map((frame, i) => frameRow(frame, i === frames.length - 1, heap))
+      .map((frame, i) => frameRow(frame, i === frames.length - 1, heap, selected.id, preview))
       .reverse()
+    recursion = recursionTreeAt(trace, index, selected.id, state.callToggles)
     stdout = trace.stdoutAt(index)
   }
 
@@ -252,6 +260,8 @@ export function selectScene(state: AppState): Scene {
       options: EXAMPLES.map((example) => ({ id: example.id, label: exampleLabel(example) })),
     },
     share,
+    recursion,
+    preview,
   }
 }
 

@@ -1,0 +1,618 @@
+{
+ "code": "def total(nums):\n    if not nums:\n        return 0\n    head = nums[0]\n    rest = nums[1:]\n    return head + total(rest)\n\n\nprint(total([3, 1, 4]))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 2,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 4,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 5,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "head": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 6,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 1
+      },
+      "head": {
+       "k": "prim",
+       "v": 3
+      },
+      "rest": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 2,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 4,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 5,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "head": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 6,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 2
+      },
+      "head": {
+       "k": "prim",
+       "v": 1
+      },
+      "rest": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 2,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 4,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 4,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 5,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 3
+      },
+      "head": {
+       "k": "prim",
+       "v": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 6,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 3
+      },
+      "head": {
+       "k": "prim",
+       "v": 4
+      },
+      "rest": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 2,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "total",
+     "params": [
+      "nums"
+     ],
+     "line": 3,
+     "locals": {
+      "nums": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 3,
+   "stack": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 0
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 4
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    2,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 5
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": 8
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "8\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [
+   {
+    "func": "total",
+    "array": "nums",
+    "line": 4,
+    "kind": "index",
+    "index": {
+     "k": "int",
+     "v": 0
+    }
+   },
+   {
+    "func": "total",
+    "array": "nums",
+    "line": 5,
+    "kind": "slice",
+    "lower": {
+     "k": "int",
+     "v": 1
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "total",
+    "var": "nums",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "total",
+    "target": "head",
+    "line": 4,
+    "names": []
+   },
+   {
+    "func": "total",
+    "target": "rest",
+    "line": 5,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

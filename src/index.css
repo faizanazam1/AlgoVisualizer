@@ -34,3 +34,8 @@
 .algoviz-canvas * {
   transition-duration: var(--algoviz-ms, 250ms) !important;
 }
+
+/* Labels of a Frame previewed in the call stack are faded (ticket 18; D61). The tree's trie edge keys are not Labels. */
+.algoviz-canvas[data-preview="true"] [data-testid$="label"]:not([data-testid="tree-edge-label"]) {
+  opacity: 0.4;
+}

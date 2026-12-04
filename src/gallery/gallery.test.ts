@@ -5,7 +5,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { loadFixture } from '../testing/fixtures'
+import { loadFixture, openTrace } from '../testing/fixtures'
+import { selectScene, type Scene } from '../app/scene'
+import { reducer } from '../app/store'
 import type { Frame } from '../trace/types'
 import { TraceStore } from '../trace/traceStore'
 import { canvasAt, type ArrayBody, type CardScene, type LinkedBody } from '../structures/cards'
@@ -202,7 +204,31 @@ describe('gallery 9: Maximum depth of binary tree (recursion)', () => {
   it('the tree is drawn as a binary tree (ticket 16)', () => {
     expect(cardsAt('gallery_max_depth', 57)).toEqual([{ title: 'root', view: 'binary', greyed: false }])
   })
-  it.todo('the call stack and recursion tree are drawn (ticket 18)')
+  it('the call stack and recursion tree are drawn: the active path, and every call when they fit (ticket 18)', () => {
+    const trace = loadFixture('gallery_max_depth')
+    // The Step with the deepest call stack: the recursion is as deep as it goes here.
+    const deepest = trace.steps.reduce((best, step, k) => (step.stack.length > trace.steps[best].stack.length ? k : best), 0)
+    const sceneAt = (k: number): Scene => selectScene(reducer(openTrace(trace), { type: 'jumpToStep', index: k }))
+    const scene = sceneAt(deepest)
+    // The call stack lists the innermost call first and <module> last; the innermost call is the Selected Frame.
+    expect(scene.callStack.map((row) => row.text).at(-1)).toBe('<module>')
+    expect(scene.callStack[0]).toMatchObject({ innermost: true, selected: true })
+    expect(scene.callStack[0].text).toMatch(/^max_depth\(root=/)
+    // The tree holds every call made so far, and the active path is the calls on the stack (its root, max_depth, is the top).
+    const tree = scene.recursion
+    expect(tree.nodes).toHaveLength(tree.calls)
+    expect(tree.nodes.filter((node) => node.onPath)).toHaveLength(scene.callStack.length - 1)
+    // The root call is the highest max_depth node: the tree's roots also include the TreeNode constructor calls, and
+    // max_depth is recursive, so its text repeats further down.
+    const rootOf = (drawn: Scene['recursion']) => {
+      const calls = drawn.nodes.filter((node) => node.text.startsWith('max_depth('))
+      return calls.find((node) => node.y === Math.min(...calls.map((n) => n.y)))!
+    }
+    expect(rootOf(tree)).toMatchObject({ text: 'max_depth(root=<TreeNode>)', onPath: true, status: 'active' })
+    // At the end the root call has returned the depth, 3, and the whole tree still fits.
+    const last = sceneAt(trace.steps.length - 1)
+    expect(rootOf(last.recursion)).toMatchObject({ text: 'max_depth(root=<TreeNode>)', status: 'returned', result: '→ 3', open: true, hidden: 0 })
+  })
 })
 
 describe('gallery 10: Level-order BFS (queue of Chips)', () => {

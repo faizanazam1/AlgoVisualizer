@@ -183,9 +183,9 @@ describe('Scene: call stack', () => {
   it('lists active Frames innermost first, with their parameters', () => {
     const s = scene(at(openTrace(loadFixture('nested_calls')), 4))
     expect(s.callStack).toEqual([
-      { frameId: 3, text: 'double(n=3)', line: 2, innermost: true },
-      { frameId: 2, text: 'add_doubled(a=3, b=4)', line: 6, innermost: false },
-      { frameId: 1, text: '<module>', line: 10, innermost: false },
+      { frameId: 3, text: 'double(n=3)', line: 2, innermost: true, selected: true, previewed: false },
+      { frameId: 2, text: 'add_doubled(a=3, b=4)', line: 6, innermost: false, selected: false, previewed: false },
+      { frameId: 1, text: '<module>', line: 10, innermost: false, selected: false, previewed: false },
     ])
   })
 

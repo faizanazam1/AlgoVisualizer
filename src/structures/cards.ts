@@ -13,6 +13,7 @@ import { gridMarksAt, type GridMarks } from './gridMarks'
 import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode } from './linkedList'
 import { layoutTree, PARENT, type Instance, type TreeContext, type TreeFacts, type TreeKind, type TreeNodePos } from './tree'
 import { structureChanges } from './changes'
+import { previewedFrameOf, selectedFrameOf } from './frames'
 import { chipTextAt, inlineAt, inlineText, MAX_INLINE_DEPTH, nodeText, objectText, treeNodeText, type ChipText } from './inline'
 import { heapTreeOf, type HeapTreeScene } from './heap'
 import { sortedCells } from './settled'
@@ -216,12 +217,12 @@ export interface CanvasScene {
 
 export const NO_CANVAS: CanvasScene = { cards: [], hidden: [], labelled: [], overlays: [] }
 
-function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, selected: Frame | undefined, chip: ChipText): LinkedBody {
+function linkedBody(members: readonly number[], heap: ReadonlyMap<number, HeapObj>, labelFrame: Frame | undefined, chip: ChipText): LinkedBody {
   const layout = layoutLinked(members, heap)
   const chains = chainNamesOf(members, heap)
   // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15).
   const labels = new Map<number, string[]>()
-  for (const [name, value] of Object.entries(selected?.locals ?? {})) {
+  for (const [name, value] of Object.entries(labelFrame?.locals ?? {})) {
     if (value.k !== 'ref' || !layout.nodes.some((node) => node.id === value.id)) continue
     labels.set(value.id, [...(labels.get(value.id) ?? []), name])
   }
@@ -254,7 +255,7 @@ function treeBodyAt(
   members: readonly number[],
   heap: ReadonlyMap<number, HeapObj>,
   facts: TreeFacts,
-  selected: Frame | undefined,
+  labelFrame: Frame | undefined,
   chip: ChipText,
 ): TreeBody {
   const ctx: TreeContext = { heap, classes: facts.classes, handleClasses: facts.handleClasses }
@@ -264,7 +265,7 @@ function treeBodyAt(
   // The Selected Frame's variables: a variable on a node labels it; one on a handle labels the nodes the handle holds (D27).
   const labels = new Map<number, string[]>()
   const handleNodes = new Map(layout.handles.map((handle) => [handle.id, handle.nodes.filter((id) => byId.has(id))]))
-  for (const [name, value] of Object.entries(selected?.locals ?? {})) {
+  for (const [name, value] of Object.entries(labelFrame?.locals ?? {})) {
     if (value.k !== 'ref') continue
     const targets = byId.has(value.id) ? [value.id] : (handleNodes.get(value.id) ?? [])
     for (const id of targets) labels.set(id, [...(labels.get(id) ?? []), name])
@@ -417,14 +418,14 @@ function bodyAt(
   roots: readonly number[],
   heap: ReadonlyMap<number, HeapObj>,
   marks: ReadonlyMap<RowId, RowMarks>,
-  selected: Frame | undefined,
+  labelFrame: Frame | undefined,
   trees: TreeFacts,
   k: number,
   slides: ReadonlyMap<number, Slide>,
   chip: ChipText,
 ): CardScene['body'] {
-  if (view === 'linked') return linkedBody(members, heap, selected, chip)
-  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, selected, chip)
+  if (view === 'linked') return linkedBody(members, heap, labelFrame, chip)
+  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, labelFrame, chip)
   if (view === 'record') return recordBodyAt(members, heap, chip)
   if (view === 'stack' || view === 'queue' || view === 'set') {
     const rows = roots.flatMap((id): SeqRow[] => {
@@ -481,12 +482,24 @@ function slideOf(store: TraceStore, k: number, id: number, items: readonly Value
 
 // The Cards at Step k, in the order they are drawn, and the hidden ones that can be shown again.
 // `hovered` is the node the pointer is on (a Chip elsewhere, ticket 17): the Card holding it draws it highlighted.
-export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered: number | null = null): CanvasScene {
+// `selectedId` is the Selected Frame (ticket 18; the innermost Frame when null or when it is not on the stack). Titles and
+// the Value strip follow it. The Labels follow `previewId` instead while the pointer is on another Frame on the stack, and
+// the Scene fades them (D61).
+export function canvasAt(
+  store: TraceStore,
+  k: number,
+  prefs: CardPrefs,
+  hovered: number | null = null,
+  selectedId: number | null = null,
+  previewId: number | null = null,
+): CanvasScene {
   const analysis = analysisOf(store)
   const heap = store.heapAt(k)
   const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses })
   const stack = store.stackAt(k)
-  const selected = stack[stack.length - 1]
+  const selected = selectedFrameOf(stack, selectedId)
+  // The Frame whose Labels are drawn: the Selected Frame, or the one previewed in its place.
+  const labelFrame = previewedFrameOf(stack, selected, previewId) ?? selected
   const reached = reachableOwners(heap, stack)
 
   // First pass: which Cards are drawn and how (their bodies need the Index Labels of the array rows below).
@@ -607,7 +620,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
       }
     }
   }
-  const marks = arrayMarks(store, k, selected, rows, stringKeys)
+  const marks = arrayMarks(store, k, labelFrame, rows, stringKeys)
 
   // The grids drawn at this Step, by root id (ticket 21), and their Labels, highlights and writes.
   const grids = new Map<number, GridMatrix>()
@@ -617,7 +630,7 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
     const matrix = gridMatrixAt(ids, heap)
     if (matrix !== null) grids.set(ids[0], matrix)
   }
-  const gridMarks = gridMarksAt(store, k, selected, grids)
+  const gridMarks = gridMarksAt(store, k, labelFrame, grids)
 
   const cards: CardScene[] = pending.map((card) => {
     const string = strings.get(card.key)
@@ -629,14 +642,14 @@ export function canvasAt(store: TraceStore, k: number, prefs: CardPrefs, hovered
     }
     return {
       ...card,
-      body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, selected, analysis.trees, k, slides, chip),
+      body: bodyAt(card.view, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13).
   const labelled = new Set([...marks.labelled, ...gridMarks.labelled])
   for (const card of cards) {
     const structure = stringOf.get(card.key)
-    if (structure && strings.get(card.key)?.present && holdsString(selected, structure.func, structure.keyVar)) labelled.add(structure.keyVar)
+    if (structure && strings.get(card.key)?.present && holdsString(labelFrame, structure.func, structure.keyVar)) labelled.add(structure.keyVar)
   }
   return { cards: orderCards(cards), hidden, labelled: [...labelled].sort(), overlays }
 }

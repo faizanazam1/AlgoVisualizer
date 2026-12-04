@@ -7,6 +7,7 @@ import { Controls, RunButton } from './ui/Controls'
 import { GalleryMenu } from './ui/Gallery'
 import { Canvas } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
+import { RecursionTreePanel } from './views/RecursionTreeView'
 import { isButton, isTextEntry, keyboardAction } from './ui/keyboard'
 import { useApp } from './ui/useApp'
 import type { PythonRunner } from './runner/controller'
@@ -58,13 +59,15 @@ export default function App({ runner }: { runner: PythonRunner }) {
           <div className="flex min-w-0 flex-col gap-3 xl:flex-row">
             <div
               data-testid="canvas"
+              data-preview={scene.preview === null ? undefined : 'true'}
               className="algoviz-canvas min-h-64 min-w-0 flex-1 rounded border border-dashed border-neutral-300 p-3 dark:border-neutral-700"
               style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
             >
               <Canvas canvas={scene.canvas} dispatch={dispatch} />
             </div>
-            <CallStack rows={scene.callStack} />
+            <CallStack rows={scene.callStack} dispatch={dispatch} />
           </div>
+          <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
         </section>
       </div>
     </main>
