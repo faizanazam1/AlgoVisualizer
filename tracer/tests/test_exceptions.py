@@ -1,7 +1,6 @@
 """Exception Steps, caught and uncaught runs (DESIGN.md D31)."""
 
-from algoviz_tracer import run
-from trace_helpers import funcs_of, innermost, lines_of, steps_of
+from trace_helpers import funcs_of, innermost, lines_of, run, steps_of
 
 
 def exception_steps(trace):

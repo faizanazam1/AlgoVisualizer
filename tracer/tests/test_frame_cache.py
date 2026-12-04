@@ -1,7 +1,6 @@
 """Per-Frame locals cache: suspended Frames reuse their serialised locals, and every write still shows (DESIGN.md section 4)."""
 
-from algoviz_tracer import run
-from trace_helpers import heap_at, innermost, ref_id
+from trace_helpers import heap_at, innermost, ref_id, run
 
 
 def module_locals(step):

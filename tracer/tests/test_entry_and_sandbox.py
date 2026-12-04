@@ -2,8 +2,8 @@
 
 import pytest
 
-from algoviz_tracer import run
 from algoviz_tracer.limits import Limits
+from trace_helpers import run
 
 
 def test_syntax_error_returns_error_and_runs_nothing():

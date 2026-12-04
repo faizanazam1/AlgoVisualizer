@@ -1,6 +1,6 @@
 # 29: Store Frames as deltas
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02
 Stage: 1
 
@@ -10,10 +10,10 @@ Change the Trace format so Frames are delta-encoded like Heap objects (D5, D54).
 
 ## Acceptance criteria
 
-- [ ] Each Step carries `stack: number[]` (Frame ids, innermost last) and `frameDelta: Record<number, Frame>` holding only Frames that are new or whose `line` or locals changed since the last Step. A Frame keeps `id`, `func`, `line`, `locals`.
-- [ ] The tracer's per-Frame locals cache (ticket 02) decides what goes in `frameDelta`; nothing about which Frames are re-serialised gets less correct.
-- [ ] DESIGN.md §4 types and text updated; D54 in the decision log.
-- [ ] pytest: a test helper rebuilds full stacks from the deltas, and every existing Frame/locals test passes through it; a test that `f(900)` (simple recursion) produces a Trace under 5 MB of JSON.
+- [x] Each Step carries `stack: number[]` (Frame ids, innermost last) and `frameDelta: Record<number, Frame>` holding only Frames that are new or whose `line` or locals changed since the last Step. A Frame keeps `id`, `func`, `line`, `locals`.
+- [x] The tracer's per-Frame locals cache (ticket 02) decides what goes in `frameDelta`; nothing about which Frames are re-serialised gets less correct.
+- [x] DESIGN.md §4 types and text updated; D54 in the decision log.
+- [x] pytest: a test helper rebuilds full stacks from the deltas, and every existing Frame/locals test passes through it; a test that `f(900)` (simple recursion) produces a Trace under 5 MB of JSON.
 - [ ] TS side (later, ticket 05 / `TraceStore`) rebuilds stacks from snapshots plus deltas, like the heap.
 
 ## References

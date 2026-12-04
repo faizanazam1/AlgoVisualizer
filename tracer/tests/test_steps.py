@@ -1,7 +1,6 @@
 """Step kinds, return Steps and same-line merging (DESIGN.md sections 4 and 7; D22, D30)."""
 
-from algoviz_tracer import run
-from trace_helpers import funcs_of, innermost, lines_of, steps_of
+from trace_helpers import funcs_of, innermost, lines_of, run, steps_of
 
 
 def test_steps_are_only_line_return_or_exception_never_call():

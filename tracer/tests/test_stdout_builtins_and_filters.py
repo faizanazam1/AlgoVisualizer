@@ -2,8 +2,7 @@
 
 import sys
 
-from algoviz_tracer import run
-from trace_helpers import heap_at, locals_at_end, ref_id, steps_of
+from trace_helpers import heap_at, locals_at_end, ref_id, run, steps_of
 
 
 # stdout

@@ -20,7 +20,7 @@ Constraints: $0 budget (static site on Cloudflare Workers Static Assets, free pl
 - **Runtime (D2).** Pyodide (314.x line, Python 3.14) in a Web Worker, from the jsDelivr CDN. Tracing via `sys.settrace` behind a small interface (`sys.monitoring` is a later swap for speed).
 - **Python records facts, TypeScript decides (D3, ADR-0003).** The tracer records only raw facts (Frames, locals, Heap objects with identities, static AST hints). Structure grouping, detection, layout and diffs are pure, unit-tested TS functions.
 - **Heap-snapshot model (D4).** Frames reference a shared heap by object ID, so aliasing is shown correctly.
-- **Delta encoding (D5).** Each Step stores only changed Heap objects. `TraceStore` rebuilds Step *k* from a snapshot every 100 Steps plus deltas.
+- **Delta encoding (D5, D54).** Each Step stores only changed Heap objects and only changed Frames. `TraceStore` rebuilds Step *k* from a snapshot every 100 Steps plus deltas.
 - **Stable identity (D6).** The tracer keeps a strong reference to every object it has seen, so CPython can't reuse `id()` values. As a consequence, objects are never freed during a run; "unreachable" is computed in TS from the Frames.
 - **User code only (D7).** Only frames with `co_filename == "<user>"` are traced.
 - **Where work happens (D39).** The worker sends the Trace in one message, plus a progress message every 1,000 Steps. Structure grouping, detection and layout run once on the main thread after the Trace arrives. Move analysis into the worker only if profiling shows it takes over ~100 ms.
@@ -33,6 +33,7 @@ Constraints: $0 budget (static site on Cloudflare Workers Static Assets, free pl
 - Consecutive line events on the same line in the same Frame merge into one Step, so one-line loops and comprehensions don't produce a Step per iteration.
 - **Frames shown:** `<module>` (bottom of the stack), user functions and methods, user generator functions while running, `lru_cache`-wrapped functions (cache hits are invisible). **Hidden:** lambdas, generator expressions, class bodies; their work counts as part of the calling line.
 - **Exceptions:** only the first exception event (where it was raised) is kept; unwinding events are dropped. A caught exception is one Step marked "raised X", followed by the Step in the `except` block. An uncaught exception is the final Step.
+- **Frames are delta-encoded (D54).** A Step's `stack` lists Frame ids, innermost last. Its `frameDelta` holds only the Frames that are new, or whose `line` or `locals` changed since the previous Step, so a suspended caller that has not changed is not repeated. The tracer's per-Frame locals cache (ticket 02) decides which Frames are re-serialised; the delta is then computed by comparing with the previous Step. `TraceStore` (TypeScript) keeps the latest Frame for each id and rebuilds full stacks from it. Deep recursion stays small: `f(900)` is about 4 MB of JSON, against 64 MB when every Step stored the full stack.
 
 ### Values (D29)
 
@@ -58,12 +59,14 @@ type HeapObj =
   | { t: "instance"; cls: string; attrs: Record<string, Value> };              // __dict__ or __slots__
 
 // func uses the same naming as StaticHints.func: qualified name with ".<locals>" removed ("<module>", "twoSum", "Solution.twoSum", "outer.inner").
+// id is assigned at call time and never reused; a generator keeps its id across resumes.
 interface Frame { id: number; func: string; line: number; locals: Record<string, Value>; }
 
 interface Step {
   event: "line" | "return" | "exception";
   line: number;
-  stack: Frame[];                        // innermost last; stored in full (small)
+  stack: number[];                       // Frame ids, innermost last (D54)
+  frameDelta: Record<number, Frame>;     // only Frames new or changed since the previous Step (D54)
   heapDelta: Record<number, HeapObj>;    // only changed objects
   returnValue?: Value;
   exception?: { type: string; msg: string; caught: boolean };
@@ -353,7 +356,7 @@ Stretch: `lru_cache` Fibonacci; LRU cache (doubly linked list + record View).
 - Check the recursion limit, timeout and Trace size cap against real Pyodide in the browser (stage 1, sessions 1–2).
 - Confirm empirically which line events Python 3.14 emits inside inlined comprehensions, and that same-line merging behaves as intended. Checked on CPython 3.14.10: `[x*x for x in range(5)]`, a dict comprehension, and `for i in range(5): y = i` on one line each emit six line events for that line (one per iteration plus the loop check) and no comprehension frame, so they merge into one Step as intended. A call between iterations (`for i in range(2): f()`) keeps its Steps separate.
 - `StaticHints` shape: resolved in ticket 03 (§4). Still open: the full type-hint → sample table (ticket 10).
-- **Trace size with deep recursion (found in ticket 02).** Every Step stores the full stack, so a 900-deep recursion is ~96 MB of JSON for 2,706 Steps: far over the 20 MB cap, so deep recursion hits `size_limit` before `RecursionError`. Decided (D54): Frames are delta-encoded like the heap; ticket 29.
+- **Trace size with deep recursion: resolved in ticket 29 (D54).** Frames are delta-encoded like the heap, so `f(900)` is about 4 MB of JSON (it was 64 MB with full stacks), under the 20 MB cap. The recursion limit and Trace size still need checking against real Pyodide in the browser (the first item above).
 - The heap walk re-serialises every reachable Heap object on every Step (f(900) with a 2,000-item global list: ~1.7 s on CPython). Fine for now; revisit if the Pyodide timeout tests in ticket 07 fail.
 - Maximum Card size before inner scrolling, and the mobile breakpoint.
 - How the recursion tree is drawn for very wide recursion (e.g. naive Fibonacci at n = 20).

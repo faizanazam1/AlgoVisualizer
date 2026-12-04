@@ -1,5 +1,32 @@
 """Readers for Trace dicts returned by run(). Tests use these instead of reaching into the tracer."""
 
+from algoviz_tracer import run as _run
+
+
+def expand_stacks(trace):
+    """Rebuild full stacks from the deltas, the way TraceStore does on the UI side (D54).
+
+    Returns a copy of the trace in which each Step's `stack` is a list of full Frame dicts,
+    outermost first. Every Frame on a stack must have been delivered by some frameDelta up to
+    that Step, and a frameDelta may only name Frames on its own stack; both are asserted here.
+    """
+    known = {}
+    steps = []
+    for index, step in enumerate(trace["steps"]):
+        assert set(step["frameDelta"]) <= set(step["stack"]), (index, step)
+        known.update(step["frameDelta"])
+        frames = []
+        for fid in step["stack"]:
+            assert fid in known, (index, fid, step)
+            frames.append(known[fid])
+        steps.append({**step, "stack": frames})
+    return {**trace, "steps": steps}
+
+
+def run(code, limits=None):
+    """run() from the tracer, with every Step's stack expanded. Frame and locals tests use this."""
+    return expand_stacks(_run(code, limits))
+
 
 def steps_of(trace, event=None):
     return [s for s in trace["steps"] if event is None or s["event"] == event]

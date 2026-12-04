@@ -1,4 +1,4 @@
-from algoviz_tracer import run
+from trace_helpers import run
 
 
 def test_run_reports_ok_status():

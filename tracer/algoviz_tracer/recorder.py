@@ -21,6 +21,10 @@ Where the design needed a decision, it is noted inline:
   free variables (a nonlocal write from an inner function can change them while it is suspended).
   Other locals can change only while their own Frame runs. Object contents are still checked on
   every Step through the heap delta.
+- A Step stores its stack as Frame ids (`stack`, innermost last). Its `frameDelta` holds only the
+  Frames that are new, or whose line or locals differ from the previous Step (D54). The cache above
+  decides which Frames are re-serialised; the delta is then computed by comparing against the
+  previous Step's Frames, so an unchanged suspended Frame is never sent again.
 """
 
 import dis
@@ -36,6 +40,20 @@ _HIDDEN_CODE_NAMES = frozenset({"<lambda>", "<genexpr>"})
 _NORMAL_EXIT_OPS = frozenset(dis.opmap[name] for name in ("RETURN_VALUE", "RETURN_CONST") if name in dis.opmap)
 _YIELD_OP = dis.opmap["YIELD_VALUE"]
 _UNSET = object()
+
+
+def _frame_delta(previous, frames):
+    """Frames (id -> entry) that are new, or differ from their entry in the previous Step (D54).
+
+    An entry that is the same cached object as before is unchanged, so the identity check
+    skips it without comparing its locals.
+    """
+    delta = {}
+    for fid, entry in frames.items():
+        old = previous.get(fid)
+        if old is not entry and old != entry:
+            delta[fid] = entry
+    return delta
 
 
 def is_shown_code(code):
@@ -92,6 +110,8 @@ class Recorder:
         self._user_globals = None
         self._exc_steps = {}      # id(exception) -> (exception, index of its exception Step)
         self._open_line = None    # (fid, line) of the last Step, if it is a line Step that may merge
+        self._prev = {}           # id -> Frame entry of the last Step committed
+        self._open_base = {}      # the _prev that the open (mergeable) Step's frameDelta is computed against
         self._code_bytes = {}
         self._status = "ok"
         self._error = None
@@ -192,20 +212,21 @@ class Recorder:
             return
         record.last_line = frame.f_lineno
         key = (record.fid, frame.f_lineno)
-        self._commit(self._build("line", record), line_key=key)
+        step, frames = self._build("line", record)
+        self._commit(step, frames, line_key=key)
 
     def _on_exception(self, record, exc):
         if isinstance(exc, GeneratorExit):  # a suspended generator being closed, not an error
             return
         if id(exc) in self._exc_steps:  # the same raise seen again while unwinding
             return
-        step = self._build(
+        step, frames = self._build(
             "exception",
             record,
             exception={"type": type(exc).__name__, "msg": _message(exc), "caught": True},
         )
-        self._commit(step)
-        self._exc_steps[id(exc)] = (exc, len(self.steps) - 1)
+        self._commit(step, frames)
+        self._exc_steps[id(exc)] = (exc, len(self.steps) - 1, frames)
 
     def _on_return(self, record, value):
         frame = record.frame
@@ -217,11 +238,11 @@ class Recorder:
             return
         op = self._opcode_at(frame)
         if op == _YIELD_OP:
-            self._commit(self._build("return", record, return_value=value))
+            self._commit(*self._build("return", record, return_value=value))
             self._pop(record)  # a suspended generator stays registered for its next resume
             return
         if op in _NORMAL_EXIT_OPS:
-            self._commit(self._build("return", record, return_value=value))
+            self._commit(*self._build("return", record, return_value=value))
         self._records.pop(id(frame), None)
         self._pop(record)
 
@@ -236,18 +257,19 @@ class Recorder:
     # Building and committing Steps
 
     def _build(self, event, innermost, return_value=_UNSET, exception=None):
-        stack = self._capture_stack(innermost)
-        step = {"event": event, "line": innermost.frame.f_lineno, "stack": stack}
+        """Returns the Step (without frameDelta, which _commit adds) and the Frames on its stack."""
+        frames = self._capture_stack(innermost)
+        step = {"event": event, "line": innermost.frame.f_lineno, "stack": list(frames)}
         if return_value is not _UNSET:
             step["returnValue"] = self.heap.value(return_value)
         if exception is not None:
             step["exception"] = exception
         step["heapDelta"] = self.heap.flush()
-        return step
+        return step, frames
 
     def _capture_stack(self, innermost):
-        """The shown Frames from the outermost to the innermost, using cached locals where they are still valid."""
-        entries = []
+        """The shown Frames (id -> entry), outermost first, using cached locals where they are still valid."""
+        frames = {}
         for record in self._stack:
             if record is innermost or record.always_fresh or record.entry is None:
                 mark = self.heap.mark()
@@ -260,8 +282,8 @@ class Recorder:
                 record.refs = self.heap.refs_since(mark)
             else:
                 self.heap.add_refs(record.refs)
-            entries.append(record.entry)
-        return entries
+            frames[record.fid] = record.entry
+        return frames
 
     def _frame_entry(self, fid, func, line, mapping):
         return {
@@ -271,52 +293,61 @@ class Recorder:
             "locals": {name: self.heap.value(value) for name, value in visible_items(mapping)},
         }
 
-    def _commit(self, step, line_key=None):
+    def _commit(self, step, frames, line_key=None):
         """The single place where a Step enters the Trace.
 
-        A line Step on the same line and Frame as the previous Step merges into it: the stack
-        is replaced with the latest one, heap changes are merged, and stdout is appended.
+        `frames` is the full stack (id -> entry) the Step records; the Step's frameDelta is
+        computed against the previous Step. A line Step on the same line and Frame as the previous
+        Step merges into it: the stack is replaced with the latest one, the frameDelta is recomputed
+        against the Step before the merged group, heap changes are merged, and stdout is appended.
         """
         text = self.stdout.drain()
         if line_key is not None and line_key == self._open_line:
             merged = self.steps[-1]
             merged["stack"] = step["stack"]
+            merged["frameDelta"] = _frame_delta(self._open_base, frames)
             merged["heapDelta"].update(step["heapDelta"])
             if text:
                 merged["stdoutDelta"] = merged.get("stdoutDelta", "") + text
+            self._prev = frames
             return
+        step["frameDelta"] = _frame_delta(self._prev, frames)
         if text:
             step["stdoutDelta"] = text
         self.steps.append(step)
         self._open_line = line_key
+        self._open_base = self._prev
+        self._prev = frames
 
     def _module_step(self, event, exception=None):
         fid = self._module_fid if self._module_fid is not None else 1
-        stack = [self._frame_entry(fid, "<module>", self._module_line, self._user_globals)]
-        step = {"event": event, "line": self._module_line, "stack": stack}
+        frames = {fid: self._frame_entry(fid, "<module>", self._module_line, self._user_globals)}
+        step = {"event": event, "line": self._module_line, "stack": list(frames)}
         if exception is not None:
             step["exception"] = exception
         else:
             step["returnValue"] = self.heap.value(None)
         step["heapDelta"] = self.heap.flush()
-        return step
+        return step, frames
 
     def _finish_normal(self):
-        self._commit(self._module_step("return"))
+        self._commit(*self._module_step("return"))
 
     def _finish_error(self, exc):
         exception_info = {"type": type(exc).__name__, "msg": _message(exc), "caught": False}
         known = self._exc_steps.get(id(exc))
         if known is None:
             # Not seen by any traced Frame, so record it at module level.
-            self._commit(self._module_step("exception", dict(exception_info)))
+            step, frames = self._module_step("exception", dict(exception_info))
+            self._commit(step, frames)
             index = len(self.steps) - 1
         else:
-            index = known[1]
+            _, index, frames = known
         exc_step = self.steps[index]
         exc_step["exception"]["caught"] = False
         if index != len(self.steps) - 1:
-            # Cleanup Steps (finally blocks) ran after the raise. The uncaught exception must be the final Step.
+            # Cleanup Steps (finally blocks) ran after the raise. The uncaught exception must be the final Step,
+            # with the Frames it had when it was raised.
             self._commit(
                 {
                     "event": "exception",
@@ -324,7 +355,8 @@ class Recorder:
                     "stack": exc_step["stack"],
                     "heapDelta": {},
                     "exception": dict(exc_step["exception"]),
-                }
+                },
+                frames,
             )
         self._status = "error"
         self._error = {"type": exception_info["type"], "msg": exception_info["msg"], "line": exc_step["line"]}

@@ -1,7 +1,6 @@
 """Heap objects: containers, instances, identity and deltas (DESIGN.md sections 3-4; D4-D6, D35-D36)."""
 
-from algoviz_tracer import run
-from trace_helpers import heap_at, heap_ids_changed_at, locals_at_end, prim, ref_id
+from trace_helpers import heap_at, heap_ids_changed_at, locals_at_end, prim, ref_id, run
 
 
 def test_list_set_deque_and_dict_are_heap_objects_with_their_type_tags():

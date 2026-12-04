@@ -1,7 +1,6 @@
 """Value encodings (DESIGN.md section 4, D29)."""
 
-from algoviz_tracer import run
-from trace_helpers import heap_at, locals_at_end, prim, ref_id
+from trace_helpers import heap_at, locals_at_end, prim, ref_id, run
 
 
 def local_values(code):

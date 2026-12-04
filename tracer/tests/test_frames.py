@@ -1,7 +1,6 @@
 """Which Frames are traced and shown (DESIGN.md section 4, D7, D30)."""
 
-from algoviz_tracer import run
-from trace_helpers import funcs_of, innermost, lines_of, steps_of
+from trace_helpers import funcs_of, innermost, lines_of, run, steps_of
 
 
 def all_frame_funcs(trace):
