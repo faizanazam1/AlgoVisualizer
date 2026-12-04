@@ -10,13 +10,34 @@ import {
   graphEdgesOf,
   graphLayoutOf,
   graphStepOf,
+  graphTagBoxes,
   GRAPH_PAD,
   GRAPH_VERTEX_SIZE,
+  SELF_LOOP_MIN,
+  SELF_LOOP_SIZE,
+  selfLoopBox,
+  selfLoopGeometry,
+  type GraphPlace,
+  type TagSide,
 } from './graphLayout'
+import { roomOf, type Box } from './tags'
+import { pathPoints } from '../testing/paths'
 
 const int = (v: number): Value => ({ k: 'prim', v })
 const ref = (id: number): Value => ({ k: 'ref', id })
 const pair = (v: number, w: number): Value => ({ k: 'tuple', items: [int(v), int(w)] })
+
+// An adjacency dict `{key: [neighbours]}` as a Heap, the dict is id 1 and each list is its own object.
+function dictShape(adj: readonly (readonly [number, readonly number[]])[]): Shape {
+  const heap = new Map<number, HeapObj>()
+  heap.set(1, { t: 'dict', entries: adj.map(([key], i): [Value, Value] => [int(key), ref(i + 2)]) })
+  adj.forEach(([, neighbours], i) => heap.set(i + 2, { t: 'list', items: neighbours.map((v) => int(v)) }))
+  return shapeOf(heap, [1])
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+}
 
 // A Shape over the given Heap: its members are every object, and its roots those that no other member refers to.
 function shapeOf(heap: Map<number, HeapObj>, roots: number[]): Shape {
@@ -148,5 +169,81 @@ describe('edgeGeometry: an arrow runs from one circle edge to the other', () => 
     expect(geometry.d).toBe(`M ${r} 0 L ${100 - r} 0`)
     expect(geometry.lx).toBe(50)
     expect(geometry.ly).toBe(0)
+  })
+})
+
+describe('selfLoopGeometry: a loop on the side opposite its tags, inside the layout (ticket 68)', () => {
+  it('a single vertex sits at the centre with its tags above it, so its loop is below and clear of the tags', () => {
+    const tags = roomOf(['node'])
+    const layout = circleLayout(['0'], tags)
+    const place = layout.places[0]
+    const [tag] = graphTagBoxes(place, ['node'])
+    const box = selfLoopBox(place, SELF_LOOP_SIZE)
+    expect(tag.y + tag.height).toBeLessThan(place.y - GRAPH_VERTEX_SIZE / 2)
+    expect(box.y).toBeGreaterThan(place.y)
+    expect(overlaps(box, tag)).toBe(false)
+    expect(box.y + box.height).toBeLessThanOrEqual(layout.size.height)
+  })
+
+  it('the far point, where the weight sits, is r + size from the centre, toward the layout centre, for every side', () => {
+    const r = GRAPH_VERTEX_SIZE / 2
+    const towardCentre: Record<TagSide, [number, number]> = { above: [0, 1], below: [0, -1], left: [1, 0], right: [-1, 0] }
+    for (const side of Object.keys(towardCentre) as TagSide[]) {
+      const place: Pick<GraphPlace, 'x' | 'y' | 'side'> = { x: 100, y: 100, side }
+      const { lx, ly } = selfLoopGeometry(place, SELF_LOOP_SIZE)
+      const [ex, ey] = towardCentre[side]
+      expect(lx, side).toBeCloseTo(100 + ex * (r + SELF_LOOP_SIZE), 1)
+      expect(ly, side).toBeCloseTo(100 + ey * (r + SELF_LOOP_SIZE), 1)
+    }
+  })
+
+  it('the curve leaves the vertex circle and comes back to it, so its ends are on the circle', () => {
+    const r = GRAPH_VERTEX_SIZE / 2
+    const place: Pick<GraphPlace, 'x' | 'y' | 'side'> = { x: 100, y: 100, side: 'right' }
+    const points = pathPoints(selfLoopGeometry(place, SELF_LOOP_SIZE).d)
+    const first = points[0]
+    const last = points[points.length - 1]
+    expect(Math.hypot(first[0] - 100, first[1] - 100)).toBeCloseTo(r, 1)
+    expect(Math.hypot(last[0] - 100, last[1] - 100)).toBeCloseTo(r, 1)
+  })
+
+  it('a loop with nothing in its way keeps its full size', () => {
+    expect(graphLayoutOf('dict', [dictShape([[0, [0]]])]).loops.get('0')).toBe(SELF_LOOP_SIZE)
+  })
+
+  it('a loop whose axis runs into a straight edge shrinks to the minimum size', () => {
+    // Vertex 0 is at the top and its loop points down, straight at vertex 1 below it.
+    expect(graphLayoutOf('dict', [dictShape([[0, [0, 1]], [1, []]])]).loops.get('0')).toBe(SELF_LOOP_MIN)
+  })
+
+  it('a self-loop in a four-cycle keeps its full size: no straight edge runs along its axis', () => {
+    const layout = graphLayoutOf('dict', [dictShape([[0, [0, 1]], [1, [2]], [2, [3]], [3, [0]]])])
+    expect(layout.loops.get('0')).toBe(SELF_LOOP_SIZE)
+    expect(layout.loops.has('1')).toBe(false)
+  })
+
+  it('every loop stays inside the layout box', () => {
+    const adjacencies: [number, number[]][][] = [
+      [[0, [0]]],
+      [[0, [0, 1]], [1, []]],
+      [[0, [0, 1]], [1, [2]], [2, [3]], [3, [0]]],
+    ]
+    for (const adj of adjacencies) {
+      const layout = graphLayoutOf('dict', [dictShape(adj)])
+      for (const place of layout.places) {
+        const size = layout.loops.get(place.id)
+        if (size === undefined) continue
+        const box = selfLoopBox(place, size)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.y).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(layout.size.width)
+        expect(box.y + box.height).toBeLessThanOrEqual(layout.size.height)
+      }
+    }
+  })
+
+  it('an edge from a vertex to itself is not a straight edge: edgeGeometry refuses it', () => {
+    const place = { id: '0', x: 0, y: 0 }
+    expect(() => edgeGeometry(place, place)).toThrow()
   })
 })
