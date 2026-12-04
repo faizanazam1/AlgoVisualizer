@@ -1,0 +1,320 @@
+{
+ "code": "def bump(points, i):\n    x, y = points[i]\n    points[i] = (x, y + 1)\n\n\npoints = [(0, 0), (1, 1), (2, 2)]\nbump(points, 1)\nprint(points)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 1,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 1,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": 2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 7,
+     "locals": {
+      "points": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "bump",
+     "params": [
+      "points",
+      "i"
+     ],
+     "line": 2,
+     "locals": {
+      "points": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "bump",
+     "params": [
+      "points",
+      "i"
+     ],
+     "line": 3,
+     "locals": {
+      "points": {
+       "k": "ref",
+       "id": 1
+      },
+      "i": {
+       "k": "prim",
+       "v": 1
+      },
+      "x": {
+       "k": "prim",
+       "v": 1
+      },
+      "y": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 0
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": 2
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": 2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 8,
+     "locals": {
+      "points": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 8,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "[(0, 0), (1, 2), (2, 2)]\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "bump",
+    "index": "i",
+    "array": "points",
+    "line": 2,
+    "kind": "index"
+   },
+   {
+    "func": "bump",
+    "index": "i",
+    "array": "points",
+    "line": 3,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "bump",
+    "array": "points",
+    "line": 2,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "i"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "bump",
+    "var": "points",
+    "ops": [
+     "subscript"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "<module>",
+    "target": "points",
+    "line": 6,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": [],
+  "anyFunctionCalled": true
+ }
+}

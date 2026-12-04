@@ -3,11 +3,11 @@
 // `grid[r][c]` are the two dimensions of a 2-D Index binding (tracer `dim`): dimension 0 labels the row on the left
 // edge, dimension 1 the column on top (D37). A read is a whole chain (`dp[i-1][j]`) evaluated by the same evaluator as
 // the 1-D reads (labels.ts), so no user code runs again.
-import type { Frame } from '../trace/types'
+import type { Frame, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { indexBindingsOf } from './indexBindings'
 import { evaluateIndex, placeLabel, refIn, type IndexLabel } from './labels'
-import { inGrid, type GridMatrix } from './grid'
+import { inGrid, pairOf, type GridMatrix } from './grid'
 
 export interface GridMarks {
   // Row Labels (dimension 0) and column Labels (dimension 1), as the labels.ts placement puts them.
@@ -26,23 +26,52 @@ export interface GridMarksAt {
 
 const NONE: GridMarksAt = { marks: new Map(), labelled: new Set() }
 
-// The cells of a list of lists changed at this Step: a row object in the Step's heap delta, cell by cell against the
-// Step before (as the 1-D writes, ticket 12). A tuple grid and a dict grid have no writes (their values are immutable
-// or keyed by position).
-function writesOf(store: TraceStore, k: number, grid: GridMatrix): [number, number][] {
-  if (grid.kind !== 'list' || k === 0) return []
+// The cells of a grid written at Step k (ticket 12; ticket 32). Step 0 writes nothing. A cell is written when its value
+// differs from the Step before, or is new, and its container is in the Step's heap delta:
+// - a list of lists: each row object is the container, compared cell by cell with the row's previous version;
+// - a tuple grid: the outer list (`id`) is the container, compared cell by cell with its previous version, since its
+//   tuples are immutable and a changed row is a new tuple;
+// - a dict grid: the dict (`id`) is the container, compared key by key (r, c) with its previous version.
+function writesOf(store: TraceStore, k: number, id: number, grid: GridMatrix): [number, number][] {
+  if (k === 0) return []
   const delta = store.step(k).heapDelta
   const before = store.heapAt(k - 1)
+  const changed = (previous: Value | undefined, value: Value) =>
+    previous === undefined || JSON.stringify(previous) !== JSON.stringify(value)
   const written: [number, number][] = []
-  grid.rowIds.forEach((id, r) => {
-    if (id === null || !(String(id) in delta)) return
-    const prior = before.get(id)
-    if (prior?.t !== 'list') return
-    grid.cells[r].forEach((value, c) => {
-      const previous = prior.items[c]
-      if (previous === undefined || JSON.stringify(previous) !== JSON.stringify(value)) written.push([r, c])
+  if (grid.kind === 'list') {
+    grid.rowIds.forEach((rowId, r) => {
+      if (rowId === null || !(String(rowId) in delta)) return
+      const prior = before.get(rowId)
+      if (prior?.t !== 'list') return
+      grid.cells[r].forEach((value, c) => {
+        if (value !== undefined && changed(prior.items[c], value)) written.push([r, c])
+      })
     })
-  })
+  } else if (grid.kind === 'tuple') {
+    const prior = before.get(id)
+    if (!(String(id) in delta) || prior?.t !== 'list') return written
+    grid.cells.forEach((row, r) => {
+      const previousRow = prior.items[r]
+      row.forEach((value, c) => {
+        const previous = previousRow?.k === 'tuple' ? previousRow.items[c] : undefined
+        if (value !== undefined && changed(previous, value)) written.push([r, c])
+      })
+    })
+  } else {
+    const prior = before.get(id)
+    if (!(String(id) in delta) || prior?.t !== 'dict') return written
+    const previous = new Map<string, Value>()
+    for (const [key, value] of prior.entries) {
+      const pair = pairOf(key)
+      if (pair !== null) previous.set(pair.join(','), value)
+    }
+    grid.cells.forEach((row, r) => {
+      row.forEach((value, c) => {
+        if (value !== undefined && changed(previous.get(`${r},${c}`), value)) written.push([r, c])
+      })
+    })
+  }
   return written
 }
 
@@ -107,7 +136,7 @@ export function gridMarksAt(
       rows: rowLabels.get(id) ?? [],
       cols: colLabels.get(id) ?? [],
       reads: [...(reads.get(id) ?? [])].map((key) => key.split(',').map(Number) as [number, number]),
-      writes: writesOf(store, k, grid),
+      writes: writesOf(store, k, id, grid),
     })
   }
   return { marks, labelled: new Set([...labelled].sort()) }

@@ -171,3 +171,55 @@ describe('ticket 22: the visited overlay (D17, D24)', () => {
     expect(scene.canvas.overlays.map((o) => o.key).sort()).toEqual(['flood::queue', 'flood::seen'])
   })
 })
+
+describe('ticket 32: written cells in tuple and dict grids (ticket 12 rule)', () => {
+  // The Scene at Step k with the Card `key` drawn as a grid (its view is chosen, as the user would).
+  function gridSceneAt(state: AppState, k: number, key: string): Scene {
+    const jumped = reducer(state, { type: 'jumpToStep', index: k })
+    return selectScene(reducer(jumped, { type: 'cardViewChosen', key, view: 'grid' }))
+  }
+
+  it('a list of lists still marks its written cells, and a Step that writes nothing marks none', () => {
+    const state = openTrace(loadFixture('grids_dp_empty'))
+    const last = state.trace!.length - 1
+    expect(gridOf(cardByKey(gridSceneAt(state, last, 'unique_paths::dp').canvas, 'unique_paths::dp')).writes).toEqual([])
+  })
+
+  it('a tuple grid marks only the cell whose tuple is replaced at the Step, and no other cell', () => {
+    const state = openTrace(loadFixture('grids_tuple_writes'))
+    // `points[i] = (x, y + 1)` in bump replaces the tuple at (1, 1); the outer list is in that Step's heap delta.
+    const k = stepWhere(state, (_frame, step) => {
+      const card = gridSceneAt(state, step, '<module>::points').canvas.cards.find((c) => c.key === '<module>::points')
+      return card?.body.kind === 'grid' && card.body.writes.length > 0
+    })
+    expect(Object.keys(state.trace!.step(k).heapDelta)).toEqual(['1'])
+    const grid = gridOf(cardByKey(gridSceneAt(state, k, '<module>::points').canvas, '<module>::points'))
+    expect(grid.writes).toEqual([[1, 1]])
+  })
+
+  it('a tuple grid writes nothing at a Step that does not change the list, and nothing at Step 0', () => {
+    const state = openTrace(loadFixture('grids_tuple_writes'))
+    const last = state.trace!.length - 1
+    expect(gridOf(cardByKey(gridSceneAt(state, last, '<module>::points').canvas, '<module>::points')).writes).toEqual([])
+    // Step 0 is before any grid is bound: no Card drawn there marks a write.
+    const drawn = sceneAt(state, 0).canvas.cards.filter((c) => c.body.kind === 'grid')
+    expect(drawn.every((c) => c.body.kind === 'grid' && c.body.writes.length === 0)).toBe(true)
+  })
+
+  it('a dict grid marks the cell whose key is added at the Step, and nothing else', () => {
+    const state = openTrace(loadFixture('grids_memo'))
+    // `memo[(r, c)] = ...` adds the key (1, 1) in paths(2, 2); the dict's first Step as a grid is its creation (no writes).
+    const k = stepWhere(state, (_frame, step) => {
+      const card = gridSceneAt(state, step, 'paths::memo').canvas.cards.find((c) => c.key === 'paths::memo')
+      return card?.body.kind === 'grid' && card.body.writes.length > 0
+    })
+    const grid = gridOf(cardByKey(gridSceneAt(state, k, 'paths::memo').canvas, 'paths::memo'))
+    expect(grid.writes).toEqual([[1, 1]])
+  })
+
+  it('a dict grid writes nothing at a Step that does not change the dict', () => {
+    const state = openTrace(loadFixture('grids_memo'))
+    const last = state.trace!.length - 1
+    expect(gridOf(cardByKey(gridSceneAt(state, last, 'paths::memo').canvas, 'paths::memo')).writes).toEqual([])
+  })
+})
