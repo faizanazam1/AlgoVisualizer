@@ -1,0 +1,17 @@
+{
+ "code": "print(\"never runs\")\nvalue = (1,\n",
+ "error": {
+  "line": 2,
+  "msg": "'(' was never closed",
+  "type": "SyntaxError"
+ },
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": []
+ },
+ "status": "error",
+ "steps": []
+}

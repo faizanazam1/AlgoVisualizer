@@ -1,0 +1,136 @@
+{
+ "code": "a = b = []\na.append(1)\nb.append(2)\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "ops": [
+     "append"
+    ],
+    "var": "a"
+   },
+   {
+    "func": "<module>",
+    "ops": [
+     "append"
+    ],
+    "var": "b"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {}
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {
+      "a": {
+       "id": 1,
+       "k": "ref"
+      },
+      "b": {
+       "id": 1,
+       "k": "ref"
+      }
+     }
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [],
+     "t": "list"
+    }
+   },
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 3,
+     "locals": {
+      "a": {
+       "id": 1,
+       "k": "ref"
+      },
+      "b": {
+       "id": 1,
+       "k": "ref"
+      }
+     }
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 3,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

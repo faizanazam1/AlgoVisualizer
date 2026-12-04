@@ -131,3 +131,21 @@ def test_input_raises_the_exact_message():
     assert trace["status"] == "error"
     assert trace["error"]["msg"] == "input() isn't supported here: put your values in the code"
     assert trace["error"]["line"] == 1
+
+
+FULL_EMPTY_HINTS = {
+    "indexBindings": [],
+    "usage": [],
+    "magic": [],
+    "entry": [],
+    "anyFunctionCalled": False,
+}
+
+
+def test_error_and_size_traces_carry_the_full_empty_hints_shape():
+    # Every Trace has the same hints keys, whatever its status (the TypeScript Trace type relies on it).
+    assert run("def f(:\n")["hints"] == FULL_EMPTY_HINTS
+    assert run("x = 1\nreturn 5\n")["hints"] == FULL_EMPTY_HINTS
+    too_long = run("x = 1\n" * 301, None)
+    assert too_long["status"] == "code_too_large"
+    assert too_long["hints"] == FULL_EMPTY_HINTS

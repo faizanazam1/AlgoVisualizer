@@ -9,6 +9,7 @@ import functools
 import itertools
 import json
 import math
+import re
 import types
 from collections import deque
 
@@ -73,9 +74,16 @@ def _capped(kind, items, dropped):
     return {"k": kind, "items": items, **_dropped_field(dropped)}
 
 
+_MEMORY_ADDRESS = re.compile(r" at 0x[0-9a-fA-F]+")
+
+
 def _safe_repr(obj):
+    """repr(obj) without the memory address that default reprs carry (e.g. "<generator object g at 0x7f..>").
+
+    The address changes from run to run, so it would make the Trace nondeterministic.
+    """
     try:
-        return repr(obj)
+        return _MEMORY_ADDRESS.sub("", repr(obj))
     except Exception:
         return f"<{type(obj).__name__} object>"
 

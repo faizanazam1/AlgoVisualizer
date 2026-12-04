@@ -141,3 +141,12 @@ def test_set_items_are_serialised_as_values():
     assert {prim(item) for item in items} == {5, "x"}
 
 
+
+
+def test_default_reprs_drop_the_memory_address_so_traces_are_deterministic():
+    # A default repr carries "at 0x..." (the object's address), which changes from run to run.
+    code = "def g():\n    yield 1\nx = g()\ny = object()\n"
+    locals_now = locals_at_end(run(code))
+    assert locals_now["x"] == {"k": "opaque", "repr": "<generator object g>"}
+    assert locals_now["y"] == {"k": "opaque", "repr": "<object object>"}
+    assert locals_at_end(run(code)) == locals_now

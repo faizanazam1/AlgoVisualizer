@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:py": "tracer\\.venv\\Scripts\\python -m pytest tracer",
+    "test:py": "node scripts/python-launcher.mjs -m pytest tracer",
+    "fixtures": "node scripts/fixtures.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

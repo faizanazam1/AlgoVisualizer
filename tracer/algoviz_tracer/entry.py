@@ -9,11 +9,11 @@ import ast
 from algoviz_tracer.limits import Limits
 from algoviz_tracer.recorder import USER_FILENAME, Recorder
 from algoviz_tracer.sandbox import make_user_globals
-from algoviz_tracer.static_facts import static_hints
+from algoviz_tracer.static_facts import _empty_shape, static_hints
 
 
 def _empty_hints():
-    return {"indexBindings": [], "usage": [], "magic": [], "entry": []}
+    return _empty_shape()
 
 
 def _code_too_large(code, limits):

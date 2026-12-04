@@ -1,0 +1,581 @@
+{
+ "code": "count = 3\nratio = 2.5\nname = \"algo\"\nflags = (True, None)\nbig = 2 ** 60\ninfinite = float(\"inf\")\nitems = [1, 2, 3]\nlookup = {\"a\": 1}\nprint(\"count is\", count)\nitems.append(count)\nlookup[\"b\"] = 2\n",
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": [
+   {
+    "func": "<module>",
+    "ops": [
+     "append"
+    ],
+    "var": "items"
+   },
+   {
+    "func": "<module>",
+    "ops": [
+     "subscript"
+    ],
+    "var": "lookup"
+   }
+  ]
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {}
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 2,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 3,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 4,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 5,
+     "locals": {
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 6,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 6,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 7,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "infinite": {
+       "k": "float",
+       "v": "inf"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 7,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "infinite": {
+       "k": "float",
+       "v": "inf"
+      },
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 8,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 9,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "infinite": {
+       "k": "float",
+       "v": "inf"
+      },
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "lookup": {
+       "id": 2,
+       "k": "ref"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {
+    "2": {
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "a"
+       },
+       {
+        "k": "prim",
+        "v": 1
+       }
+      ]
+     ],
+     "t": "dict"
+    }
+   },
+   "line": 9,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 10,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "infinite": {
+       "k": "float",
+       "v": "inf"
+      },
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "lookup": {
+       "id": 2,
+       "k": "ref"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 10,
+   "stack": [
+    1
+   ],
+   "stdoutDelta": "count is 3\n"
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 11,
+     "locals": {
+      "big": {
+       "k": "big",
+       "v": "1152921504606846976"
+      },
+      "count": {
+       "k": "prim",
+       "v": 3
+      },
+      "flags": {
+       "items": [
+        {
+         "k": "prim",
+         "v": true
+        },
+        {
+         "k": "prim",
+         "v": null
+        }
+       ],
+       "k": "tuple"
+      },
+      "infinite": {
+       "k": "float",
+       "v": "inf"
+      },
+      "items": {
+       "id": 1,
+       "k": "ref"
+      },
+      "lookup": {
+       "id": 2,
+       "k": "ref"
+      },
+      "name": {
+       "k": "prim",
+       "v": "algo"
+      },
+      "ratio": {
+       "k": "prim",
+       "v": 2.5
+      }
+     }
+    }
+   },
+   "heapDelta": {
+    "1": {
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ],
+     "t": "list"
+    }
+   },
+   "line": 11,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {
+    "2": {
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": "a"
+       },
+       {
+        "k": "prim",
+        "v": 1
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": "b"
+       },
+       {
+        "k": "prim",
+        "v": 2
+       }
+      ]
+     ],
+     "t": "dict"
+    }
+   },
+   "line": 11,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}

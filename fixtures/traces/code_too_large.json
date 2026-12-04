@@ -1,0 +1,17 @@
+{
+ "code": "# fixture-limits: max_lines=2\nx = 1\ny = 2\n",
+ "error": {
+  "line": 1,
+  "msg": "Code is 3 lines; the limit is 2.",
+  "type": "CodeTooLarge"
+ },
+ "hints": {
+  "anyFunctionCalled": false,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": []
+ },
+ "status": "code_too_large",
+ "steps": []
+}

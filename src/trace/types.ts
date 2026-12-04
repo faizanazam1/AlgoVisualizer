@@ -1,0 +1,85 @@
+// The Trace as the tracer emits it (tracer/algoviz_tracer; DESIGN.md section 4; ticket 05).
+// These types must match what the tracer emits. src/trace/validate.ts checks a parsed Trace against them at runtime,
+// and the golden fixtures in fixtures/traces are checked in src/trace/fixtures.test.ts.
+//
+// JSON facts that matter here:
+// - Maps keyed by integer ids (frameDelta, heapDelta) arrive as objects with string keys ("1", "2").
+//   They are typed as Record<string, ...>; the ids in `stack` and `ref` are numbers.
+// - Optional fields are absent, never null.
+
+export type Prim = number | string | boolean | null
+
+// Immutable values are inline; objects are refs into heapDelta (D29).
+export type Value =
+  | { k: 'prim'; v: Prim; truncated?: number }          // truncated: characters dropped from a long string
+  | { k: 'big'; v: string }                             // int beyond ±2^53, as decimal text
+  | { k: 'float'; v: 'nan' | 'inf' | '-inf' }
+  | { k: 'tuple'; items: Value[]; truncated?: number }  // first 200 items kept; truncated: items dropped
+  | { k: 'frozenset'; items: Value[]; truncated?: number }
+  | { k: 'opaque'; repr: string; truncated?: number }   // bytes, functions, anything unsupported; repr capped at 200 chars
+  | { k: 'ref'; id: number }
+
+export type HeapObj =
+  | { t: 'list' | 'set' | 'deque'; items: Value[]; truncated?: number }
+  | { t: 'dict'; cls?: string; entries: [Value, Value][]; truncated?: number } // cls: "Counter", "defaultdict", ...
+  | { t: 'instance'; cls: string; attrs: Record<string, Value> }
+
+// func: the qualified name without "<locals>" ("<module>", "twoSum", "Solution.twoSum", "outer.inner").
+export interface Frame {
+  id: number
+  func: string
+  line: number
+  locals: Record<string, Value>
+}
+
+export type StepEvent = 'line' | 'return' | 'exception'
+
+export interface Step {
+  event: StepEvent
+  line: number
+  stack: number[]                          // Frame ids, innermost last
+  frameDelta: Record<string, Frame>        // only Frames new or changed since the previous Step (D54)
+  heapDelta: Record<string, HeapObj>       // only heap objects changed since the previous Step
+  returnValue?: Value
+  exception?: { type: string; msg: string; caught: boolean }
+  stdoutDelta?: string
+  truncated?: true                         // some heapDelta objects were dropped by the per-Step cap (DESIGN.md section 9)
+}
+
+// 'timeout' is set by the worker's watchdog (ticket 07), not by the tracer.
+export type TraceStatus = 'ok' | 'error' | 'step_limit' | 'timeout' | 'size_limit' | 'code_too_large'
+
+export interface TraceError {
+  type: string
+  msg: string
+  line: number
+}
+
+// Facts from one AST pass over the user's code (ticket 03; ADR-0003). Never interpretations.
+export interface StaticHints {
+  indexBindings: {
+    func: string
+    index: string
+    array: string
+    line: number
+    kind: 'index' | 'slice'
+    dim?: number
+  }[]
+  usage: { func: string; var: string; ops: string[] }[]
+  magic: { var: string; view: string; line: number }[]
+  entry: {
+    func: string
+    cls?: string
+    params: { name: string; hint?: string }[]
+    line: number
+  }[]
+  anyFunctionCalled: boolean
+}
+
+export interface Trace {
+  code: string
+  steps: Step[]
+  status: TraceStatus
+  error?: TraceError
+  hints: StaticHints
+}

@@ -1,0 +1,187 @@
+{
+ "code": "def parse(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n\n\nvalue = parse(\"x\")\n",
+ "hints": {
+  "anyFunctionCalled": true,
+  "entry": [],
+  "indexBindings": [],
+  "magic": [],
+  "usage": []
+ },
+ "status": "ok",
+ "steps": [
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 1,
+     "locals": {}
+    }
+   },
+   "heapDelta": {},
+   "line": 1,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {}
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "stack": [
+    1
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "parse",
+     "id": 2,
+     "line": 2,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 2,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "parse",
+     "id": 2,
+     "line": 3,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "exception",
+   "exception": {
+    "caught": true,
+    "msg": "invalid literal for int() with base 10: 'x'",
+    "type": "ValueError"
+   },
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 3,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "parse",
+     "id": 2,
+     "line": 4,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 4,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "line",
+   "frameDelta": {
+    "2": {
+     "func": "parse",
+     "id": 2,
+     "line": 5,
+     "locals": {
+      "text": {
+       "k": "prim",
+       "v": "x"
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 5,
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {},
+   "heapDelta": {},
+   "line": 5,
+   "returnValue": {
+    "k": "prim",
+    "v": -1
+   },
+   "stack": [
+    1,
+    2
+   ]
+  },
+  {
+   "event": "return",
+   "frameDelta": {
+    "1": {
+     "func": "<module>",
+     "id": 1,
+     "line": 8,
+     "locals": {
+      "value": {
+       "k": "prim",
+       "v": -1
+      }
+     }
+    }
+   },
+   "heapDelta": {},
+   "line": 8,
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "stack": [
+    1
+   ]
+  }
+ ]
+}
