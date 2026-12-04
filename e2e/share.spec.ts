@@ -1,7 +1,7 @@
 // Share links (ticket 26; DESIGN.md section 11; D49), in the real page with Pyodide: the Share button writes the
 // link into the address bar, opening the link runs the code and lands on the saved Step with the saved View, and a
 // cut-off link shows a message and loads nothing.
-import type { Page } from '@playwright/test'
+import type { BrowserContext, Page } from '@playwright/test'
 import { expect, openRunner, test } from './fixtures'
 
 const PROGRAM = [
@@ -65,4 +65,52 @@ test('a cut-off share link shows a message and loads nothing', async ({ page, co
   await expect(recipient.getByTestId('step-label')).toHaveText('No Steps')
   await expect(recipient.locator('.cm-content')).not.toContainText('stack.pop()')
   await recipient.close()
+})
+
+// The hash of a link to PROGRAM at Step 5, made by the Share button in a page of its own (as the tests above do).
+async function programLinkHash(context: BrowserContext): Promise<string> {
+  const author = await context.newPage()
+  await runProgram(author)
+  await author.getByRole('heading', { name: 'AlgoVisualizer' }).click()
+  for (let i = 0; i < 4; i++) await author.keyboard.press('ArrowRight')
+  await expect(author.getByTestId('step-label')).toHaveText(/^Step 5 of \d+$/)
+  await author.getByTestId('share').click()
+  await expect(author).toHaveURL(/#s=/)
+  const hash = new URL(author.url()).hash
+  await author.close()
+  return hash
+}
+
+test('a share link pasted into an open tab opens its code and Step without a reload', async ({ page, context }) => {
+  const PROGRAM_LINK = await programLinkHash(context)
+  await openRunner(page)
+  await page.getByTestId('run').click()
+  await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
+  await expect(page.locator('.cm-content')).not.toContainText('stack.pop()')
+
+  // Only the hash changes, so the page is not reloaded; the app opens the link itself.
+  await page.evaluate(`location.hash = ${JSON.stringify(PROGRAM_LINK)}`)
+  await expect(page.locator('.cm-content')).toContainText('stack.pop()')
+  await expect(page.getByTestId('step-label')).toHaveText(/^Step 5 of \d+$/)
+})
+
+test('a share link pasted over edited code keeps the code when the user declines', async ({ page, context }) => {
+  const PROGRAM_LINK = await programLinkHash(context)
+  await openRunner(page)
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('Control+A')
+  await page.keyboard.insertText('print("my edits")\n')
+  await expect(page.locator('.cm-content')).toContainText('print("my edits")')
+
+  const asked = page.waitForEvent('dialog')
+  const pasted = page.evaluate(`location.hash = ${JSON.stringify(PROGRAM_LINK)}`)
+  const dialog = await asked
+  // The same confirmation as the gallery's (Gallery.tsx DISCARD_MESSAGE); the e2e project cannot import .tsx.
+  expect(dialog.message()).toBe('Replace your code with this example? Your edits will be lost.')
+  await dialog.dismiss()
+  await pasted
+
+  await expect(page.locator('.cm-content')).toContainText('print("my edits")')
+  await expect(page.locator('.cm-content')).not.toContainText('stack.pop()')
+  await expect(page.getByTestId('step-label')).toHaveText('No Steps')
 })
