@@ -260,3 +260,20 @@ describe('Scene: output', () => {
     expect(scene(at(state, 6)).stdout).toBe('line 0\nline 1\nline 2\n[output truncated]')
   })
 })
+
+describe('Scene: tracing stopped (ticket 47)', () => {
+  it('shows the TracingStopped banner from the notice, at every Step', () => {
+    const state = openTrace(loadFixture('recursion_caught_lambda'))
+    const banner = {
+      kind: 'tracing_stopped',
+      tone: 'warning',
+      text: 'Recording stopped at line 3 after a RecursionError was caught. The code after it ran, but no more Steps were recorded.',
+    }
+    expect(scene(state).banners).toEqual([banner])
+    expect(scene(at(state, 0)).banners).toEqual([banner])
+  })
+
+  it('shows no tracing-stopped banner for a Trace without a notice', () => {
+    expect(scene(openTrace(loadFixture('caught_exception'))).banners.some((b) => b.kind === 'tracing_stopped')).toBe(false)
+  })
+})

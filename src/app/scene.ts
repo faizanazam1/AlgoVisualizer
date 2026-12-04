@@ -36,6 +36,7 @@ export type BannerKind =
   | 'placeholder'
   | 'share_error'
   | 'long_share_link'
+  | 'tracing_stopped'
 
 export interface Banner {
   kind: BannerKind
@@ -183,6 +184,13 @@ export function selectScene(state: AppState): Scene {
     } else if (trace.trace.status === 'size_limit') {
       banners.push({ kind: 'size_limit', tone: 'warning', text: error.msg })
     }
+  }
+  if (trace?.trace.notice) {
+    banners.push({
+      kind: 'tracing_stopped',
+      tone: 'warning',
+      text: `Recording stopped at line ${trace.trace.notice.line} after a RecursionError was caught. The code after it ran, but no more Steps were recorded.`,
+    })
   }
   if (stale) banners.push({ kind: 'stale', tone: 'info', text: 'Code changed. Run again to see the new Trace.' })
   if (state.shareLinkRejected) banners.push({ kind: 'share_error', tone: 'error', text: SHARE_ERROR_MESSAGE })
