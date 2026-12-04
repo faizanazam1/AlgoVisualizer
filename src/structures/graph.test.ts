@@ -51,6 +51,27 @@ const GRAPH_FIXTURES: Record<string, Record<string, Tier | null>> = {
   graphs_shared_child: {
     'build::shared': 'runtime',
   },
+  // Gallery 17 to 19 (ticket 63): the BFS and Kahn programs' `graph = defaultdict(list)` is named `graph`; the clone
+  // program's original and clone are node graphs, and its `clones` dict and `queue` are not graphs.
+  gallery_shortest_path_bfs: {
+    '<module>::edges': null,
+    'shortest_path::graph': 'name',
+    'shortest_path::dist': null,
+    'shortest_path::queue': null,
+  },
+  gallery_course_schedule: {
+    '<module>::prerequisites': null,
+    'find_order::graph': 'name',
+    'find_order::indegree': null,
+    'find_order::queue': null,
+    'find_order::order': null,
+  },
+  gallery_clone_graph: {
+    '<module>::a': 'runtime',
+    '<module>::clone': 'runtime',
+    'clone_graph::clones': null,
+    'clone_graph::queue': null,
+  },
   // A global adjacency dict named `graph`, indexed by the BFS (ticket 56): the module's dict is the graph, by name.
   labels_global_graph: {
     '<module>::graph': 'name',

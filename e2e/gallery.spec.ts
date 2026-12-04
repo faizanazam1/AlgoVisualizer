@@ -44,7 +44,7 @@ test('the Examples box shows the loaded example, "Your code" once edited, and re
   const box = page.getByTestId('gallery')
   const shown = box.locator('option:checked')
   await expect(shown).toHaveText('Your code')
-  await expect(box.locator('optgroup')).toHaveCount(7)
+  await expect(box.locator('optgroup')).toHaveCount(8)
 
   await box.selectOption('gallery_two_sum_ii')
   await expect(page.getByTestId('step-label')).toHaveText('Step 1 of 20')

@@ -1,0 +1,4772 @@
+{
+ "code": "# gallery: 18 | Course Schedule | Topological sort | Graphs\n# Watch indegree: a course joins the queue when its last prerequisite is taken, and order records that sequence.\nfrom collections import defaultdict, deque\n\n\ndef find_order(num_courses, prerequisites):\n    graph = defaultdict(list)\n    indegree = [0] * num_courses\n    for course, prereq in prerequisites:\n        graph[prereq].append(course)\n        indegree[course] += 1\n    queue = deque(c for c in range(num_courses) if indegree[c] == 0)\n    order = []\n    while queue:\n        course = queue.popleft()\n        order.append(course)\n        for nxt in graph[course]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                queue.append(nxt)\n    return order\n\n\nprerequisites = [(1, 0), (2, 1), (3, 0), (4, 5), (5, 3)]\nprint(find_order(6, prerequisites))\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 6,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 24,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 24,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 25,
+   "stack": [
+    1
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "list",
+     "items": [
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 1
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 2
+        },
+        {
+         "k": "prim",
+         "v": 1
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 3
+        },
+        {
+         "k": "prim",
+         "v": 0
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 4
+        },
+        {
+         "k": "prim",
+         "v": 5
+        }
+       ]
+      },
+      {
+       "k": "tuple",
+       "items": [
+        {
+         "k": "prim",
+         "v": 5
+        },
+        {
+         "k": "prim",
+         "v": 3
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 25,
+     "locals": {
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 7,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 7,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 8,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [],
+     "cls": "defaultdict"
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 8,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 10,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 11,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 10,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 1
+       },
+       {
+        "k": "ref",
+        "id": 5
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "5": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 11,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 10,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 11,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 0
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 10,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 1
+       },
+       {
+        "k": "ref",
+        "id": 5
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 5
+       },
+       {
+        "k": "ref",
+        "id": 6
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "6": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 11,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 10,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 10,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 1
+       },
+       {
+        "k": "ref",
+        "id": 5
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 5
+       },
+       {
+        "k": "ref",
+        "id": 6
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 3
+       },
+       {
+        "k": "ref",
+        "id": 7
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "7": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 11,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 9,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 12,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 13,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 18,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 19,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 20,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 1
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 18,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 19,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 20,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 0
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 3
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 18,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 1
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 19,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 20,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 1
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 2
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 18,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 19,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 20,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 3
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 1
+       },
+       {
+        "k": "ref",
+        "id": 5
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 5
+       },
+       {
+        "k": "ref",
+        "id": 6
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 3
+       },
+       {
+        "k": "ref",
+        "id": 7
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 2
+       },
+       {
+        "k": "ref",
+        "id": 10
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "10": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 2
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 5
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 5
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 18,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 19,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 0
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 19,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 20,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": [
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 15,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 15,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 5
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "8": {
+     "t": "deque",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 16,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "9": {
+     "t": "list",
+     "items": [
+      {
+       "k": "prim",
+       "v": 0
+      },
+      {
+       "k": "prim",
+       "v": 1
+      },
+      {
+       "k": "prim",
+       "v": 3
+      },
+      {
+       "k": "prim",
+       "v": 2
+      },
+      {
+       "k": "prim",
+       "v": 5
+      },
+      {
+       "k": "prim",
+       "v": 4
+      }
+     ]
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 17,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 14,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "dict",
+     "entries": [
+      [
+       {
+        "k": "prim",
+        "v": 0
+       },
+       {
+        "k": "ref",
+        "id": 4
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 1
+       },
+       {
+        "k": "ref",
+        "id": 5
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 5
+       },
+       {
+        "k": "ref",
+        "id": 6
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 3
+       },
+       {
+        "k": "ref",
+        "id": 7
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 2
+       },
+       {
+        "k": "ref",
+        "id": 10
+       }
+      ],
+      [
+       {
+        "k": "prim",
+        "v": 4
+       },
+       {
+        "k": "ref",
+        "id": 11
+       }
+      ]
+     ],
+     "cls": "defaultdict"
+    },
+    "11": {
+     "t": "list",
+     "items": []
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 14,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "find_order",
+     "params": [
+      "num_courses",
+      "prerequisites"
+     ],
+     "line": 21,
+     "locals": {
+      "num_courses": {
+       "k": "prim",
+       "v": 6
+      },
+      "prerequisites": {
+       "k": "ref",
+       "id": 1
+      },
+      "graph": {
+       "k": "ref",
+       "id": 2
+      },
+      "course": {
+       "k": "prim",
+       "v": 4
+      },
+      "prereq": {
+       "k": "prim",
+       "v": 3
+      },
+      "queue": {
+       "k": "ref",
+       "id": 8
+      },
+      "order": {
+       "k": "ref",
+       "id": 9
+      },
+      "nxt": {
+       "k": "prim",
+       "v": 4
+      },
+      "indegree": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 21,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "ref",
+    "id": 9
+   },
+   "heapDelta": {},
+   "frameDelta": {}
+  },
+  {
+   "event": "return",
+   "line": 25,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "[0, 1, 3, 2, 5, 4]\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [
+   {
+    "func": "find_order",
+    "index": "prereq",
+    "array": "graph",
+    "line": 10,
+    "kind": "index"
+   },
+   {
+    "func": "find_order",
+    "index": "course",
+    "array": "indegree",
+    "line": 11,
+    "kind": "index"
+   },
+   {
+    "func": "find_order",
+    "index": "c",
+    "array": "indegree",
+    "line": 12,
+    "kind": "index"
+   },
+   {
+    "func": "find_order",
+    "index": "course",
+    "array": "graph",
+    "line": 17,
+    "kind": "index"
+   },
+   {
+    "func": "find_order",
+    "index": "nxt",
+    "array": "indegree",
+    "line": 18,
+    "kind": "index"
+   },
+   {
+    "func": "find_order",
+    "index": "nxt",
+    "array": "indegree",
+    "line": 19,
+    "kind": "index"
+   }
+  ],
+  "subscripts": [
+   {
+    "func": "find_order",
+    "array": "graph",
+    "line": 10,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "prereq"
+    }
+   },
+   {
+    "func": "find_order",
+    "array": "indegree",
+    "line": 12,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "c"
+    }
+   },
+   {
+    "func": "find_order",
+    "array": "graph",
+    "line": 17,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "course"
+    }
+   },
+   {
+    "func": "find_order",
+    "array": "indegree",
+    "line": 19,
+    "kind": "index",
+    "index": {
+     "k": "name",
+     "id": "nxt"
+    }
+   }
+  ],
+  "usage": [
+   {
+    "func": "find_order",
+    "var": "graph",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "find_order",
+    "var": "indegree",
+    "ops": [
+     "subscript"
+    ]
+   },
+   {
+    "func": "find_order",
+    "var": "queue",
+    "ops": [
+     "popleft",
+     "append"
+    ]
+   },
+   {
+    "func": "find_order",
+    "var": "order",
+    "ops": [
+     "append"
+    ]
+   }
+  ],
+  "assignments": [
+   {
+    "func": "find_order",
+    "target": "graph",
+    "line": 7,
+    "names": [
+     "list"
+    ]
+   },
+   {
+    "func": "find_order",
+    "target": "indegree",
+    "line": 8,
+    "names": [
+     "num_courses"
+    ]
+   },
+   {
+    "func": "find_order",
+    "target": "queue",
+    "line": 12,
+    "names": [
+     "c",
+     "num_courses"
+    ]
+   },
+   {
+    "func": "find_order",
+    "target": "order",
+    "line": 13,
+    "names": []
+   },
+   {
+    "func": "find_order",
+    "target": "course",
+    "line": 15,
+    "names": []
+   },
+   {
+    "func": "<module>",
+    "target": "prerequisites",
+    "line": 24,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "entry": []
+ }
+}

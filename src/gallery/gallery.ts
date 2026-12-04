@@ -17,6 +17,7 @@ export const GROUPS = [
   'Stacks & queues',
   'Linked lists',
   'Trees',
+  'Graphs',
   'Heaps & sorting',
   'DP & grids',
   'Recursion',
