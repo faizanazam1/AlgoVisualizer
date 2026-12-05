@@ -261,13 +261,15 @@ export function selectScene(state: AppState): Scene {
 
   const offered = offeredEntries(trace, state.code)
   const busyLabel = state.runner.phase === 'running' ? 'Running…' : 'Waiting for Python…'
+  const loading = state.runner.phase === 'loading-pyodide' || state.runner.phase === 'loading-tracer'
   return {
     editor: { marks, replacement: state.codeReplacement },
     status: statusLabel(state.runner),
-    loading: state.runner.phase === 'loading-pyodide' || state.runner.phase === 'loading-tracer',
+    loading,
     run: {
       enabled: limit === null && placeholder === null && !state.busy,
-      label: state.busy ? busyLabel : 'Run',
+      // The header shows no Python status (ticket 75, D102), so Run says when Python is still loading.
+      label: state.busy ? busyLabel : loading ? 'Loading Python…' : 'Run',
     },
     banners,
     stale,

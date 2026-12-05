@@ -142,7 +142,10 @@ describe('Scene: banners', () => {
 
 describe('Scene: the Run button', () => {
   it('is enabled when idle, and labelled while a run waits for Python or is running', () => {
-    expect(scene(initialState()).run).toEqual({ enabled: true, label: 'Run' })
+    expect(scene({ ...initialState(), runner: { phase: 'ready', steps: 0 } }).run).toEqual({ enabled: true, label: 'Run' })
+    // While Python loads Run says so, since the header shows no status (ticket 75, D102); a click still queues the run.
+    expect(scene(initialState()).run).toEqual({ enabled: true, label: 'Loading Python…' })
+    expect(scene({ ...initialState(), runner: { phase: 'loading-tracer', steps: 0 } }).run).toEqual({ enabled: true, label: 'Loading Python…' })
     const busy = reducer(initialState(), { type: 'runRequested' })
     expect(scene(busy).run).toEqual({ enabled: false, label: 'Waiting for Python…' })
     expect(scene({ ...busy, runner: { phase: 'running', steps: 300 } }).run).toEqual({

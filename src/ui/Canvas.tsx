@@ -155,7 +155,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
             aria-label={card.pinned ? 'Unpin' : 'Pin'}
             title={card.pinned ? 'Unpin this Card' : 'Pin this Card to the top'}
             onClick={() => dispatch({ type: 'cardPinToggled', key: card.key })}
-            className={`${ICON} h-8 w-8 ${card.pinned ? 'text-accent hover:text-sky-300' : ''}`}
+            className={`${ICON} h-8 w-8 ${card.pinned ? 'text-sky-400 hover:text-sky-300' : ''}`}
           >
             {card.pinned ? <Pin aria-hidden="true" size={15} fill="currentColor" /> : <Pin aria-hidden="true" size={15} />}
           </button>
@@ -230,7 +230,7 @@ export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Di
         <div className="grid min-h-56 place-items-center rounded-2xl border border-dashed border-line bg-panel/50 px-6 text-center">
           <div>
             <p className="text-sm font-medium text-neutral-300">Structures appear here as the code builds them.</p>
-            <p className="mt-1 text-xs text-neutral-500">Run the code, then step through it with the controls above or the arrow keys.</p>
+            <p className="mt-1 text-xs text-neutral-500">Run the code, then step through it with the step bar or the arrow keys.</p>
           </div>
         </div>
       </div>

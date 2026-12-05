@@ -4,7 +4,7 @@
    applies: the `dark` class is set on <html> in index.html. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens (ticket 58). Surfaces step up from the page to panels to raised controls; one sky-blue accent marks what
+/* Design tokens (ticket 58). Surfaces step up from the page to panels to raised controls; one blue accent (darkened by ticket 72, D99) marks what
    is current (the line, the selected Frame, the scrubber, Play and Run). The meaning colours of the drawings (read, write,
    band, sorted, visited) stay as the Views set them (D18). */
 @theme {
@@ -16,9 +16,10 @@
   --color-raised: #1a1a1e;
   --color-line: #27272a;
   --color-line-soft: #1e1e22;
-  --color-accent: #38bdf8;
-  --color-accent-strong: #0ea5e9;
-  --color-accent-ink: #04121c;
+  --color-accent: #0277b6;
+  --color-accent-strong: #035f94;
+  --color-accent-hover: #0284c7;
+  --color-accent-ink: #ffffff;
 }
 
 :root {
@@ -93,7 +94,7 @@ body {
   height: 16px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(56 189 248 / 0.3);
+  box-shadow: 0 0 0 4px rgb(2 119 182 / 0.45);
 }
 .algoviz-scrubber::-moz-range-thumb {
   width: 16px;
@@ -101,7 +102,7 @@ body {
   border: 0;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 0 4px rgb(56 189 248 / 0.3);
+  box-shadow: 0 0 0 4px rgb(2 119 182 / 0.45);
 }
 .algoviz-scrubber:focus-visible {
   outline: 2px solid var(--color-accent);

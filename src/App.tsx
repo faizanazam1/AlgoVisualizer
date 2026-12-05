@@ -1,10 +1,10 @@
-// The page (DESIGN.md section 10; D26, D45, D79–D81; ticket 58). A header bar, then two columns from the lg breakpoint
-// (1024 px): on the left Run and the Examples box, the code panel, the call stack and Output, kept in view while the right
-// column scrolls; on the right the step bar with the Value strip (kept at the top), the Cards, the recursion tree and the
-// legend (ticket 62).
+// The page (DESIGN.md section 10; D26, D45, D79–D81, D101; tickets 58 and 74). A header bar, then two columns from the lg
+// breakpoint (1024 px): on the left Run and the Examples box, the code panel, Output and the step bar (kept at the bottom of
+// the column), kept in view while the right column scrolls; on the right the call stack with the Value strip (kept at the
+// top), the Cards, the recursion tree and the legend (ticket 62).
 // "Hide code" hides the code panel, and on a desktop narrows the left column so the Cards get the room. Below lg the
-// columns stack (code, visualization, call stack, Output); below md (768 px) the step bar is fixed to the bottom and a
-// swipe steps (ticket 28).
+// columns stack (code, step bar, visualization, Output); below md (768 px) the step bar is fixed to the bottom and a swipe
+// steps (ticket 28).
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { DEFAULT_CODE } from './app/store'
@@ -78,16 +78,10 @@ export default function App({ runner }: { runner: PythonRunner }) {
             <h1 className="text-[15px] font-semibold tracking-tight">AlgoVisualizer</h1>
           </div>
           <div className="flex-1" />
-          <div className="flex h-8 items-center gap-2 rounded-full border border-line px-3">
-            {scene.loading ? (
-              <progress aria-label="Loading Python" className="h-1.5 w-16 accent-sky-400" />
-            ) : (
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153)]" />
-            )}
-            <p data-testid="python-status" role="status" className={`text-xs ${scene.loading ? 'text-neutral-200' : 'text-neutral-400'}`}>
-              {scene.status}
-            </p>
-          </div>
+          {/* The Python status is read out but not shown (ticket 75, D102); while Python loads, Run says so. */}
+          <p data-testid="python-status" role="status" className="sr-only">
+            {scene.status}
+          </p>
           <button
             type="button"
             data-testid="code-toggle"
@@ -107,7 +101,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
         <Banners banners={scene.banners} />
         <div
           className={`grid grid-cols-[minmax(0,1fr)] gap-5 ${
-            codeOpen ? 'lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)]' : 'lg:grid-cols-[18.5rem_minmax(0,1fr)]'
+            codeOpen ? 'lg:grid-cols-[minmax(0,36fr)_minmax(0,64fr)]' : 'lg:grid-cols-[20rem_minmax(0,1fr)]'
           }`}
         >
           {/* The left column. Below lg it dissolves (display: contents) so its parts can sit before and after the
@@ -123,7 +117,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
               <div id="code-panel" className={`flex min-w-0 flex-col gap-3 ${codeOpen ? '' : 'hidden'}`}>
                 {scene.callStub && <CallStubNotice stub={scene.callStub} dispatch={dispatch} />}
                 <div
-                  className={`${PANEL} overflow-hidden lg:[--algoviz-editor-height:clamp(16rem,calc(100vh_-_31rem),40rem)]`}
+                  className={`${PANEL} overflow-hidden lg:[--algoviz-editor-height:clamp(14rem,calc(100vh_-_34rem),40rem)]`}
                   aria-label="Code"
                   role="group"
                 >
@@ -149,14 +143,20 @@ export default function App({ runner }: { runner: PythonRunner }) {
                 </div>
               </div>
             </section>
-            <CallStack rows={scene.callStack} dispatch={dispatch} className="shrink-0 max-lg:order-3" />
             <Output text={scene.stdout} className="shrink-0 max-lg:order-4" />
+            {/* The step bar (ticket 74): under Output on a desktop, kept at the bottom of the left column; at the top of
+                the visualization below lg; fixed to the bottom on a phone. */}
+            <div
+              className={`${PANEL} z-20 shrink-0 max-lg:order-2 md:max-lg:sticky md:max-lg:top-[72px] md:shadow-[0_12px_24px_-12px_rgb(0_0_0/0.8)] lg:sticky lg:bottom-0 lg:shadow-[0_-12px_24px_-12px_rgb(0_0_0/0.8)] max-md:contents`}
+            >
+              <Controls scene={scene} dispatch={dispatch} />
+            </div>
           </div>
 
-          <section ref={visualization} aria-label="Visualization" className="flex min-w-0 scroll-mt-[72px] flex-col gap-4 max-lg:order-2">
-            <div className={`${PANEL} z-20 md:sticky ${STICKY_TOP} md:shadow-[0_12px_24px_-12px_rgb(0_0_0/0.8)]`}>
-              <Controls scene={scene} dispatch={dispatch} />
-              <div className="border-line-soft md:border-t">
+          <section ref={visualization} aria-label="Visualization" className="flex min-w-0 scroll-mt-[72px] flex-col gap-4 max-lg:order-3">
+            <div className={`${PANEL} z-10 lg:sticky ${STICKY_TOP} lg:shadow-[0_12px_24px_-12px_rgb(0_0_0/0.8)]`}>
+              <CallStack rows={scene.callStack} dispatch={dispatch} />
+              <div className="border-t border-line-soft">
                 <ValueStrip values={scene.values} />
               </div>
             </div>

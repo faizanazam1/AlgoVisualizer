@@ -1,6 +1,6 @@
 // Banners, the Value strip, the call stack and the output panel (DESIGN.md sections 5 and 10; tickets 08 and 58).
 // Each draws its part of the Scene and nothing else.
-import type { Dispatch } from 'react'
+import { useEffect, useRef, type Dispatch } from 'react'
 import { AlertTriangle, Info, XCircle } from 'lucide-react'
 import type { Banner, CallStubScene, Scene } from '../app/scene'
 import type { Action } from '../app/store'
@@ -46,8 +46,8 @@ function PanelHeading({ title, count }: { title: string; count?: string }) {
   )
 }
 
-// The Value strip: the Selected Frame's plain values as small name = value chips (ticket 58). It sits in the step bar's
-// panel, so it has no border of its own.
+// The Value strip: the Selected Frame's plain values as small name = value chips (ticket 58). It sits under the call stack
+// in one panel (ticket 74), so it has no border of its own.
 export function ValueStrip({ values }: { values: Scene['values'] }) {
   const empty = values.items.length === 0 && values.objects.onCanvas.length === 0 && values.objects.hidden.length === 0
   return (
@@ -85,49 +85,72 @@ export function ValueStrip({ values }: { values: Scene['values'] }) {
   )
 }
 
-// The call stack (ticket 18). A row selects its Frame when clicked, and previews its Labels while the pointer or focus is on
-// it (D61). The Selected Frame is marked with aria-current. Rows are listed innermost first, with their depth.
+// The call stack (ticket 18), at the top of the visualization above the Value strip (ticket 74, D101): one wrapping row of
+// Frame chips from the outermost call to the innermost, each with its depth; deep stacks scroll inside the row. A chip
+// selects its Frame when clicked, and previews its Labels while the pointer or focus is on it (D61). The Selected Frame is
+// marked with aria-current. `rows` come innermost first.
 export function CallStack({ rows, dispatch, className = '' }: { rows: Scene['callStack']; dispatch: Dispatch<Action>; className?: string }) {
+  const outermostFirst = rows.map((row, i) => ({ row, depth: rows.length - 1 - i })).reverse()
+  // A deep stack scrolls inside its row: keep the Selected Frame's chip in view (scrolling the row only, not the page).
+  const list = useRef<HTMLOListElement>(null)
+  const selected = rows.find((row) => row.selected)?.frameId
+  useEffect(() => {
+    const ol = list.current
+    const chip = ol?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!ol || !chip) return
+    const top = chip.offsetTop - ol.offsetTop
+    if (top < ol.scrollTop || top + chip.offsetHeight > ol.scrollTop + ol.clientHeight) ol.scrollTop = top
+  }, [selected, rows.length])
   return (
-    <section aria-label="Call stack" className={`${PANEL} min-w-0 overflow-hidden ${className}`}>
-      <PanelHeading title="Call stack" count={rows.length > 0 ? `${rows.length} ${rows.length === 1 ? 'frame' : 'frames'}` : undefined} />
-      <ol data-testid="call-stack" className="flex max-h-72 flex-col gap-0.5 overflow-auto p-2 font-mono text-[12.5px]">
-        {rows.map((row, i) => (
-          <li
-            key={row.frameId}
-            data-testid="call-row"
-            data-previewed={row.previewed ? 'true' : undefined}
-            aria-current={row.selected ? 'true' : undefined}
-            className={row.selected ? 'text-neutral-50' : 'text-neutral-400'}
-          >
-            <button
-              type="button"
-              data-testid="call-select"
-              onClick={() => dispatch({ type: 'frameSelected', id: row.frameId })}
-              onMouseEnter={() => dispatch({ type: 'frameHovered', id: row.frameId })}
-              onMouseLeave={() => dispatch({ type: 'frameHovered', id: null })}
-              onFocus={() => dispatch({ type: 'frameHovered', id: row.frameId })}
-              onBlur={() => dispatch({ type: 'frameHovered', id: null })}
-              className={`flex w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
-                row.selected ? 'bg-accent/12 ring-1 ring-accent/40' : 'hover:bg-neutral-800/70'
-              }`}
+    <section aria-label="Call stack" className={`flex min-h-12 min-w-0 items-start gap-x-3 px-4 py-2.5 ${className}`}>
+      <h2 className={`${PANEL_HEADING} flex h-7 shrink-0 items-center gap-2`}>
+        Call stack
+        {rows.length > 0 && (
+          <span className="font-normal normal-case tracking-normal text-neutral-500">
+            {rows.length} {rows.length === 1 ? 'frame' : 'frames'}
+          </span>
+        )}
+      </h2>
+      {rows.length === 0 ? (
+        <p className="flex h-7 items-center text-sm text-neutral-500">Not running.</p>
+      ) : (
+        <ol ref={list} data-testid="call-stack" className="flex max-h-[3.875rem] min-w-0 flex-1 flex-wrap items-center gap-1.5 overflow-y-auto font-mono text-[12.5px]">
+          {outermostFirst.map(({ row, depth }) => (
+            <li
+              key={row.frameId}
+              data-testid="call-row"
+              data-previewed={row.previewed ? 'true' : undefined}
+              aria-current={row.selected ? 'true' : undefined}
+              className={`min-w-0 max-w-full ${row.selected ? 'text-neutral-50' : 'text-neutral-400'}`}
             >
-              <span
-                aria-hidden="true"
-                className={`grid h-5 min-w-5 shrink-0 place-items-center rounded px-1 font-sans text-[10px] font-semibold ${
-                  row.selected ? 'bg-accent text-accent-ink' : 'bg-raised text-neutral-500'
+              <button
+                type="button"
+                data-testid="call-select"
+                onClick={() => dispatch({ type: 'frameSelected', id: row.frameId })}
+                onMouseEnter={() => dispatch({ type: 'frameHovered', id: row.frameId })}
+                onMouseLeave={() => dispatch({ type: 'frameHovered', id: null })}
+                onFocus={() => dispatch({ type: 'frameHovered', id: row.frameId })}
+                onBlur={() => dispatch({ type: 'frameHovered', id: null })}
+                className={`flex h-7 min-w-0 max-w-[22rem] items-center gap-2 rounded-md border px-1.5 pr-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+                  row.selected ? 'border-accent/60 bg-accent/15' : 'border-line bg-raised hover:bg-neutral-800/70'
                 }`}
               >
-                {rows.length - 1 - i}
-              </span>
-              <span className="truncate" title={row.text}>
-                {row.text}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      {rows.length === 0 && <p className="px-4 pb-3 text-sm text-neutral-500">Not running.</p>}
+                <span
+                  aria-hidden="true"
+                  className={`grid h-4.5 min-w-4.5 shrink-0 place-items-center rounded px-1 font-sans text-[10px] font-semibold ${
+                    row.selected ? 'bg-accent text-accent-ink' : 'bg-neutral-800 text-neutral-500'
+                  }`}
+                >
+                  {depth}
+                </span>
+                <span className="truncate" title={row.text}>
+                  {row.text}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }
@@ -172,7 +195,7 @@ export function CallStubNotice({ stub, dispatch }: { stub: CallStubScene; dispat
         type="button"
         data-testid="insert-call-stub"
         onClick={() => dispatch({ type: 'insertCallStub' })}
-        className="h-8 rounded-lg bg-accent px-3 font-semibold text-accent-ink hover:bg-sky-300"
+        className="h-8 rounded-lg bg-accent px-3 font-semibold text-accent-ink hover:bg-accent-hover"
       >
         {stub.button}
       </button>

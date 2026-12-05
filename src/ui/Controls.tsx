@@ -2,7 +2,8 @@
 // 08, 24, 26, 28 and 58). Draws the Scene and dispatches actions.
 //
 // On a phone (below the md breakpoint, 768 px; DESIGN.md section 18) the step bar is fixed to the bottom of the screen.
-// Above that breakpoint it is the top of the visualization column. The same elements serve both layouts, so there is one
+// From md to lg it is kept at the top of the visualization; from lg (1024 px) it sits under Output in the narrow left column
+// (ticket 74), so there it stacks: the step buttons across the width, the step label and speed, then the scrubber. The same elements serve both layouts, so there is one
 // set of controls and one set of test IDs.
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Link2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
@@ -104,9 +105,9 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
   return (
     <div
       data-testid="step-bar"
-      className="flex flex-col gap-2 p-3 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-line max-md:bg-panel/95 max-md:pb-4 max-md:shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.7)] max-md:backdrop-blur"
+      className="flex flex-col gap-2 p-3 md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-3 lg:flex-col lg:items-stretch lg:gap-y-2.5 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-line max-md:bg-panel/95 max-md:pb-4 max-md:shadow-[0_-12px_30px_-10px_rgb(0_0_0/0.7)] max-md:backdrop-blur"
     >
-      <div className="flex items-center justify-between gap-0.5 rounded-xl border border-line bg-raised p-1 md:justify-start">
+      <div className="flex items-center justify-between gap-0.5 rounded-xl border border-line bg-raised p-1 md:justify-start lg:justify-between">
         {button('step-out-back', <SkipBack aria-hidden="true" size={17} />, 'Step out, back', controls.outBack, { type: 'stepOut', direction: 'back' })}
         {button('step-over-back', <ChevronsLeft aria-hidden="true" size={19} />, 'Step over, back (Shift+←)', controls.overBack, { type: 'stepOver', direction: 'back' })}
         {button('step-back', <ChevronLeft aria-hidden="true" size={19} />, 'Step back (←)', controls.back, { type: 'stepBy', direction: 'back' })}
@@ -118,7 +119,7 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
           aria-pressed={scene.play.playing}
           disabled={!scene.play.canPlay}
           onClick={() => dispatch({ type: 'playToggled' })}
-          className="mx-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_4px_rgb(56_189_248/0.15)] transition-colors hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400 disabled:shadow-none"
+          className="mx-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_0_0_4px_rgb(2_119_182/0.25)] transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-neutral-700 disabled:text-neutral-400 disabled:shadow-none"
         >
           {scene.play.playing ? (
             <Pause aria-hidden="true" size={18} fill="currentColor" />
@@ -130,8 +131,8 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
         {button('step-over-forward', <ChevronsRight aria-hidden="true" size={19} />, 'Step over (Shift+→)', controls.overForward, { type: 'stepOver', direction: 'forward' })}
         {button('step-out-forward', <SkipForward aria-hidden="true" size={17} />, 'Step out', controls.outForward, { type: 'stepOut', direction: 'forward' })}
       </div>
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:min-w-72">
-        <span data-testid="step-label" className="shrink-0 text-xs tabular-nums text-neutral-400 md:min-w-24 md:text-sm">
+      <div className="flex min-w-0 flex-1 items-center gap-3 md:min-w-72 lg:min-w-0 lg:flex-wrap lg:gap-y-2.5">
+        <span data-testid="step-label" className="shrink-0 text-xs tabular-nums text-neutral-400 md:min-w-24 md:text-sm lg:mr-auto">
           {step.label}
         </span>
         <input
@@ -143,7 +144,7 @@ export function Controls({ scene, dispatch }: { scene: Scene; dispatch: (action:
           value={step.index}
           disabled={step.count === 0}
           onChange={(event) => dispatch({ type: 'jumpToStep', index: Number(event.target.value) })}
-          className="algoviz-scrubber min-h-1.5 w-full min-w-0 flex-1"
+          className="algoviz-scrubber min-h-1.5 w-full min-w-0 flex-1 lg:order-last lg:basis-full"
           style={{ '--fill': `${fill}%` } as CSSProperties}
         />
         <SpeedControl scene={scene} dispatch={dispatch} />

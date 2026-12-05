@@ -203,7 +203,8 @@ test('a tree node takes keyboard focus and shows its parent, as a hover would', 
   await expect(page.getByTestId('tree-detail')).toHaveCount(0)
 })
 
-test('Pyodide loading shows a progress bar and its stage on a phone', async ({ page }) => {
+// The header shows no status (ticket 75, D102): Run says Python is loading, and the hidden live region reads the stage.
+test('Pyodide loading shows on Run and is read out on a phone', async ({ page }) => {
   let release!: () => void
   const gate = new Promise<void>((resolve) => (release = resolve))
   // Hold the Pyodide download until the test has looked at the loading state, then let the context route answer it.
@@ -212,9 +213,11 @@ test('Pyodide loading shows a progress bar and its stage on a phone', async ({ p
     await route.fallback()
   })
   await page.goto('/')
-  await expect(page.getByRole('progressbar', { name: 'Loading Python' })).toBeVisible()
+  await expect(page.getByTestId('run')).toHaveText('Loading Python…')
   await expect(page.getByTestId('python-status')).toHaveText('Loading Python…')
+  await expect(page.getByTestId('python-status')).not.toBeInViewport()
+  await expect(page.getByRole('progressbar', { name: 'Loading Python' })).toHaveCount(0)
   release()
   await expect(page.getByTestId('python-status')).toHaveText('Ready', { timeout: 60_000 })
-  await expect(page.getByRole('progressbar', { name: 'Loading Python' })).toHaveCount(0)
+  await expect(page.getByTestId('run')).toHaveText('Run')
 })
