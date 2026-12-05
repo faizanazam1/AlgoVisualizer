@@ -278,7 +278,7 @@ export function focusedCanvasAt(
   if (open) {
     const canvas = canvasAt(store, k, prefs, hovered, selectedId, previewId)
     const folded = canvas.cards.filter((card) => !shown.has(card.key)).map(cardRef)
-    return { ...canvas, folded: folded.length === 0 ? null : { open: true, cards: folded } }
+    return numbered({ ...canvas, folded: folded.length === 0 ? null : { open: true, cards: folded } }, table)
   }
   const folding: Record<string, CardPref> = { ...prefs }
   for (const key of table.keys) {
@@ -290,10 +290,41 @@ export function focusedCanvasAt(
   // Card of its own), and the hidden row keeps only the Cards the user hid.
   const folded = canvas.hidden.filter((h) => prefs[h.key]?.hidden !== true && !table.cardOf.has(h.key))
   const userHidden = canvas.hidden.filter((h) => prefs[h.key]?.hidden === true)
+  return numbered(
+    {
+      ...canvas,
+      hidden: userHidden,
+      folded: folded.length === 0 ? null : { open: false, cards: folded.map((h) => ({ key: h.key, title: h.title })) },
+    },
+    table,
+  )
+}
+
+// Repeated titles numbered by creation order (ticket 82, D109): when Cards drawn or folded at this Step share a title, each
+// becomes `arr (1)`, `arr (2)`, … in order of first appearance, then of index; a unique title stays as it is. The Card headers
+// and the folded row use the same numbers, so a folded `arr (3)` is the Card titled `arr (3)` once shown.
+function numbered(canvas: FocusedCanvas, table: FocusTable): FocusedCanvas {
+  const order = new Map(table.entries.map((entry) => [entry.key, entry]))
+  // Each Card once: with every Card shown, the folded row lists Cards that are also drawn.
+  const all = new Map([...canvas.cards.map(cardRef), ...(canvas.folded?.cards ?? [])].map((card) => [card.key, card.title]))
+  const byTitle = new Map<string, string[]>()
+  for (const [key, title] of all) byTitle.set(title, [...(byTitle.get(title) ?? []), key])
+  const renamed = new Map<string, string>()
+  for (const [title, keys] of byTitle) {
+    if (keys.length < 2) continue
+    const sorted = [...keys].sort((a, b) => {
+      const x = order.get(a)
+      const y = order.get(b)
+      return (x?.appearsAt ?? 0) - (y?.appearsAt ?? 0) || (x?.index ?? 0) - (y?.index ?? 0)
+    })
+    sorted.forEach((key, i) => renamed.set(key, `${title} (${i + 1})`))
+  }
+  if (renamed.size === 0) return canvas
+  const rename = <T extends { key: string; title: string }>(item: T): T => (renamed.has(item.key) ? { ...item, title: renamed.get(item.key)! } : item)
   return {
     ...canvas,
-    hidden: userHidden,
-    folded: folded.length === 0 ? null : { open: false, cards: folded.map((h) => ({ key: h.key, title: h.title })) },
+    cards: canvas.cards.map(rename),
+    folded: canvas.folded === null ? null : { ...canvas.folded, cards: canvas.folded.cards.map(rename) },
   }
 }
 

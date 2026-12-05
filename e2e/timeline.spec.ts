@@ -35,8 +35,8 @@ test('Play advances Steps, Pause stops them, and the speed menu offers 0.5×, 1�
   await page.getByTestId('play').click()
   await expect(page.getByTestId('play')).toHaveAccessibleName('Pause')
   await expect(page.getByTestId('step-label')).not.toHaveText('Step 1 of ' + (await stepCount(page)))
-  // Played Steps animate for 80% of the Step interval (400 ms at 1×).
-  await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 400ms')
+  // Played Steps animate for 80% of the Step interval (571 ms at 1×, ticket 83).
+  await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 571ms')
 
   await page.getByTestId('play').click()
   await expect(page.getByTestId('play')).toHaveAccessibleName('Play')
@@ -64,10 +64,10 @@ test('a click on a line number plays to that line and stops on it', async ({ pag
   await expect(page.getByTestId('play')).toHaveAccessibleName('Play')
 })
 
-test('dragging the scrubber jumps without animating; a step animates for 250 ms', async ({ page }) => {
+test('dragging the scrubber jumps without animating; a step animates for 357 ms (ticket 83)', async ({ page }) => {
   await runProgram(page)
   await page.getByTestId('step-forward').click()
-  await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 250ms')
+  await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 357ms')
   await page.getByTestId('scrubber').fill('2')
   await expect.poll(() => canvasStyle(page)).toContain('--algoviz-ms: 0ms')
 })

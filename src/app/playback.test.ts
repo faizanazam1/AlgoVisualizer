@@ -40,19 +40,19 @@ describe('play and pause', () => {
     })
   })
 
-  it('plays one Step per interval: 500 ms at 1×', () => {
+  it('plays one Step per interval: 714 ms at 1× (ticket 83)', () => {
     const playing = press(openTrace(loadFixture('nested_calls')), { type: 'playToggled' })
-    const after = playFor(playing, 1499)
+    const after = playFor(playing, 3 * 714 - 1)
     expect(after.step).toBe(2)
     expect(after.play.playing).toBe(true)
-    expect(playFor(playing, 1500).step).toBe(3)
+    expect(playFor(playing, 3 * 714).step).toBe(3)
   })
 
   it.each<[Speed, number]>([
-    [0.5, 1000],
-    [1, 500],
-    [2, 250],
-    [4, 125],
+    [0.5, 1428],
+    [1, 714],
+    [2, 357],
+    [4, 178.5],
   ])('speed %s× ticks every %d ms', (speed, interval) => {
     const trace = openTrace(loadFixture('nested_calls'))
     const chosen = press(trace, { type: 'speedChosen', speed })
@@ -72,7 +72,7 @@ describe('play and pause', () => {
 
   it('stops at the last Step and reports that it is no longer playing', () => {
     const playing = press(openTrace(loadFixture('nested_calls')), { type: 'playToggled' })
-    const done = playFor(playing, 500 * 20)
+    const done = playFor(playing, 714 * 20)
     expect(done.step).toBe(11)
     expect(done.play.playing).toBe(false)
     expect(selectScene(done).play).toMatchObject({ playing: false, canPlay: true })
@@ -117,7 +117,7 @@ describe('run to line', () => {
     const start = openTrace(loadFixture('nested_calls'))
     const running = press(start, { type: 'runToLine', line: 2 })
     expect(running.play).toMatchObject({ playing: true, until: 4 })
-    const stopped = playFor(running, 500 * 10)
+    const stopped = playFor(running, 714 * 10)
     expect(stopped.step).toBe(4)
     expect(stopped.play.playing).toBe(false)
     expect(stopped.play.until).toBeNull()
@@ -134,7 +134,7 @@ describe('run to line', () => {
   it('plays to the end when the line never runs again', () => {
     const running = press(openTrace(loadFixture('nested_calls')), { type: 'runToLine', line: 99 })
     expect(running.play).toMatchObject({ playing: true, until: null })
-    expect(playFor(running, 500 * 20).step).toBe(11)
+    expect(playFor(running, 714 * 20).step).toBe(11)
   })
 
   it('does nothing from the last Step, without Steps, or on a Trace that no longer matches the code', () => {

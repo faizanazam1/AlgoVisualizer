@@ -123,7 +123,8 @@ describe('identity keys and titles (D38)', () => {
   it('a variable that no longer points at a Structure still titles it by its key variable', () => {
     const card = cardByKey(sceneAtEnd('structures_greying'), '<module>::xs')
     expect(card.greyed).toBe(true)
-    expect(card.title).toBe('xs')
+    // The new list is titled `xs` too, so the first one is `xs (1)` (ticket 82, D109: numbered by creation order).
+    expect(card.title).toBe('xs (1)')
   })
 
   it('a rebound variable gets a second Card with a distinct key; the first keeps its key', () => {

@@ -3,17 +3,18 @@ import { TRANSITION_MS } from '../structures/layout'
 import { BASE_STEP_MS, SPEEDS, isSpeed, nextLineStep, stepIntervalMs, transitionMs } from './timeline'
 
 describe('timing', () => {
-  it('a Step interval is 500 ms at 1× and scales with the speed', () => {
-    expect(BASE_STEP_MS).toBe(500)
-    expect(SPEEDS.map((speed) => stepIntervalMs(speed))).toEqual([1000, 500, 250, 125])
+  // Ticket 83 (D110): the base speed is 0.7× the old one, so the old 500 ms and 250 ms are divided by 0.7.
+  it('a Step interval is 714 ms at 1× and scales with the speed', () => {
+    expect(BASE_STEP_MS).toBe(714)
+    expect(SPEEDS.map((speed) => stepIntervalMs(speed))).toEqual([1428, 714, 357, 178.5])
   })
 
-  it('a step takes 250 ms, and a play tick 80% of the Step interval', () => {
-    expect(TRANSITION_MS).toBe(250)
-    expect(transitionMs('step', 1, false)).toBe(250)
-    expect(transitionMs('play', 1, false)).toBe(400)
-    expect(transitionMs('play', 4, false)).toBe(100)
-    expect(transitionMs('play', 0.5, false)).toBe(800)
+  it('a step takes 357 ms, and a play tick 80% of the Step interval', () => {
+    expect(TRANSITION_MS).toBe(357)
+    expect(transitionMs('step', 1, false)).toBe(357)
+    expect(transitionMs('play', 1, false)).toBe(571)
+    expect(transitionMs('play', 4, false)).toBe(143)
+    expect(transitionMs('play', 0.5, false)).toBe(1142)
   })
 
   it('a scrub never animates, and a step that interrupts an animation jumps to the end state', () => {

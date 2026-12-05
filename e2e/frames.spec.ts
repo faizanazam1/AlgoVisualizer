@@ -78,7 +78,7 @@ test('hovering a Frame in the call stack previews its Labels faded, and leaving 
   await expect(canvas.getByTestId('index-label').first()).toHaveCSS('opacity', '1')
 })
 
-test('on load the call stack and the recursion tree are behind a toggle beneath the Cards, above the legend (ticket 78, D105)', async ({ page }) => {
+test('on load the call stack and the recursion tree are behind a toggle above the Cards (tickets 78 and 80, D105, D107)', async ({ page }) => {
   await openRunner(page)
   // Closed on load: no call stack and no recursion tree on the page.
   await expect(page.getByTestId('call-stack')).toHaveCount(0)
@@ -93,15 +93,16 @@ test('on load the call stack and the recursion tree are behind a toggle beneath 
   await page.getByTestId('run').click()
   await expect(page.getByTestId('legend')).toBeVisible()
 
-  // The toggle sits under the Cards and over the legend.
-  const canvas = (await page.getByTestId('canvas').boundingBox())!
+  // The toggle sits above the first Card (ticket 80, D107), at the last Step, where there are Cards.
+  const scrubber = page.getByTestId('scrubber')
+  await scrubber.fill((await scrubber.getAttribute('max'))!)
+  await expect(page.getByTestId('card').first()).toBeVisible()
+  const card = (await page.getByTestId('card').first().boundingBox())!
   const bar = (await toggle.boundingBox())!
-  const legend = (await page.getByTestId('legend').boundingBox())!
-  expect(bar.y).toBeGreaterThanOrEqual(canvas.y + canvas.height - 1)
-  expect(legend.y).toBeGreaterThan(bar.y + bar.height - 1)
+  expect(card.y).toBeGreaterThan(bar.y + bar.height - 1)
   await expect(page.getByTestId('call-stack')).toHaveCount(0)
 
-  // Opened, the call stack comes first under the toggle, then the recursion tree, then the legend.
+  // Opened, the call stack comes first under the toggle, then the recursion tree, then the Cards.
   await toggle.click()
   await expect(toggle).toHaveText('Hide call stack and recursion tree')
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -109,7 +110,7 @@ test('on load the call stack and the recursion tree are behind a toggle beneath 
   const tree = (await page.getByRole('region', { name: 'Recursion tree' }).boundingBox())!
   expect(stack.y).toBeGreaterThan(bar.y + bar.height - 1)
   expect(tree.y).toBeGreaterThan(stack.y + stack.height - 1)
-  expect((await page.getByTestId('legend').boundingBox())!.y).toBeGreaterThan(tree.y + tree.height - 1)
+  expect((await page.getByTestId('card').first().boundingBox())!.y).toBeGreaterThan(tree.y + tree.height - 1)
 
   await toggle.click()
   await expect(page.getByTestId('call-stack')).toHaveCount(0)

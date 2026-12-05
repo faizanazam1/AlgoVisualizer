@@ -52,7 +52,8 @@ describe('focus on the user merge sort pipeline (ticket 79)', () => {
       const scene = focusedCanvasAt(store, k, {}, false)
       expect(scene.cards.length, `Step ${k}`).toBeLessThanOrEqual(2)
       const active = scene.cards.find((card) => card.key === keyOfLocal(innermost(k), 'arr'))
-      expect(active?.title, `Step ${k}`).toBe('arr')
+      // Several Cards are titled `arr`, so each carries its count (ticket 82, D109).
+      expect(active?.title, `Step ${k}`).toMatch(/^arr( \(\d+\))?$/)
     }
   })
 

@@ -220,8 +220,9 @@ function OverlayRow({ overlay, dispatch }: { overlay: OverlayControl; dispatch: 
 }
 
 // The Cards folded away at this Step (ticket 79, D106): "+ N more" with their titles, or "Show fewer" once every Card is drawn.
+// The page draws it at the top of the visualization, beside the call stack toggle (ticket 80, D107), not the Canvas.
 // The button flips the choice in the store (allCardsShown), which is not saved in share links.
-function FoldedRow({ folded, dispatch }: { folded: FoldedCards; dispatch: Dispatch<Action> }) {
+export function FoldedRow({ folded, dispatch }: { folded: FoldedCards; dispatch: Dispatch<Action> }) {
   const titles = folded.cards.map((card) => card.title).join(', ')
   return (
     <button
@@ -230,7 +231,7 @@ function FoldedRow({ folded, dispatch }: { folded: FoldedCards; dispatch: Dispat
       aria-expanded={folded.open}
       title={folded.open ? undefined : titles}
       onClick={() => dispatch({ type: 'allCardsToggled' })}
-      className={`${BUTTON} flex h-10 w-full min-w-0 justify-start px-4 text-xs font-normal text-neutral-300`}
+      className={`${BUTTON} flex h-9 min-w-0 flex-1 basis-64 justify-start px-4 text-xs font-normal text-neutral-300 max-md:h-10`}
     >
       {folded.open ? (
         'Show fewer'
@@ -309,7 +310,6 @@ export function Canvas({ canvas, dispatch }: { canvas: FocusedCanvas; dispatch: 
             ))}
           </div>
         )}
-        {canvas.folded !== null && <FoldedRow folded={canvas.folded} dispatch={dispatch} />}
       </div>
     </ChipHoverContext.Provider>
   )

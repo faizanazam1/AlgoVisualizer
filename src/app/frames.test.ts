@@ -125,10 +125,11 @@ describe('the Frame preview (ticket 18; D61)', () => {
 describe('the Card titles follow the Selected Frame (ticket 18)', () => {
   it('a list is named by the Selected Frame\'s variables that point at it', () => {
     // Step 14: frame 5 is innermost. Frame 2 holds [1, 4] as `rest`, frame 3 as `nums`.
+    // Another Card is titled `rest` too, so the name may carry its count (ticket 82, D109; tested in cardTitles.test.ts).
     const state = at(openTrace(loadFixture('frames_slices')), 14)
-    expect(cardHolding(selectScene(state), ['1', '4'])!.title).toBe('rest')
-    expect(cardHolding(selectScene(press(state, { type: 'frameSelected', id: 3 })), ['1', '4'])!.title).toBe('nums')
-    expect(cardHolding(selectScene(press(state, { type: 'frameSelected', id: 2 })), ['1', '4'])!.title).toBe('rest')
+    expect(cardHolding(selectScene(state), ['1', '4'])!.title).toMatch(/^rest( \(\d+\))?$/)
+    expect(cardHolding(selectScene(press(state, { type: 'frameSelected', id: 3 })), ['1', '4'])!.title).toMatch(/^nums( \(\d+\))?$/)
+    expect(cardHolding(selectScene(press(state, { type: 'frameSelected', id: 2 })), ['1', '4'])!.title).toMatch(/^rest( \(\d+\))?$/)
   })
 
   it('self and cls are never named in a Card title, so a constructed object takes its key variable (ticket 30)', () => {

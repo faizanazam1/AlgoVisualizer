@@ -792,8 +792,18 @@ export function canvasAt(
           .map(([name]) => name)
       : []
     // With none, where a Selected Frame container holds it (`tasks[0]`, ticket 71), so a Card is never titled after a variable
-    // that does not hold it yet; then where a global container holds it, as Python resolves names (D77); else the key variable.
-    const title = names.length > 0 ? names.join(' = ') : (heldAt(selected, rootSet, heap, chip) ?? heldAt(moduleFrame, rootSet, heap, chip) ?? info.keyVar)
+    // that does not hold it yet; then a global variable on a root (ticket 81, D108: `original` inside merge_sort, not the key
+    // variable `result` from to_list), then where a global container holds it, as Python resolves names (D77); else the key
+    // variable.
+    const globals = moduleFrame && moduleFrame !== selected
+      ? Object.entries(moduleFrame.locals)
+          .filter(([name, v]) => !KEY_SKIPPED.has(name) && v.k === 'ref' && rootSet.has(v.id))
+          .map(([name]) => name)
+      : []
+    const title =
+      names.length > 0
+        ? names.join(' = ')
+        : (heldAt(selected, rootSet, heap, chip) ?? (globals.length > 0 ? globals.join(' = ') : null) ?? heldAt(moduleFrame, rootSet, heap, chip) ?? info.keyVar)
     const pref = prefs[info.key] ?? {}
     if (pref.hidden) {
       hidden.push({ key: info.key, title })

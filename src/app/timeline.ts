@@ -6,8 +6,9 @@ export const SPEEDS = [0.5, 1, 2, 4] as const
 export type Speed = (typeof SPEEDS)[number]
 export const DEFAULT_SPEED: Speed = 1
 
-// The Step interval at 1× (decided in ticket 24; the spec gives only the ratio between speeds).
-export const BASE_STEP_MS = 500
+// The Step interval at 1× (decided in ticket 24; the spec gives only the ratio between speeds). Ticket 83 (D110) slowed the
+// base speed to 0.7× the old one, so 500 ms became 500 / 0.7, rounded.
+export const BASE_STEP_MS = 714
 
 // While playing, a Card's transition takes this share of the Step interval, so it lands before the next Step.
 export const PLAY_TRANSITION_SHARE = 0.8

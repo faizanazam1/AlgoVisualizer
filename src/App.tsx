@@ -1,7 +1,8 @@
 // The page (DESIGN.md section 10; D26, D45, D79–D81, D101, D105; tickets 58, 74 and 78). A header bar, then two columns from
 // the lg breakpoint (1024 px): on the left Run and the Examples box, the code panel, Output and the step bar (kept at the
-// bottom of the column), kept in view while the right column scrolls; on the right the Cards, a toggle for the call stack
-// and the recursion tree beneath them (ticket 78), and the legend (ticket 62).
+// bottom of the column), kept in view while the right column scrolls; on the right, above the Cards, a toggle for the call stack
+// and the recursion tree (ticket 78) beside the folded row (ticket 79; both moved up by ticket 80), then the Cards and the
+// legend (ticket 62).
 // "Hide code" hides the code panel, and on a desktop narrows the left column so the Cards get the room. Below lg the
 // columns stack (code, step bar, visualization, Output); below md (768 px) the step bar is fixed to the bottom and a swipe
 // steps (ticket 28).
@@ -10,7 +11,7 @@ import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen } from 'lucide-re
 import { DEFAULT_CODE } from './app/store'
 import { Controls, RunButton, ShareButton } from './ui/Controls'
 import { GalleryMenu } from './ui/Gallery'
-import { Canvas } from './ui/Canvas'
+import { Canvas, FoldedRow } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output } from './ui/Panels'
 import { RecursionTreePanel } from './views/RecursionTreeView'
 import { Legend } from './ui/Legend'
@@ -155,28 +156,24 @@ export default function App({ runner }: { runner: PythonRunner }) {
 
           <section ref={visualization} aria-label="Visualization" className="flex min-w-0 scroll-mt-[72px] flex-col gap-4 max-lg:order-3">
             <MotionMs.Provider value={transitionMs}>
-              <div
-                data-testid="canvas"
-                data-preview={scene.preview === null ? undefined : 'true'}
-                className="algoviz-canvas min-w-0"
-                style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
-              >
-                <Canvas canvas={scene.canvas} dispatch={dispatch} />
-              </div>
-              {/* The call stack and the recursion tree (ticket 78, D105): closed on every page load, and closing them clears the
-                  chosen Frame. The panels are not rendered while closed, so the Frames they show are not drawn either. */}
+              {/* Above the Cards (ticket 80, D107): the call stack toggle and the folded row, then the panels when open. The call
+                  stack and the recursion tree are closed on every page load, and closing them clears the chosen Frame (ticket 78,
+                  D105); the panels are not rendered while closed. */}
               <div className="flex flex-col gap-4">
-                <button
-                  type="button"
-                  data-testid="frames-toggle"
-                  aria-expanded={scene.framesOpen}
-                  aria-controls="frames-panels"
-                  onClick={() => dispatch({ type: 'framesToggled' })}
-                  className={`${BUTTON} h-9 self-start max-md:h-10`}
-                >
-                  {scene.framesOpen ? <ChevronUp aria-hidden="true" size={16} /> : <ChevronDown aria-hidden="true" size={16} />}
-                  {scene.framesOpen ? 'Hide call stack and recursion tree' : 'Show call stack and recursion tree'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-testid="frames-toggle"
+                    aria-expanded={scene.framesOpen}
+                    aria-controls="frames-panels"
+                    onClick={() => dispatch({ type: 'framesToggled' })}
+                    className={`${BUTTON} h-9 shrink-0 max-md:h-10`}
+                  >
+                    {scene.framesOpen ? <ChevronUp aria-hidden="true" size={16} /> : <ChevronDown aria-hidden="true" size={16} />}
+                    {scene.framesOpen ? 'Hide call stack and recursion tree' : 'Show call stack and recursion tree'}
+                  </button>
+                  {scene.canvas.folded !== null && <FoldedRow folded={scene.canvas.folded} dispatch={dispatch} />}
+                </div>
                 {/* `empty:hidden` takes the panel out of the column (and its gap) while it has nothing in it. */}
                 <div id="frames-panels" className="flex flex-col gap-4 empty:hidden">
                   {scene.framesOpen && (
@@ -186,6 +183,14 @@ export default function App({ runner }: { runner: PythonRunner }) {
                     </>
                   )}
                 </div>
+              </div>
+              <div
+                data-testid="canvas"
+                data-preview={scene.preview === null ? undefined : 'true'}
+                className="algoviz-canvas min-w-0"
+                style={{ '--algoviz-ms': `${transitionMs}ms` } as CSSProperties}
+              >
+                <Canvas canvas={scene.canvas} dispatch={dispatch} />
               </div>
             </MotionMs.Provider>
             <Legend marks={scene.legend} />

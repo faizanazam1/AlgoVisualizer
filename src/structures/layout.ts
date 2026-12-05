@@ -25,7 +25,8 @@ export const CELLS_PER_ROW = Math.floor(CARD_MAX_WIDTH / CELL_WIDTH)
 export const ROW_GAP = 8
 
 // CSS transitions on elements keyed by Heap object id (DESIGN.md section 10, D44). No animation library.
-export const TRANSITION_MS = 250
+// 250 ms until ticket 83 (D110) slowed the base speed to 0.7×: 250 / 0.7, rounded.
+export const TRANSITION_MS = 357
 
 export const RAW_WIDTH = 360
 export const RAW_LINE_HEIGHT = 20

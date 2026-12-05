@@ -116,12 +116,12 @@ body {
   background-size: 22px 22px;
 }
 
-/* Card animations (ticket 24; DESIGN.md section 10). The canvas sets --algoviz-ms for the current Step: 250 ms for a
+/* Card animations (ticket 24; DESIGN.md section 10). The canvas sets --algoviz-ms for the current Step: 357 ms for a
    step, 80% of the Step interval while playing, 0 when scrubbing or when a Step interrupts an animation. Nodes with edges
    (linked lists, trees, heap trees, the recursion tree) move in script with the same duration and easing, so their edges
    are redrawn every frame (src/views/useMotion.ts, ticket 61); what is left to CSS (array cells) eases the same way. */
 .algoviz-canvas * {
-  transition-duration: var(--algoviz-ms, 250ms) !important;
+  transition-duration: var(--algoviz-ms, 357ms) !important;
   transition-timing-function: ease-in-out !important;
 }
 /* What moves in script (nodes, edges, arrows and trie edge keys) has no CSS transition: one would trail each frame. */
