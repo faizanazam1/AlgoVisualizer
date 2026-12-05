@@ -285,8 +285,8 @@ export interface OverlayControl {
 export interface CanvasScene {
   readonly cards: readonly CardScene[]
   readonly hidden: readonly { readonly key: string; readonly title: string }[]
-  // The variables of the Selected Frame drawn at this Step, as Index Labels or as an indexed string's Card (ticket 13):
-  // the Value strip leaves them out (D37).
+  // The variables of the Selected Frame drawn at this Step, as Index Labels or as an indexed string's Card (ticket 13).
+  // The Value strip that left them out is gone (ticket 78, D105); tests still read which names are drawn (D37).
   readonly labelled: readonly string[]
   readonly overlays: readonly OverlayControl[]
   // Warnings about `# viz:` comments for the whole Trace (ticket 23).
@@ -409,7 +409,7 @@ function recordBodyAt(members: readonly number[], heap: ReadonlyMap<number, Heap
 // The graph View at this Step (ticket 52; D16): the vertices present, on the places of the layout worked out over the whole
 // Trace, and the arrows between them. A node graph labels a vertex with the Selected Frame's variables that point at its node
 // (D27). An adjacency dict or list labels the vertex whose key is the value of a Selected Frame variable that subscripts the
-// graph (`graph[node]`, an Index binding, D57); those names are left out of the Value strip, as index Labels are (D37).
+// graph (`graph[node]`, an Index binding, D57); those names count as labelled, as index Labels do (D37).
 // Returns the names drawn that way, for the caller. The edge the Selected Frame's loop walks along is explored (ticket 66).
 function graphBodyAt(
   plan: GraphPlan,
@@ -751,8 +751,8 @@ function heldAt(frame: Frame | undefined, roots: ReadonlySet<number>, heap: Read
 
 // The Cards at Step k, in the order they are drawn, and the hidden ones that can be shown again.
 // `hovered` is the node the pointer is on (a Chip elsewhere, ticket 17): the Card holding it draws it highlighted.
-// `selectedId` is the Selected Frame (ticket 18; the innermost Frame when null or when it is not on the stack). Titles and
-// the Value strip follow it. The Labels follow `previewId` instead while the pointer is on another Frame on the stack, and
+// `selectedId` is the Selected Frame (ticket 18; the innermost Frame when null or when it is not on the stack). Titles
+// follow it. The Labels follow `previewId` instead while the pointer is on another Frame on the stack, and
 // the Scene fades them (D61).
 export function canvasAt(
   store: TraceStore,
@@ -989,7 +989,7 @@ export function canvasAt(
       body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, shapeCtx, k, slides, chip, room, lines),
     }
   })
-  // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13). So does a graph
+  // A drawn indexed string's variable is shown in its Card, so it counts as labelled (ticket 13). So does a graph
   // vertex's index name (ticket 52).
   const labelled = new Set([...marks.labelled, ...gridMarks.labelled, ...graphLabelled])
   for (const card of cards) {

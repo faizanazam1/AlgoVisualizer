@@ -263,7 +263,7 @@ function shownCardKeys(store: TraceStore, k: number, prefs: CardPrefs): Set<stri
 
 // The Cards drawn at Step k (canvasAt), after folding. `open` is the user's "Show all" choice: then every Card is drawn and the
 // row offers "Show fewer". Otherwise the Cards that are neither active, previous nor pinned are folded: they are given hidden
-// for this one canvasAt call, so their Labels, overlays and Value strip entries follow them, as for a Card the user hid.
+// for this one canvasAt call, so their Labels and overlays follow them, as for a Card the user hid.
 export function focusedCanvasAt(
   store: TraceStore,
   k: number,
