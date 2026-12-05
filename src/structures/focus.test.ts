@@ -90,6 +90,26 @@ describe('focus on the user merge sort pipeline (ticket 79)', () => {
     expect(scene.folded!.cards.map((card) => card.key)).toEqual(everyCard.filter((key) => !drawn.includes(key)))
   })
 
+  // Decided in review (D106): a Structure that is gone (its Card greyed) loses to any live one, so a dead merge half never
+  // takes the place of a live list; it is still shown when fewer than two live Structures have been touched.
+  it('makes a greyed Card active or previous only when fewer than two live Cards have been touched', () => {
+    for (let k = 0; k < store.length; k++) {
+      const cards = canvasAt(store, k, {}).cards
+      const greyed = new Set(cards.filter((card) => card.greyed).map((card) => card.key))
+      const { active, previous } = focusAt(store, k, {})
+      const chosen = [active, previous].filter((key): key is string => key !== null)
+      const live = cards.filter((card) => !card.greyed && (structureChanges(store).get(card.key)?.[0] ?? Infinity) <= k).length
+      if (live >= 2) expect(chosen.filter((key) => greyed.has(key)), `Step ${k}`).toEqual([])
+      if (chosen.some((key) => greyed.has(key))) expect(live, `Step ${k}`).toBeLessThan(2)
+    }
+  })
+
+  it('still shows the greyed Cards at the last Step of a program whose function has returned', () => {
+    const kth = new TraceStore(loadFixture('gallery_kth_largest'))
+    const end = kth.length - 1
+    expect(focusAt(kth, end, {}).active).not.toBeNull()
+  })
+
   it('has no folded row when every Card fits: two or fewer drawn', () => {
     const k = stepsWhere((step) => canvasAt(store, step, {}).cards.length <= 2)[0]
     expect(k).toBeDefined()

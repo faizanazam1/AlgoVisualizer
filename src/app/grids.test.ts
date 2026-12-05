@@ -175,7 +175,8 @@ describe('ticket 22: the visited overlay (D17, D24)', () => {
 describe('ticket 32: written cells in tuple and dict grids (ticket 12 rule)', () => {
   // The Scene at Step k with the Card `key` drawn as a grid (its view is chosen, as the user would).
   function gridSceneAt(state: AppState, k: number, key: string): Scene {
-    const jumped = reducer(state, { type: 'jumpToStep', index: k })
+    // Every Card is shown: the test is about what a grid Card draws, not which Cards are focused (ticket 79, D106).
+    const jumped = reducer(withAllCards(state), { type: 'jumpToStep', index: k })
     return selectScene(reducer(jumped, { type: 'cardViewChosen', key, view: 'grid' }))
   }
 

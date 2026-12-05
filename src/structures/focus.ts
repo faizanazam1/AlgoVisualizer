@@ -11,15 +11,16 @@
 // Structure, so stepping never scans the Trace.
 //
 // The Cards drawn at a Step are those of the active and previous Cards and of the pinned ones; every other Card is folded
-// into one row (Canvas.tsx) until the user shows all of them. A Card the user hid is skipped in the ranking. The Scene filters
+// into one row (Canvas.tsx) until the user shows all of them. A Card the user hid is skipped in the ranking; a Card that is
+// gone (greyed) ranks below every live one. The Scene filters
 // with focusedCanvasAt, so cards.ts (canvasAt) is not changed for this.
 import type { Frame } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { canvasAt, NO_CANVAS, type CanvasScene, type CardPref, type CardPrefs, type CardScene } from './cards'
-import { analysisOf } from './analysis'
+import { analysisOf, presentRoots, reachableOwners } from './analysis'
 import { structureChanges } from './changes'
 import { MODULE_FUNC } from './graphMarks'
-import { stringRefKey, stringStructuresOf, type StringStructure } from './strings'
+import { stringRefKey, stringStateAt, stringStructuresOf, type StringStructure } from './strings'
 
 // How a Structure is touched at a Step, from the weakest to the strongest (see the header).
 const REFERENCE = 0
@@ -171,10 +172,31 @@ function lastTouch(touches: Touches | undefined, k: number): { step: number; ran
   return at < 0 ? null : { step: touches.steps[at], rank: touches.ranks[at] }
 }
 
+// The keys of the Structures that are gone at Step k: their Card is greyed (as cards.ts decides it), because nothing on the
+// stack reaches them any more, or an indexed string's variable has left the stack.
+function goneAt(store: TraceStore, k: number): Set<string> {
+  const analysis = analysisOf(store)
+  const heap = store.heapAt(k)
+  const reached = reachableOwners(heap, store.stackAt(k))
+  const gone = new Set<string>()
+  for (const info of analysis.structures) {
+    if (info.appearsAt > k) continue
+    if (!presentRoots(info.members, heap).present.some((id) => reached.has(id))) gone.add(info.key)
+  }
+  for (const structure of stringStructuresOf(store)) {
+    const state = stringStateAt(structure, k)
+    if (state !== null && !state.present) gone.add(structure.key)
+  }
+  return gone
+}
+
 // The active and the previous Card at Step k (ticket 79, D106). A Card's last touch is the latest of its own and of the
-// overlays drawn on it that the user has not hidden. A hidden Card is skipped, so the next two are chosen.
+// overlays drawn on it that the user has not hidden. A hidden Card is skipped, so the next two are chosen. A Card that is gone
+// at k (greyed) ranks below every live one (decided in review), so a dead temporary never takes the place of a live
+// Structure; it is still chosen when fewer than two live Cards have been touched, as at the end of a program.
 export function focusAt(store: TraceStore, k: number, prefs: CardPrefs): Focus {
   const table = focusOf(store)
+  const gone = goneAt(store, k)
   let best: Ranked | null = null
   let second: Ranked | null = null
   for (const entry of table.entries) {
@@ -188,7 +210,7 @@ export function focusAt(store: TraceStore, k: number, prefs: CardPrefs): Focus {
       }
     }
     if (touch === null) continue
-    const ranked: Ranked = { key: entry.key, step: touch.step, rank: touch.rank, appearsAt: entry.appearsAt, index: entry.index }
+    const ranked: Ranked = { key: entry.key, live: !gone.has(entry.key), step: touch.step, rank: touch.rank, appearsAt: entry.appearsAt, index: entry.index }
     if (best === null || ranksAbove(ranked, best)) {
       second = best
       best = ranked
@@ -201,14 +223,18 @@ export function focusAt(store: TraceStore, k: number, prefs: CardPrefs): Focus {
 
 interface Ranked {
   readonly key: string
+  // Not gone at the Step: a live Card ranks above every gone one.
+  readonly live: boolean
   readonly step: number
   readonly rank: number
   readonly appearsAt: number
   readonly index: number
 }
 
-// Whether `a` ranks above `b`: a later Step, then a stronger touch, then the later appearance, then the higher index.
+// Whether `a` ranks above `b`: live before gone, then a later Step, then a stronger touch, then the later appearance, then the
+// higher index.
 function ranksAbove(a: Ranked, b: Ranked): boolean {
+  if (a.live !== b.live) return a.live
   if (a.step !== b.step) return a.step > b.step
   if (a.rank !== b.rank) return a.rank > b.rank
   if (a.appearsAt !== b.appearsAt) return a.appearsAt > b.appearsAt

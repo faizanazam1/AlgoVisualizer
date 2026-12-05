@@ -3,13 +3,14 @@
 // not depend on exact Step numbers.
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { ArrayRow, CanvasScene, CardScene } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  // Every Card is shown: these tests check greyed string Cards, which are otherwise folded (ticket 79, D106).
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 // The first Step where the innermost Frame satisfies `test`. Fails the test when there is none.
@@ -97,7 +98,7 @@ describe('rebinding updates the same Card in place (ticket 13)', () => {
     }
     const before = sceneAt(state, k)
     expect(cardByKey(before.canvas, 'drop_front::s').changes.forward).toBe(true)
-    const at = reducer(state, { type: 'jumpToStep', index: k })
+    const at = reducer(withAllCards(state), { type: 'jumpToStep', index: k })
     const jumped = reducer(at, { type: 'changeJumped', key: 'drop_front::s', direction: 'forward' })
     expect(rowOf(cardByKey(selectScene(jumped).canvas, 'drop_front::s')).cells.join('')).toBe('anana')
   })

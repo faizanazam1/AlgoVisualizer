@@ -3,7 +3,7 @@
 // moves to a Step and asserts on the Scene. Steps are found by what the innermost Frame holds at them (as grids.test.ts).
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
-import { fixtureNames, loadFixture, openTrace } from '../testing/fixtures'
+import { fixtureNames, loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene } from '../structures/cards'
 import { analysisOf } from '../structures/analysis'
 import { selectScene, type Scene } from './scene'
@@ -14,12 +14,13 @@ const PARTIAL = 'Array'
 const WARNING = `"${PARTIAL}" does not fit this Structure at every Step: those Steps show the raw value.`
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  // Every Card is shown: these tests check a Card's Views, not which Cards are focused (ticket 79, D106).
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 // The Scene at Step `index` with the Card `key` drawn in `view`, as the user would choose it.
 function chosenSceneAt(state: AppState, index: number, key: string, view: CardScene['view']): Scene {
-  const jumped = reducer(state, { type: 'jumpToStep', index })
+  const jumped = reducer(withAllCards(state), { type: 'jumpToStep', index })
   return selectScene(reducer(jumped, { type: 'cardViewChosen', key, view }))
 }
 
