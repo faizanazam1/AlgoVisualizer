@@ -2,7 +2,7 @@
 // each node reference is a Chip for the node it stands for, and hovering a Chip highlights that node on its own Card.
 import { describe, expect, it } from 'vitest'
 import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
-import type { CardScene, CanvasScene, Inline, RecordBody, SeqRow } from '../structures/cards'
+import type { CardScene, CanvasScene, Inline, SeqRow } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
@@ -102,16 +102,20 @@ describe('each node reference is a Chip for the node it stands for', () => {
     expect(list.rows[0].chipIds).toEqual([2, 3])
   })
 
-  it('a record attribute that holds a node is a Chip for that node', () => {
-    const body = cardByKey(scene.canvas, '<module>::head').body as RecordBody
-    const cursor = body.tables.find((table) => table.cls === 'Cursor')!
-    expect(cursor.rows.find((row) => row.name === 'node')?.value).toEqual({ kind: 'chip', id: 9, text: '7' })
+  // Cursor holds the head of a list, so it is a list handle (ticket 77, D104), not a record: its Card is the chain, captioned
+  // with the handle, and its `node` attribute is a tag on that node rather than a Chip.
+  it('a list handle attribute that holds a node is a tag on that node (ticket 77)', () => {
+    const body = cardByKey(scene.canvas, '<module>::head').body
+    if (body.kind !== 'linked') throw new Error('not a linked list')
+    expect(body.caption).toBe('Cursor (moves=1)')
+    expect(body.nodes.find((node) => node.id === 9)?.labels).toEqual(['head', '.node'])
   })
 })
 
 // Ticket 40 (decided: keep the current rule, ADR-0001): a record that holds a node draws the node on its own Card,
-// not on a Card of its own, and the node's Chip points to that Card.
-describe('a record that holds a linked-list node draws the node inside the record\'s Card (ticket 40)', () => {
+// not on a Card of its own, and the node's Chip points to that Card. Ticket 77 makes the holder here a list handle, so the
+// Card is the chain (see above); the node is still drawn inside that one Card, which the first test checks.
+describe('a holder of a linked-list node draws the node inside its Card (tickets 40 and 77)', () => {
   const state = openTrace(loadFixture('chips_containers'))
   const last = state.trace!.length - 1
   const scene = sceneAt(state, last)
@@ -127,16 +131,13 @@ describe('a record that holds a linked-list node draws the node inside the recor
     expect(drawing.map((c) => c.key)).toEqual(['<module>::head'])
   })
 
-  it('the node is drawn as its own table in the record\'s drawing, with its value', () => {
-    const body = cardByKey(scene.canvas, '<module>::head').body as RecordBody
-    const node = body.tables.find((table) => table.id === 9)!
-    expect(node.cls).toBe('Link')
-    expect(node.rows.find((row) => row.name === 'val')?.value).toEqual({ kind: 'text', text: '7' })
+  it('the node is drawn as a node of the chain, with its value', () => {
+    const body = cardByKey(scene.canvas, '<module>::head').body
+    if (body.kind !== 'linked') throw new Error('not a linked list')
+    expect(body.nodes.find((node) => node.id === 9)?.text).toBe('7')
   })
 
-  it('the node\'s Chip, held by the record, points to the record\'s Card', () => {
-    const card = cardByKey(scene.canvas, '<module>::head')
-    expect(chipsIn(card)).toContainEqual({ id: 9, text: '7' })
+  it('hovering the node highlights the Card that holds it', () => {
     const hovered = sceneAt(hover(state, 9), last)
     expect(hovered.canvas.cards.filter((c) => c.highlight === 9).map((c) => c.key)).toEqual(['<module>::head'])
   })

@@ -57,19 +57,19 @@ test('the step bar steps by tap, and the step label follows', async ({ page }) =
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
 })
 
-test('a swipe left steps forward and a swipe right steps back, on the Value strip and the Cards', async ({ page }) => {
+test('a swipe left steps forward and a swipe right steps back, on the Cards', async ({ page }) => {
   await openExample(page, 'gallery_two_sum_ii')
   await page.getByTestId('step-forward').tap()
   await page.getByTestId('step-forward').tap()
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 3 of \d+$/)
 
-  await swipe(page, '[data-testid="value-strip"]', -120)
+  await swipe(page, '[data-testid="canvas"]', -120)
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 4 of \d+$/)
-  await swipe(page, '[data-testid="value-strip"]', 120)
+  await swipe(page, '[data-testid="canvas"]', 120)
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 3 of \d+$/)
 
   // A short drag is a tap, not a step.
-  await swipe(page, '[data-testid="value-strip"]', -20)
+  await swipe(page, '[data-testid="canvas"]', -20)
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 3 of \d+$/)
 })
 
@@ -109,7 +109,7 @@ test('a tap does what hover does: a Chip highlights its node on the tree Card, a
   const highlighted = tree.locator('[data-testid="tree-node"][data-highlight="true"]')
   await expect(highlighted).toHaveAttribute('data-id', nodeId!)
 
-  await page.getByTestId('value-strip').locator('h2').tap()
+  await page.locator('[aria-label="Output"] h2').tap()
   await expect(tree.locator('[data-testid="tree-node"][data-highlight="true"]')).toHaveCount(0)
 })
 

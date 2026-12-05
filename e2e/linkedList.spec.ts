@@ -27,18 +27,17 @@ test('a reversed list is a linked-list Card whose nodes are labelled by the vari
   await expect(card.locator('[data-testid="link-edge"][data-kind="next"]')).toHaveCount(1)
 })
 
-test('the Value strip names the variables that refer to the list, and moves them when its Card is hidden', async ({ page }) => {
+test('hiding the list Card moves it to the hidden Cards, which name it by the variables that refer to the list', async ({ page }) => {
   await openRunner(page)
   await page.getByTestId('gallery').selectOption('gallery_reverse_linked_list')
   await expect(page.getByTestId('step-label')).toHaveText(/Step 1 of/)
   for (let i = 0; i < 18; i++) await page.getByTestId('step-forward').click()
   await expect(page.getByTestId('step-label')).toHaveText(/Step 19 of/)
 
-  await expect(page.getByTestId('strip-objects')).toHaveText('On the canvas: head, prev, following')
-  await expect(page.getByTestId('strip-hidden-objects')).toHaveCount(0)
+  await expect(page.getByTestId('card-title')).toHaveText(['head = prev = following'])
+  await expect(page.getByTestId('hidden-cards')).toHaveCount(0)
 
-  // Hiding the list's Card moves the same names to the hidden list.
+  // Hiding the list's Card moves it to the hidden list, under the same names.
   await page.getByTestId('card').getByRole('button', { name: 'Hide', exact: true }).click()
-  await expect(page.getByTestId('strip-objects')).toHaveCount(0)
-  await expect(page.getByTestId('strip-hidden-objects')).toHaveText('On hidden Cards: head, prev, following')
+  await expect(page.getByTestId('hidden-cards')).toContainText('Show head = prev = following')
 })

@@ -1,5 +1,5 @@
 // Indexed strings drawn as array Cards in the browser (ticket 13): a string the code indexes gets a Card of its
-// characters with Index Labels; a string it does not index stays in the Value strip; a rebinding updates the Card.
+// characters with Index Labels; a string it does not index gets no Card; a rebinding updates the Card.
 import { expect, openRunner, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
@@ -19,7 +19,7 @@ async function stepUntilVisible(page: Page, selector: string, limit = 300): Prom
   }
 }
 
-test('a string the code indexes is an array Card of its characters, with Labels; the string it does not index is in the strip', async ({ page }) => {
+test('a string the code indexes is an array Card of its characters, with Labels', async ({ page }) => {
   await runProgram(
     page,
     [
@@ -48,9 +48,6 @@ test('a string the code indexes is an array Card of its characters, with Labels;
   await stepUntilVisible(page, '[data-testid="ghost-cell"]')
   await expect(card.locator('[data-testid="ghost-cell"]')).toHaveCount(1)
   await expect(card.getByTestId('index-label').filter({ hasText: /^hi$/ })).toHaveCount(1)
-  // The string is in its Card, so it is not repeated in the Value strip; the string the code never indexes is.
-  await expect(page.getByTestId('value-strip')).not.toContainText('s =')
-  await expect(page.getByTestId('value-strip')).toContainText('target')
 })
 
 test('rebinding a string (s = s[1:]) updates its Card in place', async ({ page }) => {

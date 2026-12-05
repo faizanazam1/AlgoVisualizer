@@ -42,7 +42,7 @@ export type RowId = number | string
 
 export interface ArrayMarks {
   readonly rows: ReadonlyMap<RowId, RowMarks>
-  // The variables drawn as Index Labels at this Step. The Value strip leaves them out (D37).
+  // The variables drawn as Index Labels at this Step (D37).
   readonly labelled: ReadonlySet<string>
 }
 

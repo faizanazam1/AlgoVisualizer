@@ -96,8 +96,8 @@ describe('ticket 21: grids (D58, D59)', () => {
     expect(grid.rowLabels).toEqual([{ at: 0, text: 'r' }])
     expect(grid.colLabels).toEqual([{ at: 0, text: 'c' }])
     expect(grid.reads).toEqual([[0, 0]])
-    // The Labels are not in the Value strip (D37).
-    expect(sceneAt(state, k).values.items.map((item) => item.name)).not.toContain('r')
+    // The Labels are drawn, so they are not repeated as plain values (D37).
+    expect(sceneAt(state, k).canvas.labelled).toEqual(expect.arrayContaining(['r', 'c']))
   })
 
   it('read highlights on a grid use the same evaluator as the 1-D reads: dp[i - 1][j] and dp[i][j - 1] (ticket 12)', () => {

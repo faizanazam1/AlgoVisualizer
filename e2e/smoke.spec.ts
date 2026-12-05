@@ -1,13 +1,10 @@
 // Smoke test for the first runnable app (ticket 08): type a program, run it, step with the buttons and the
-// keyboard, and see the Value strip, the output and the current line change.
+// keyboard, and see the output, the step and the current line change (the plain values are no longer drawn, ticket 78).
 import { expect, openRunner, test } from './fixtures'
 
 const PROGRAM = ['count = 1', 'count = count + 1', 'print("count is", count)', 'count = count * 10', ''].join('\n')
 
-const valueOf = (page: import('@playwright/test').Page, name: string) =>
-  page.locator(`[data-testid="value-item"][data-name="${name}"]`)
-
-test('load, type a program, run, step with buttons and keys, and see the values change', async ({ page }) => {
+test('load, type a program, run, step with buttons and keys, and see the output and the current line change', async ({ page }) => {
   await openRunner(page)
 
   await page.locator('.cm-content').click()
@@ -19,23 +16,23 @@ test('load, type a program, run, step with buttons and keys, and see the values 
   await expect(page.locator('.cm-line.algoviz-current')).toHaveText('count = 1')
 
   await page.getByTestId('step-forward').click()
-  await expect(valueOf(page, 'count')).toContainText('1')
+  await expect(page.getByTestId('step-label')).toHaveText('Step 2 of 5')
   await expect(page.locator('.cm-line.algoviz-current')).toHaveText('count = count + 1')
 
   // Keyboard: the focus is on a button, not in the editor, so ArrowRight steps.
   await page.keyboard.press('ArrowRight')
-  await expect(valueOf(page, 'count')).toContainText('2')
   await expect(page.getByTestId('step-label')).toHaveText('Step 3 of 5')
 
   await page.keyboard.press('ArrowRight')
   await expect(page.getByTestId('stdout')).toHaveText('count is 2')
 
   await page.keyboard.press('ArrowRight')
-  await expect(valueOf(page, 'count')).toContainText('20')
+  await expect(page.getByTestId('step-label')).toHaveText('Step 5 of 5')
 
   // Step back with the keyboard from the last Step.
   await page.keyboard.press('ArrowLeft')
-  await expect(valueOf(page, 'count')).toContainText('2')
+  await expect(page.getByTestId('step-label')).toHaveText('Step 4 of 5')
+  await expect(page.getByTestId('stdout')).toHaveText('count is 2')
   await expect(page.getByTestId('step-forward')).toBeEnabled()
 })
 

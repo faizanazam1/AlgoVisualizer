@@ -71,20 +71,20 @@ describe('Index Labels on the Card of the array they index (D37)', () => {
     expect(rowOf(cardByKey(scene.canvas, '<module>::ys')).labels).toEqual(expected)
   })
 
-  it('a bound index is drawn only as a Label: it is left out of the Value strip, other values stay', () => {
+  it('a bound index is drawn only as a Label, and is not a plain value', () => {
     const state = openTrace(loadFixture('labels_helper_alias'))
     const both = sceneAt(state, stepWhere(state, (frame) => frame.func === 'both' && frame.line === 2))
-    expect(both.values.items.map((item) => item.name)).not.toContain('i')
+    expect(both.canvas.labelled).toContain('i')
     const helper = sceneAt(state, stepWhere(state, (frame) => frame.func === 'helper' && frame.line === 6))
-    expect(helper.values.items.map((item) => item.name)).not.toContain('j')
+    expect(helper.canvas.labelled).toContain('j')
   })
 
-  it('an index whose Card is hidden stays in the Value strip, since no Label is drawn for it', () => {
+  it('an index whose Card is hidden is not drawn as a Label, since no Label is drawn on a hidden Card', () => {
     let state = openTrace(loadFixture('labels_helper_alias'))
     const k = stepWhere(state, (frame) => frame.func === 'helper' && frame.line === 6)
     state = reducer(state, { type: 'cardHiddenToggled', key: '<module>::xs' })
     const scene = sceneAt(state, k)
-    expect(scene.values.items.map((item) => item.name)).toContain('j')
+    expect(scene.canvas.labelled).not.toContain('j')
   })
 
   it('an index equal to the length is a ghost cell just past the end; the ghost takes space in the Card', () => {
@@ -188,12 +188,12 @@ describe('read highlights on the current line (D18, D37)', () => {
     const k = stepWhere(state, (frame) => frame.func === '<module>' && frame.line === 3 && intOf(frame, 'i') === 1)
     const row = rowOf(cardByKey(sceneAt(state, k).canvas, '<module>::nums'))
     expect(row.labels).toEqual([{ name: 'i', value: 1, cell: 1, text: 'i' }])
-    expect(sceneAt(state, k).values.items.map((item) => item.name)).not.toContain('i')
+    expect(sceneAt(state, k).canvas.labelled).toContain('i')
   })
 })
 
 describe('gallery programs as Scene tests', () => {
-  it('Two Sum II: the two pointers are Labels on their cells, the Card keeps its parameter key, and the values stay out of the strip', () => {
+  it('Two Sum II: the two pointers are Labels on their cells, and the Card keeps its parameter key', () => {
     const state = openTrace(loadFixture('gallery_two_sum_ii'))
     const k = stepWhere(state, (frame) => frame.func === 'two_sum' && frame.line === 6)
     const scene = sceneAt(state, k)
@@ -204,10 +204,7 @@ describe('gallery programs as Scene tests', () => {
       { name: 'left', value: 0, cell: 0, text: 'left' },
       { name: 'right', value: 3, cell: 3, text: 'right' },
     ])
-    const strip = scene.values.items.map((item) => item.name)
-    expect(strip).toEqual(expect.arrayContaining(['target']))
-    expect(strip).not.toContain('left')
-    expect(strip).not.toContain('right')
+    expect(scene.canvas.labelled).toEqual(expect.arrayContaining(['left', 'right']))
   })
 
   it('binary search: mid is a Label on the probed cell, which is read', () => {
@@ -223,7 +220,6 @@ describe('gallery programs as Scene tests', () => {
       { name: 'hi', value: 4, cell: 4, text: 'hi' },
     ])
     expect(rowOf(card).reads).toEqual([2])
-    expect(sceneAt(state, probe).values.items.map((item) => item.name)).not.toEqual(expect.arrayContaining(['lo', 'hi', 'mid']))
   })
 
   it('binary search (D57): hi = len(nums) is a Label on the ghost cell before any probe, and lo on cell 0', () => {
@@ -246,7 +242,6 @@ describe('gallery programs as Scene tests', () => {
       { name: 'lo', value: 4, cell: 4, text: 'lo' },
       { name: 'hi', value: 4, cell: 4, text: 'hi' },
     ])
-    expect(sceneAt(state, end).values.items.map((item) => item.name)).toEqual(['target'])
   })
 
   it('two-pointer scan (D57): labels reach a pointer through `k = lo` and `lo = start`, and a step through `k += step`', () => {
@@ -262,7 +257,6 @@ describe('gallery programs as Scene tests', () => {
       { name: 'step', value: 2, cell: 2, text: 'step' },
     ])
     expect(row.reads).toEqual([2])
-    expect(scene.values.items.map((item) => item.name)).toEqual([])
   })
 })
 

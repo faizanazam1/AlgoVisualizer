@@ -1,5 +1,5 @@
-// Python-like text for inline values (ticket 08; DESIGN.md section 5). Refs are not formatted here: the Value
-// strip leaves them out and the call stack names their type (see scene.ts).
+// Python-like text for inline values (ticket 08; DESIGN.md section 5). Refs are not formatted here: a Structure draws them,
+// and the call stack names their type (see scene.ts).
 import type { Prim, Value } from '../trace/types'
 
 // A Python str repr: single quotes unless the text has a single quote and no double quote.
@@ -42,7 +42,7 @@ function primText(v: Prim): string {
   return String(v)
 }
 
-// `…+N` after the visible part, the way the Value strip shows a truncated value (DESIGN.md section 9).
+// `…+N` after the visible part, the way a truncated value is marked (DESIGN.md section 9).
 function more(n: number | undefined): string {
   return n === undefined ? '' : `…+${n}`
 }

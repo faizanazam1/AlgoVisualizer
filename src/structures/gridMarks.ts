@@ -21,7 +21,7 @@ export interface GridMarks {
 export interface GridMarksAt {
   // By the grid's root Heap id.
   readonly marks: ReadonlyMap<number, GridMarks>
-  // The variables drawn as Labels on a grid: the Value strip leaves them out (D37).
+  // The variables drawn as Labels on a grid (D37).
   readonly labelled: ReadonlySet<string>
 }
 

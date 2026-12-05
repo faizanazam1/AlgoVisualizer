@@ -24,7 +24,8 @@ test('the legend appears after a run with the marks of the Trace, and can be col
   await expect(legend.locator('[data-mark="sorted"]')).toBeVisible()
   await expect(legend.locator('[data-mark="queued"]')).toHaveCount(0)
 
-  // It sits under the recursion tree panel.
+  // It sits under the recursion tree panel, which is behind the toggle beneath the Cards (ticket 78).
+  await page.getByTestId('frames-toggle').click()
   const tree = await page.getByRole('region', { name: 'Recursion tree' }).boundingBox()
   const box = await legend.boundingBox()
   expect(box!.y).toBeGreaterThan(tree!.y + tree!.height - 1)

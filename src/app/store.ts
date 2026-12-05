@@ -71,6 +71,9 @@ export interface AppState {
   // Whether every Card is drawn (ticket 79, D106), or only the active, previous and pinned ones with the others folded. Not
   // saved in share links, and not reset by a run.
   allCardsShown: boolean
+  // The call stack and the recursion tree are shown beneath the Cards (ticket 78, D105). Closed on every page load; a run
+  // keeps the choice.
+  framesOpen: boolean
 }
 
 export type Action =
@@ -101,6 +104,7 @@ export type Action =
   | { type: 'frameHovered'; id: number | null }
   | { type: 'callToggled'; id: number }
   | { type: 'allCardsToggled' }
+  | { type: 'framesToggled' }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -123,6 +127,7 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     hoveredFrame: null,
     callToggles: [],
     allCardsShown: false,
+    framesOpen: false,
   }
 }
 
@@ -260,6 +265,12 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'allCardsToggled':
       return { ...state, allCardsShown: !state.allCardsShown }
+    // Closing the panels clears the chosen Frame and the preview (ticket 78, D105): the Selected Frame is the innermost again,
+    // so the Card titles and Labels follow it. Opening them changes nothing else.
+    case 'framesToggled':
+      return state.framesOpen
+        ? { ...state, framesOpen: false, selectedFrame: null, hoveredFrame: null }
+        : { ...state, framesOpen: true }
 
     case 'callToggled': {
       const toggled = state.callToggles.includes(action.id)
