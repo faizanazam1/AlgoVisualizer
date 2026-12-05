@@ -279,7 +279,7 @@ export function focusedCanvasAt(
   if (open) {
     const canvas = canvasAt(store, k, prefs, hovered, selectedId, previewId)
     const rest = canvas.cards.filter((card) => !shown.has(card.key))
-    const cards = [...canvas.cards.filter((card) => shown.has(card.key)), ...rest]
+    const cards = activeFirst([...canvas.cards.filter((card) => shown.has(card.key)), ...rest], store, k, prefs)
     return numbered({ ...canvas, cards, folded: rest.length === 0 ? null : { open: true, cards: rest.map(cardRef) } }, table)
   }
   const folding: Record<string, CardPref> = { ...prefs }
@@ -295,11 +295,24 @@ export function focusedCanvasAt(
   return numbered(
     {
       ...canvas,
+      cards: activeFirst(canvas.cards, store, k, prefs),
       hidden: userHidden,
       folded: folded.length === 0 ? null : { open: false, cards: folded.map((h) => ({ key: h.key, title: h.title })) },
     },
     table,
   )
+}
+
+// The active Card on top, the previous one second (ticket 87, D114), then the others in the order they had (pinned ones first,
+// then by appearance, D26). An inactive Card above the active one read as the one to watch. The sort is stable.
+function activeFirst(cards: readonly CardScene[], store: TraceStore, k: number, prefs: CardPrefs): CardScene[] {
+  const table = focusOf(store)
+  const { active, previous } = focusAt(store, k, prefs)
+  const cardKey = (key: string | null) => (key === null ? null : (table.cardOf.get(key) ?? key))
+  const first = cardKey(active)
+  const second = cardKey(previous)
+  const rank = (card: CardScene) => (card.key === first ? 0 : card.key === second ? 1 : 2)
+  return [...cards].sort((a, b) => rank(a) - rank(b))
 }
 
 // Repeated titles numbered by creation order (ticket 82, D109): when Cards drawn, folded or hidden at this Step share a title,

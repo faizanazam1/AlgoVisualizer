@@ -154,7 +154,7 @@ function CardView({ card, dispatch }: { card: CardScene; dispatch: Dispatch<Acti
             type="button"
             aria-pressed={card.pinned}
             aria-label={card.pinned ? 'Unpin' : 'Pin'}
-            title={card.pinned ? 'Unpin this Card' : 'Pin this Card to the top'}
+            title={card.pinned ? 'Unpin this Card' : 'Keep this Card shown'}
             onClick={() => dispatch({ type: 'cardPinToggled', key: card.key })}
             className={`${ICON} h-8 w-8 ${card.pinned ? 'text-sky-400 hover:text-sky-300' : ''}`}
           >

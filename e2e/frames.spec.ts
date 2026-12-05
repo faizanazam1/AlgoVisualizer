@@ -11,7 +11,8 @@ async function runProgram(page: Page, code: string): Promise<void> {
   await page.keyboard.press('Control+A')
   await page.keyboard.insertText(code)
   await page.getByTestId('run').click()
-  await expect(page.getByTestId('step-label')).not.toHaveText('No Steps')
+  // Tracing 20,000 Steps (the Fibonacci spec) takes more than the default 5 s when several Pyodide pages run at once.
+  await expect(page.getByTestId('step-label')).not.toHaveText('No Steps', { timeout: 30_000 })
 }
 
 const WALK = [

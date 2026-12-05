@@ -265,7 +265,7 @@ describe('identity keys skip self and cls (ticket 11 open item, ticket 12)', () 
   it('an object built in __init__ takes its key from the variable that receives it', () => {
     const state = openTrace(loadFixture('structures_nodes_in_list'))
     const scene = sceneAt(state, state.trace!.length - 1)
-    expect(scene.canvas.cards.map((card) => card.key)).toEqual(['<module>::first', '<module>::nodes'])
+    expect(scene.canvas.cards.map((card) => card.key).sort()).toEqual(['<module>::first', '<module>::nodes'])
   })
 
   it('an object that nothing else names keeps the self key, which is still unique', () => {

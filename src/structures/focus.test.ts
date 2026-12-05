@@ -258,3 +258,35 @@ describe('the hidden-Cards menu (ticket 85, D112)', () => {
     }
   })
 })
+
+describe('the active Card on top (ticket 87, D114)', () => {
+  it.each(['user_merge_sort_pipeline', 'gallery_shortest_path_bfs', 'gallery_kth_largest', 'gallery_number_of_islands'])(
+    '%s: at every Step the active Card is drawn first and the previous one second, folded or with every Card',
+    (name) => {
+      const trace = new TraceStore(loadFixture(name))
+      const table = analysisOf(trace)
+      const cardOf = (key: string | null) => {
+        if (key === null) return null
+        return table.structures.find((info) => info.key === key)?.overlayOn ?? key
+      }
+      let checked = 0
+      for (let k = 0; k < trace.length; k++) {
+        const { active, previous } = focusAt(trace, k, {})
+        for (const open of [false, true]) {
+          const keys = focusedCanvasAt(trace, k, {}, open).cards.map((card) => card.key)
+          const expected = [cardOf(active), cardOf(previous)].filter((key, i, all): key is string => key !== null && all.indexOf(key) === i)
+          expect(keys.slice(0, expected.length), `Step ${k}`).toEqual(expected)
+          checked++
+        }
+      }
+      expect(checked).toBeGreaterThan(0)
+    },
+  )
+
+  it('a pinned Card that is neither active nor previous is drawn after them', () => {
+    const shown = focusedCanvasAt(store, last, {}, false).cards.map((card) => card.key)
+    const other = canvasAt(store, last, {}).cards.find((card) => !shown.includes(card.key))!
+    const keys = focusedCanvasAt(store, last, { [other.key]: { pinned: true } }, false).cards.map((card) => card.key)
+    expect(keys).toEqual([...shown, other.key])
+  })
+})

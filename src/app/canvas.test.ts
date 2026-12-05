@@ -68,7 +68,7 @@ describe('grouping and merging (ADR-0001)', () => {
 
   it('a free-standing list of nodes is its own Card, apart from the chain it holds (D28)', () => {
     const scene = sceneAtEnd('structures_nodes_in_list')
-    expect(scene.canvas.cards.map((c) => c.title)).toEqual(['first', 'nodes'])
+    expect(scene.canvas.cards.map((c) => c.title).sort()).toEqual(['first', 'nodes'])
     const nodes = cardByKey(scene, '<module>::nodes')
     // Each node is a Chip showing its value (ticket 17), standing for the node with that Heap id.
     expect(nodes.body.kind === 'array' && rowsOf(nodes.body)).toEqual([{ id: 3, cells: ['1', '2'] }])
@@ -77,7 +77,7 @@ describe('grouping and merging (ADR-0001)', () => {
 
   it('containers of containers are one Card: a grid of lists, and a defaultdict of a list', () => {
     const scene = sceneAtEnd('structures_nested')
-    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::grid', '<module>::groups'])
+    expect(scene.canvas.cards.map((c) => c.key).sort()).toEqual(['<module>::grid', '<module>::groups'])
     const grid = cardByKey(scene, '<module>::grid')
     // A list of two lists of primitives is a grid (ticket 21): one row per inner list, the cell changed by grid[1][0] = 5.
     expect(grid.view).toBe('grid')
@@ -154,9 +154,9 @@ describe('greying and order (D26)', () => {
   })
 
   it('new Cards land at the end in order of first appearance', () => {
-    const scene = sceneAtEnd('structures_nodes_in_list')
-    // The chain is first reachable when the first Node is built, before the list exists.
-    expect(scene.canvas.cards.map((c) => c.appearsAt)).toEqual([2, 11])
+    // The chain is first reachable when the first Node is built, before the list exists. The page draws the active Card on
+    // top (ticket 87, D114); canvasAt keeps the order of appearance.
+    expect(baseCards('structures_nodes_in_list').map((c) => c.appearsAt)).toEqual([2, 11])
   })
 })
 
@@ -260,18 +260,15 @@ describe('View choice, pin and hide (D38, D42)', () => {
     expect(cardByKey(selectScene(end), '<module>::tail').view).toBe('linked')
   })
 
-  it('pinning a Card moves it to the top; unpinning returns it to its place', () => {
-    let state = openTrace(loadFixture('structures_nodes_in_list'))
-    expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
-      '<module>::first',
-      '<module>::nodes',
-    ])
-    state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
-    const pinned = selectScene(at(state, lastIndex('structures_nodes_in_list')))
-    expect(cardKeys(pinned)).toEqual(['<module>::nodes', '<module>::first'])
-    expect(cardByKey(pinned, '<module>::nodes').pinned).toBe(true)
-    state = pick(state, { type: 'cardPinToggled', key: '<module>::nodes' })
-    expect(cardKeys(selectScene(at(state, lastIndex('structures_nodes_in_list'))))).toEqual([
+  it('pinning a Card moves it to the top of the order of appearance; unpinning returns it to its place', () => {
+    // canvasAt's order (D42). The page then draws the active and previous Cards first (ticket 87, D114).
+    const trace = openTrace(loadFixture('structures_nodes_in_list')).trace!
+    const end = trace.length - 1
+    expect(canvasAt(trace, end, {}).cards.map((c) => c.key)).toEqual(['<module>::first', '<module>::nodes'])
+    const pinned = canvasAt(trace, end, { '<module>::nodes': { pinned: true } }).cards
+    expect(pinned.map((c) => c.key)).toEqual(['<module>::nodes', '<module>::first'])
+    expect(pinned[0].pinned).toBe(true)
+    expect(canvasAt(trace, end, { '<module>::nodes': { pinned: false } }).cards.map((c) => c.key)).toEqual([
       '<module>::first',
       '<module>::nodes',
     ])
@@ -286,7 +283,7 @@ describe('View choice, pin and hide (D38, D42)', () => {
     expect(hidden.canvas.hidden).toEqual([{ key: '<module>::nodes', title: 'nodes' }])
     state = pick(state, { type: 'cardHiddenToggled', key: '<module>::nodes' })
     const shown = selectScene(at(state, end))
-    expect(cardKeys(shown)).toEqual(['<module>::first', '<module>::nodes'])
+    expect(cardKeys(shown).sort()).toEqual(['<module>::first', '<module>::nodes'])
     expect(shown.canvas.hidden).toEqual([])
   })
 
