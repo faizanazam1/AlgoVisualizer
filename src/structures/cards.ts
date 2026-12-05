@@ -10,7 +10,7 @@ import { isSequence } from './containers'
 import { arrayMarks, NO_ROW_MARKS, refIn, type Band, type IndexLabel, type RowId, type RowMarks } from './labels'
 import { gridMatrixAt, intKeyCells, pairItemsOf, type GridBody, type GridMatrix, type GridOverlay } from './grid'
 import { gridMarksAt, type GridMarks } from './gridMarks'
-import { chainNamesOf, layoutLinked, type LinkedEdge, type LinkedNode, type LinkedRoom } from './linkedList'
+import { chainNamesOf, handleTagsOf, layoutLinked, listHandlesOf, listNodeIdsOf, type LinkedEdge, type LinkedNode, type LinkedRoom } from './linkedList'
 import { NO_STRUCTURE_ROOM, type StructureRoom } from './rooms'
 import type { Box } from './tags'
 import type { TagSide } from './graphLayout'
@@ -149,6 +149,8 @@ export interface LinkedBody {
   readonly doubly: boolean
   readonly nodes: readonly LinkedNodeScene[]
   readonly edges: readonly LinkedEdge[]
+  // What the list handles above the chain show, as the tree's caption does (`LinkedList (size=3)`); null without a handle (ticket 77).
+  readonly caption: string | null
   // The room the layout reserved, for redrawing arrows while nodes move (linkedEdgePath, ticket 61).
   readonly room: LinkedRoom
 }
@@ -298,27 +300,31 @@ function sizeOf(content: Size): Pick<CardScene, 'size' | 'clamped'> {
   return { size: clampContent(content), clamped: clampedAxes(content) }
 }
 
-function linkedBody(
-  members: readonly number[],
-  heap: ReadonlyMap<number, HeapObj>,
-  labelFrame: Frame | undefined,
-  chip: ChipText,
-  room: LinkedRoom,
-): LinkedBody {
-  const layout = layoutLinked(members, heap, room)
-  const chains = chainNamesOf(members, heap)
-  // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15).
+function linkedBody(members: readonly number[], shape: ShapeContext, labelFrame: Frame | undefined, chip: ChipText, room: LinkedRoom): LinkedBody {
+  const { heap } = shape
+  // The chain is the members that are not list handles; a list handle is captioned above it and its attributes tag its nodes (ticket 77).
+  const nodes = listNodeIdsOf(members, shape)
+  const layout = layoutLinked(nodes, heap, room)
+  const chains = chainNamesOf(nodes, heap)
+  const drawn = new Set(layout.nodes.map((node) => node.id))
+  // The Selected Frame's variables that point at a node are Labels on that node (D27, ticket 15), then the handles' tags.
   const labels = new Map<number, string[]>()
   for (const [name, value] of Object.entries(labelFrame?.locals ?? {})) {
-    if (value.k !== 'ref' || !layout.nodes.some((node) => node.id === value.id)) continue
+    if (value.k !== 'ref' || !drawn.has(value.id)) continue
     labels.set(value.id, [...(labels.get(value.id) ?? []), name])
   }
+  const handles = listHandlesOf(members, shape)
+  for (const [id, names] of handleTagsOf(handles, shape)) {
+    if (drawn.has(id)) labels.set(id, [...(labels.get(id) ?? []), ...names])
+  }
+  const captions = handles.map((handle) => captionOf(handle))
   return {
     kind: 'linked',
     width: layout.size.width,
     height: layout.size.height,
     doubly: layout.doubly,
     room,
+    caption: captions.length > 0 ? captions.join('; ') : null,
     nodes: layout.nodes.map((node) => {
       const obj = heap.get(node.id)!
       return {
@@ -656,15 +662,15 @@ function bodyAt(
   heap: ReadonlyMap<number, HeapObj>,
   marks: ReadonlyMap<RowId, RowMarks>,
   labelFrame: Frame | undefined,
-  trees: TreeFacts,
+  shape: ShapeContext,
   k: number,
   slides: ReadonlyMap<number, Slide>,
   chip: ChipText,
   room: StructureRoom,
   lines: number,
 ): CardScene['body'] {
-  if (view === 'linked') return linkedBody(members, heap, labelFrame, chip, room.linked)
-  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, trees, labelFrame, chip, room.tree)
+  if (view === 'linked') return linkedBody(members, shape, labelFrame, chip, room.linked)
+  if (view === 'binary' || view === 'nary' || view === 'trie') return treeBodyAt(view, members, heap, shape, labelFrame, chip, room.tree)
   if (view === 'record') return recordBodyAt(members, heap, chip)
   if (view === 'stack' || view === 'queue' || view === 'set') {
     const rows = roots.flatMap((id): SeqRow[] => {
@@ -759,7 +765,7 @@ export function canvasAt(
   const analysis = analysisOf(store)
   const heap = store.heapAt(k)
   const chip = chipTextAt(heap, { ...analysis.trees, linkClasses: analysis.linkClasses, graphClasses: analysis.graphClasses })
-  const shapeCtx: ShapeContext = { heap, nodeClasses: analysis.linkClasses, ...analysis.trees }
+  const shapeCtx: ShapeContext = { heap, nodeClasses: analysis.linkClasses, listHandleClasses: analysis.listHandleClasses, ...analysis.trees }
   const stack = store.stackAt(k)
   const selected = selectedFrameOf(stack, selectedId)
   // The Frame whose Labels are drawn: the Selected Frame, or the one previewed in its place.
@@ -980,7 +986,7 @@ export function canvasAt(
     const room = infoOf.get(card.key)?.room ?? NO_STRUCTURE_ROOM
     return {
       ...card,
-      body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, analysis.trees, k, slides, chip, room, lines),
+      body: bodyAt(drawn, members.get(card.key)!, roots.get(card.key)!, heap, marks.rows, labelFrame, shapeCtx, k, slides, chip, room, lines),
     }
   })
   // A drawn indexed string's variable is shown in its Card, so the Value strip leaves it out (ticket 13). So does a graph

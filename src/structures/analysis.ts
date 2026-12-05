@@ -10,7 +10,7 @@ import { groupHeap, objectRefs } from './grouping'
 import { arraySize, maxSize, NO_SIZE, rawLineCount, rawSize, type Size } from './layout'
 import { hashSize, isSequence, itemCount, rowsSize, setSize, stackSize } from './containers'
 import { heapSize } from './heap'
-import { layoutLinked, linkNodeClasses, type LinkedContext } from './linkedList'
+import { layoutLinked, linkNodeClasses, listHandleClassesOf, listNodeIdsOf, type LinkedContext } from './linkedList'
 import { recordSize } from './record'
 import { nodeSlotsOf, PARENT, treeFactsOf, treeSize, type TreeFacts } from './tree'
 import { gridMatrixAt, gridSizeOf, intKeyCells, pairItemsOf, pairsInside } from './grid'
@@ -62,6 +62,8 @@ export interface Analysis {
   readonly trees: TreeFacts
   // The classes that have a list node at some Step (linkNodeClasses), which Chip text needs (ticket 17).
   readonly linkClasses: ReadonlySet<string>
+  // The classes that hold list nodes without being one at some Step (listHandleClassesOf, ticket 77).
+  readonly listHandleClasses: ReadonlySet<string>
   // The classes of the nodes of a node graph (ticket 52), which Chip text needs: a node of these shows as a graph vertex.
   readonly graphClasses: ReadonlySet<string>
   // Warnings about `# viz:` comments for the whole Trace: an unknown View word, or a variable no Structure holds (ticket 23).
@@ -267,8 +269,9 @@ function analyse(trace: Trace): Analysis {
   const frames = new Map<number, Frame>()
   const trees = treeFactsOf(trace.steps)
   const linkClasses = linkNodeClasses(trace.steps)
-  const ctx = { heap, nodeClasses: linkClasses, ...trees }
-  const rooms = roomsOf(trace.steps, structureOf, members.length, trees)
+  const listHandleClasses = listHandleClassesOf(trace.steps, linkClasses, trees.handleClasses)
+  const ctx = { heap, nodeClasses: linkClasses, listHandleClasses, ...trees }
+  const rooms = roomsOf(trace.steps, structureOf, members.length, { ...trees, nodeClasses: linkClasses, listHandleClasses })
   // The current roots of each Structure, as of the last Step that changed it.
   const rootsOf = new Map<number, Set<number>>()
 
@@ -358,7 +361,7 @@ function analyse(trace: Trace): Analysis {
         hashMap: maxSize(w.size.hashMap, hashSize(rootObjs.filter((obj) => obj.t === 'dict').map((obj) => itemCount(obj)))),
         set: maxSize(w.size.set, setSize(rootObjs.filter((obj) => obj.t === 'set').map((obj) => itemCount(obj)))),
         raw: maxSize(w.size.raw, rawSize(objs.map(rawLineCount))),
-        linked: maxSize(w.size.linked, layoutLinked(present, heap, rooms[s].linked).size),
+        linked: maxSize(w.size.linked, layoutLinked(listNodeIdsOf(present, ctx), heap, rooms[s].linked).size),
         binary: maxSize(w.size.binary, treeSize(present, ctx, 'binary', rooms[s].tree)),
         nary: maxSize(w.size.nary, treeSize(present, ctx, 'nary', rooms[s].tree)),
         trie: maxSize(w.size.trie, treeSize(present, ctx, 'trie', rooms[s].tree)),
@@ -435,7 +438,7 @@ function analyse(trace: Trace): Analysis {
   // Graphs (ticket 52, D73): a Structure that could be one is checked over its whole lifetime (graph.ts). Its kind, tier and
   // layout are worked out here once; the graph Candidate's liveness is the shape holding (a comment can force it without
   // link evidence, so it does not need a tier).
-  const facts = { nodeClasses: linkClasses, classes: trees.classes, handleClasses: trees.handleClasses }
+  const facts = { nodeClasses: linkClasses, listHandleClasses, classes: trees.classes, handleClasses: trees.handleClasses }
   // An adjacency graph's vertex is labelled by index names (ticket 52), which the rooms do not count: reserve as many tags as
   // an array cell can stack (labelLinesOf), as wide as the widest index name of the program (ticket 60).
   const indexNames = indexBindingsOf(trace.hints).filter((b) => b.dim === undefined).map((b) => b.index)
@@ -550,7 +553,7 @@ function analyse(trace: Trace): Analysis {
   })
   // Comments that name no View or no variable of this run (ticket 23): one warning each, for the whole Trace.
   const holds = (fact: MagicFact) => ordered.some((s) => appliesTo(fact, work[s].labels, work[s].labelIn))
-  return { structures, structureOf, trees, linkClasses, graphClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
+  return { structures, structureOf, trees, linkClasses, listHandleClasses, graphClasses, magicNotes: magicWarnings(trace.hints.magic, holds) }
 }
 
 // Whether a set, dict or queue overlays a graph (ticket 64): at every Step where the graph exists (from `graphAppears`), each
@@ -645,7 +648,12 @@ export function lifetimeOf(store: TraceStore, index: number): Lifetime {
   const analysis = analysisOf(store)
   const info = analysis.structures.find((s) => s.index === index)
   if (info === undefined) return { shapes: [], labels: new Set<string>(), at: [] }
-  const facts = { nodeClasses: analysis.linkClasses, classes: analysis.trees.classes, handleClasses: analysis.trees.handleClasses }
+  const facts = {
+    nodeClasses: analysis.linkClasses,
+    listHandleClasses: analysis.listHandleClasses,
+    classes: analysis.trees.classes,
+    handleClasses: analysis.trees.handleClasses,
+  }
   return lifetimeFrom(store.trace.steps, info.members, facts)
 }
 
