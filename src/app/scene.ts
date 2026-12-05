@@ -3,8 +3,8 @@
 import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
 import type { Frame, HeapObj } from '../trace/types'
-import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
 import { analysisOf } from '../structures/analysis'
+import { cardKeyOf, focusedCanvasAt, NO_FOCUSED_CANVAS, type FocusedCanvas } from '../structures/focus'
 import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
 import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
 import { legendMarksOf, type LegendMark } from '../structures/legend'
@@ -91,8 +91,8 @@ export interface Scene {
   values: { frame: string | null; items: ValueItem[]; objects: { onCanvas: string[]; hidden: string[] } }
   callStack: CallRow[]
   stdout: string
-  // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
-  canvas: CanvasScene
+  // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5), after folding (ticket 79, D106).
+  canvas: FocusedCanvas
   callStub: CallStubScene | null
   // Playback (ticket 24): Play/Pause, the speed, and how the current Step was reached. Run to line is offered on a
   // Trace that matches the code (the gutter is not a line of a stale Trace, D42).
@@ -233,7 +233,7 @@ export function selectScene(state: AppState): Scene {
   let values: Scene['values'] = { frame: null, items: [], objects: { onCanvas: [], hidden: [] } }
   let callStack: CallRow[] = []
   let stdout = ''
-  let canvas: CanvasScene = NO_CANVAS
+  let canvas: FocusedCanvas = NO_FOCUSED_CANVAS
   let recursion: RecursionTreeScene = NO_RECURSION
   let preview: number | null = null
   if (trace && count > 0) {
@@ -244,20 +244,23 @@ export function selectScene(state: AppState): Scene {
     const selected = selectedFrameOf(frames, state.selectedFrame)
     const previewed = previewedFrameOf(frames, selected, state.hoveredFrame)
     preview = previewed?.id ?? null
-    canvas = canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id, preview)
+    canvas = focusedCanvasAt(trace, index, state.cardPrefs, state.allCardsShown, state.hoveredNode, selected.id, preview)
     // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37). The strip does not
     // change while a Frame is previewed, so its Labels are those of the Selected Frame.
-    const labelled = preview === null ? canvas.labelled : canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id).labelled
+    const labelled =
+      preview === null ? canvas.labelled : focusedCanvasAt(trace, index, state.cardPrefs, state.allCardsShown, state.hoveredNode, selected.id).labelled
     const items: ValueItem[] = []
     const objects: { onCanvas: string[]; hidden: string[] } = { onCanvas: [], hidden: [] }
     const analysis = analysisOf(trace)
+    const drawn = new Set(canvas.cards.map((card) => card.key))
     for (const [name, value] of Object.entries(selected.locals)) {
       if (value.k === 'ref') {
-        // The Structure holding the object decides whether its Card is hidden (cardPrefs, D38).
+        // The Structure holding the object decides whether its Card is hidden (cardPrefs, D38). A Card folded away (ticket 79)
+        // is on neither list: the Value strip says only what is drawn or hidden by the user.
         const structure = analysis.structureOf.get(value.id)
         const key = analysis.structures.find((info) => info.index === structure)?.key
-        const cardHidden = key !== undefined && state.cardPrefs[key]?.hidden === true
-        ;(cardHidden ? objects.hidden : objects.onCanvas).push(name)
+        if (key !== undefined && state.cardPrefs[key]?.hidden === true) objects.hidden.push(name)
+        else if (key === undefined || drawn.has(cardKeyOf(trace, key))) objects.onCanvas.push(name)
       } else if (!labelled.includes(name)) items.push({ name, text: formatValue(value) })
     }
     values = { frame: selected.func, items, objects }

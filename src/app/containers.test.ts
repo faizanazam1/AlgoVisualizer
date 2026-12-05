@@ -3,13 +3,13 @@
 // Frame holds, so the tests do not depend on exact Step numbers.
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene, HashEntry, Inline, SeqRow } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 function sceneAtEnd(name: string): Scene {

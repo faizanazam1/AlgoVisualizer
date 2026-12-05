@@ -1,6 +1,6 @@
 // Chips in the browser (DESIGN.md sections 5 and 10; ticket 17): the queue of tree nodes in the gallery's level-order BFS
 // draws each node as a Chip, and hovering (or focusing) a Chip highlights its node on the tree's own Card.
-import { expect, openRunner, test } from './fixtures'
+import { expect, openRunner, showAllCards, test } from './fixtures'
 
 test('hovering a queue Chip highlights its node on the tree Card, and leaving clears it', async ({ page }) => {
   await openRunner(page)
@@ -9,6 +9,8 @@ test('hovering a queue Chip highlights its node on the tree Card, and leaving cl
   await page.getByTestId('scrubber').fill('40')
   await expect(page.getByTestId('step-label')).toHaveText('Step 41 of 74')
 
+  // The tree is folded at this Step (ticket 79): its Card is opened with the folded row before the Chip is hovered.
+  await showAllCards(page)
   const queue = page.locator('[data-testid="card"][data-view="queue"]')
   const tree = page.locator('[data-testid="card"][data-view="binary"]')
   const chips = queue.getByTestId('chip')
@@ -37,6 +39,7 @@ test('a Chip takes keyboard focus, and focusing it highlights the same node', as
   await page.getByTestId('scrubber').fill('40')
   await expect(page.getByTestId('step-label')).toHaveText('Step 41 of 74')
 
+  await showAllCards(page)
   const chip = page.locator('[data-testid="card"][data-view="queue"]').getByTestId('chip').last()
   const nodeId = await chip.getAttribute('data-node')
   await chip.focus()

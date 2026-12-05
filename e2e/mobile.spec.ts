@@ -2,7 +2,7 @@
 // Pixel 7 device (412 px wide, touch, a mobile user agent) with the system in dark mode, inside the one Chromium project.
 import { devices, type Page } from '@playwright/test'
 import { PYODIDE_BASE_URL } from '../src/runner/config'
-import { expect, openRunner, test } from './fixtures'
+import { expect, openRunner, showAllCards, test } from './fixtures'
 
 test.use({ ...devices['Pixel 7'], colorScheme: 'dark' })
 
@@ -101,6 +101,8 @@ test('a tap does what hover does: a Chip highlights its node on the tree Card, a
 
   const queue = page.locator('[data-testid="card"][data-view="queue"]')
   const tree = page.locator('[data-testid="card"][data-view="binary"]')
+  // The tree is folded at this Step (ticket 79): its Card is opened with the folded row before the Chip is tapped.
+  await showAllCards(page)
   const chip = queue.getByTestId('chip').first()
   const nodeId = await chip.getAttribute('data-node')
   await chip.tap()

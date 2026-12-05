@@ -68,6 +68,9 @@ export interface AppState {
   hoveredFrame: number | null
   // The calls whose open or closed state the user has flipped in the recursion tree (D62), by Frame id.
   callToggles: readonly number[]
+  // Whether every Card is drawn (ticket 79, D106), or only the active, previous and pinned ones with the others folded. Not
+  // saved in share links, and not reset by a run.
+  allCardsShown: boolean
 }
 
 export type Action =
@@ -97,6 +100,7 @@ export type Action =
   | { type: 'frameSelected'; id: number }
   | { type: 'frameHovered'; id: number | null }
   | { type: 'callToggled'; id: number }
+  | { type: 'allCardsToggled' }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -118,6 +122,7 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     selectedFrame: null,
     hoveredFrame: null,
     callToggles: [],
+    allCardsShown: false,
   }
 }
 
@@ -252,6 +257,9 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'frameHovered':
       return state.hoveredFrame === action.id ? state : { ...state, hoveredFrame: action.id }
+
+    case 'allCardsToggled':
+      return { ...state, allCardsShown: !state.allCardsShown }
 
     case 'callToggled': {
       const toggled = state.callToggles.includes(action.id)

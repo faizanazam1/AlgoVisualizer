@@ -2,14 +2,14 @@
 // Step and asserts on the Scene. Steps are found by what the innermost Frame holds at them (as indexLabels.test.ts).
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene } from '../structures/cards'
 import type { GridBody } from '../structures/grid'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 // The first Step where the innermost Frame satisfies `test`.

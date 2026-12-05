@@ -1,7 +1,7 @@
 // `# viz:` comments (DESIGN.md sections 4 and 6; ticket 23), through the app store: each test loads a golden Trace (the
 // fixtures named magic_*), moves to its last Step and asserts on the Scene. The words of every View are checked too.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene } from '../structures/cards'
 import { VIEW_WORDS, viewNamed } from '../structures/magic'
 import type { ViewId } from '../structures/detect'
@@ -10,7 +10,7 @@ import { reducer, type AppState } from './store'
 
 function lastSceneOf(name: string): { state: AppState; scene: Scene } {
   const state = openTrace(loadFixture(name))
-  return { state, scene: selectScene(reducer(state, { type: 'jumpToStep', index: state.trace!.length - 1 })) }
+  return { state, scene: selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index: state.trace!.length - 1 })) }
 }
 
 function cardByKey(canvas: CanvasScene, key: string): CardScene {

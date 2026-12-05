@@ -3,13 +3,13 @@
 // and labels_global_graph. Steps are found by what the innermost Frame holds at them.
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene, GraphBody } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 // The first Step where the innermost Frame satisfies `test`. Fails the test when there is none.

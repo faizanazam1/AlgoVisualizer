@@ -24,3 +24,9 @@ export function openTrace(trace: Trace, state: AppState = initialState(trace.cod
   const running = reducer(state, { type: 'runRequested' })
   return reducer(running, { type: 'runFinished', outcome: { kind: 'trace', trace } })
 }
+
+// Ticket 79 (D106): a spec that checks a Card shows every Card first, as the folded row's "Show all" does. Without it, a Card
+// that is neither active nor previous at its Step is folded away.
+export function withAllCards(state: AppState): AppState {
+  return { ...state, allCardsShown: true }
+}

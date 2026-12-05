@@ -3,7 +3,8 @@
 import type { Dispatch } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, EyeOff, Pin } from 'lucide-react'
 import { Fragment } from 'react'
-import type { CanvasScene, CardScene, OverlayControl } from '../structures/cards'
+import type { CardScene, OverlayControl } from '../structures/cards'
+import type { FocusedCanvas, FoldedCards } from '../structures/focus'
 import { TRANSITION_MS } from '../structures/layout'
 import type { Action } from '../app/store'
 import { scrollbarSize } from './scrollbar'
@@ -218,8 +219,33 @@ function OverlayRow({ overlay, dispatch }: { overlay: OverlayControl; dispatch: 
   )
 }
 
-export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Dispatch<Action> }) {
-  if (canvas.cards.length === 0 && canvas.hidden.length === 0 && canvas.overlays.length === 0) {
+// The Cards folded away at this Step (ticket 79, D106): "+ N more" with their titles, or "Show fewer" once every Card is drawn.
+// The button flips the choice in the store (allCardsShown), which is not saved in share links.
+function FoldedRow({ folded, dispatch }: { folded: FoldedCards; dispatch: Dispatch<Action> }) {
+  const titles = folded.cards.map((card) => card.title).join(', ')
+  return (
+    <button
+      type="button"
+      data-testid="folded-cards"
+      aria-expanded={folded.open}
+      title={folded.open ? undefined : titles}
+      onClick={() => dispatch({ type: 'allCardsToggled' })}
+      className={`${BUTTON} flex h-10 w-full min-w-0 justify-start px-4 text-xs font-normal text-neutral-300`}
+    >
+      {folded.open ? (
+        'Show fewer'
+      ) : (
+        <>
+          <span className="shrink-0 font-medium text-neutral-200">+ {folded.cards.length} more</span>
+          <span className="min-w-0 truncate text-neutral-500">{titles}</span>
+        </>
+      )}
+    </button>
+  )
+}
+
+export function Canvas({ canvas, dispatch }: { canvas: FocusedCanvas; dispatch: Dispatch<Action> }) {
+  if (canvas.cards.length === 0 && canvas.hidden.length === 0 && canvas.overlays.length === 0 && canvas.folded === null) {
     return (
       <div className="flex flex-col gap-4">
         {canvas.notes.map((text) => (
@@ -283,6 +309,7 @@ export function Canvas({ canvas, dispatch }: { canvas: CanvasScene; dispatch: Di
             ))}
           </div>
         )}
+        {canvas.folded !== null && <FoldedRow folded={canvas.folded} dispatch={dispatch} />}
       </div>
     </ChipHoverContext.Provider>
   )

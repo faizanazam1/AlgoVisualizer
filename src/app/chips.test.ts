@@ -1,13 +1,13 @@
 // Chips (DESIGN.md sections 5 and 10; ticket 17), through the app store: containers of nodes are Structures of their own,
 // each node reference is a Chip for the node it stands for, and hovering a Chip highlights that node on its own Card.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene, Inline, RecordBody, SeqRow } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 function cardByKey(canvas: CanvasScene, key: string): CardScene {

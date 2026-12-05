@@ -1,13 +1,13 @@
 // Heaps (DESIGN.md sections 6, 7 and 10; ticket 19), through the app store: detection (heapq calls first, then the name
 // hints, after a magic comment), and the mapping between the array and its mirrored tree at a Step.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene, HeapBody } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 function cardByKey(canvas: CanvasScene, key: string): CardScene {

@@ -1,14 +1,14 @@
 // The canvas through the app store (DESIGN.md sections 5, 6, 10; ticket 11): grouping and merging, identity and
 // titles, greying and order, sizing, Candidates, View choice, pin and hide. Each test reads a golden Trace fixture.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { ArrayBody, CardScene } from '../structures/cards'
 import { CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from '../structures/layout'
 import { selectScene, type Scene } from './scene'
 import { initialState, reducer, type AppState } from './store'
 
 function at(state: AppState, index: number): AppState {
-  return reducer(state, { type: 'jumpToStep', index })
+  return reducer(withAllCards(state), { type: 'jumpToStep', index })
 }
 
 // The Scene at Step `index` of a fixture, after the run has finished.

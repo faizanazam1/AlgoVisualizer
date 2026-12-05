@@ -2,13 +2,13 @@
 // Trace, moves to a Step and asserts on the Scene. Steps are found by what the innermost Frame holds at them, so the tests
 // do not depend on exact Step numbers, except where the program's last Step is the thing being checked.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, RecordBody, TreeBody } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
-  return selectScene(reducer(state, { type: 'jumpToStep', index }))
+  return selectScene(reducer(withAllCards(state), { type: 'jumpToStep', index }))
 }
 
 function lastIndex(state: AppState): number {

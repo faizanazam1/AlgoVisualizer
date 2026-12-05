@@ -1,12 +1,12 @@
 // The Selected Frame, the Frame preview, the call stack and the recursion tree through the app store (DESIGN.md sections 5,
 // 10; D61, D62; ticket 18). Each test presses the reducer and reads the Scene, as the page does.
 import { describe, expect, it } from 'vitest'
-import { loadFixture, openTrace } from '../testing/fixtures'
+import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import { initialState, reducer, type AppState, type Action } from './store'
 import { selectScene, type Scene } from './scene'
 
 const press = (state: AppState, ...actions: Action[]) => actions.reduce(reducer, state)
-const at = (state: AppState, index: number) => press(state, { type: 'jumpToStep', index })
+const at = (state: AppState, index: number) => press(withAllCards(state), { type: 'jumpToStep', index })
 
 // The index Labels drawn on the array Cards of a Scene: name, cell and text.
 function labelsOf(scene: Scene) {

@@ -1,7 +1,7 @@
 // Graphs in the browser (DESIGN.md sections 6, 7 and 10; ticket 52): a BFS over an adjacency dict is drawn as a graph, with
 // its arrows (a mutual pair is one line with no arrowheads), the BFS's current node as a Label on its vertex, and "View as"
 // to the hash map and back. The spec steps until the Label is drawn, so it does not depend on exact Step numbers.
-import { expect, expectCardBodiesFit, openRunner, test } from './fixtures'
+import { expect, expectCardBodiesFit, openRunner, showAllCards, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
 const BFS = [
@@ -32,6 +32,15 @@ async function stepUntilVisible(page: Page, selector: string, limit = 300): Prom
   }
 }
 
+// Ticket 79 (D106): while a BFS works on its own containers the graph (a parameter it only reads) is folded away, so these
+// specs open the folded row at the last Step, where it is there, and go back to the first Step with every Card drawn.
+async function openAllCards(page: Page): Promise<void> {
+  const scrubber = page.getByTestId('scrubber')
+  await scrubber.fill((await scrubber.getAttribute('max')) ?? '0')
+  await showAllCards(page)
+  await scrubber.fill('0')
+}
+
 test('a BFS over an adjacency dict is a graph: its arrows, its mutual pair, the current node as a Label, and View as', async ({ page }) => {
   await openRunner(page)
   await page.locator('.cm-content').click()
@@ -41,6 +50,7 @@ test('a BFS over an adjacency dict is a graph: its arrows, its mutual pair, the 
   await expect(page.getByTestId('step-label')).toHaveText(/Step 1 of/)
   const scrubber = page.getByTestId('scrubber')
   await scrubber.fill(await scrubber.getAttribute('max') ?? '0')
+  await showAllCards(page)
 
   // At the last Step the dict is still a module variable, so its graph is drawn with all its vertices and arrows: 0->1,
   // 1->2, and the pair 0 and 2, which is one mutual edge with no arrowheads.
@@ -121,6 +131,7 @@ test('Course Schedule is drawn in layers, every arrow pointing down', async ({ p
     await page.getByTestId('scrubber').fill(String(total - 1))
     await expect(label).toHaveText(`Step ${total} of ${total}`, { timeout: 1000 })
   }).toPass()
+  await showAllCards(page)
 
   const graph = page.locator('[data-testid="card"][data-view="graph"]').first()
   const centres = new Map<string, number>()
@@ -143,6 +154,7 @@ test('the BFS over a graph marks visited and queued vertices, keeps dist and que
   await page.getByTestId('gallery').selectOption('gallery_shortest_path_bfs')
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
 
+  await openAllCards(page)
   // The graph is drawn from Step 5 on. Steps forward until one vertex is queued and another is visited but not queued
   // (Step 33 in this program).
   const graph = page.locator('[data-testid="card"][data-view="graph"]')
@@ -173,6 +185,7 @@ test('the edge a BFS loop is walking along is the one explored edge: one accent 
   await openRunner(page)
   await page.getByTestId('gallery').selectOption('gallery_shortest_path_bfs')
   await expect(page.getByTestId('step-label')).toHaveText(/^Step 1 of \d+$/)
+  await openAllCards(page)
   await stepUntilVisible(page, '[data-explored="true"]')
   await expect(page.locator('[data-testid="card"][data-view="graph"] [data-explored="true"]')).toHaveCount(1)
   await expect(page.locator('[data-explored="true"]')).toHaveCount(1)
