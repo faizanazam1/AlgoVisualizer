@@ -51,8 +51,6 @@ test('two pointers: Labels sit under the cells they index, and the cells the lin
   const reads = card.locator('[data-testid="cell"][data-read="true"]')
   await expect(reads).toHaveCount(2)
   await expect(reads.first()).toHaveCSS('outline-style', 'solid')
-  // The pointers are Labels, so they are not repeated in the Value strip.
-  await expect(page.getByTestId('value-strip')).not.toContainText('left')
 })
 
 test('a ghost cell sits just past the end when an index equals the length, labelled with its name', async ({ page }) => {

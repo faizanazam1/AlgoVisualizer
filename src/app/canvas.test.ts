@@ -109,7 +109,7 @@ describe('identity keys and titles (D38)', () => {
     let inside: Scene | undefined
     for (let k = 0; k < state.trace!.length && !inside; k++) {
       const scene = selectScene(at(state, k))
-      if (scene.values.frame === 'total') inside = scene
+      if (scene.callStack.find((row) => row.selected)?.text.startsWith('total(')) inside = scene
     }
     const card = cardByKey(inside!, 'total::values')
     expect(card.title).toBe('values')

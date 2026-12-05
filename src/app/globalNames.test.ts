@@ -1,5 +1,5 @@
 // Names resolved as Python does (D77; ticket 56): a function that indexes a module-level structure gets Index Labels on
-// its Card, and the index names leave the Value strip. Through the app store, on the golden Traces labels_global_array
+// its Card, and the index names are drawn as Labels, not as plain values. Through the app store, on the golden Traces labels_global_array
 // and labels_global_graph. Steps are found by what the innermost Frame holds at them.
 import { describe, expect, it } from 'vitest'
 import type { Frame } from '../trace/types'
@@ -45,13 +45,11 @@ function intOf(frame: Frame, name: string): number | undefined {
 }
 
 describe('a global array indexed in a function (D77)', () => {
-  it('the index labels the global array Card, and leaves the Value strip', () => {
+  it('the index labels the global array Card, and is not drawn as a plain value', () => {
     const state = openTrace(loadFixture('labels_global_array'))
     const scene = sceneAt(state, stepWhere(state, (frame) => frame.func === 'total_of' && intOf(frame, 'i') === 1))
     expect(rowLabelsOf(cardByKey(scene.canvas, '<module>::nums'))).toEqual([{ name: 'i', value: 1, cell: 1, text: 'i' }])
     expect(scene.canvas.labelled).toContain('i')
-    expect(scene.values.items.map((item) => item.name)).not.toContain('i')
-    expect(scene.values.items.map((item) => item.name)).toContain('total')
   })
 
   it('a local that shadows the global name resolves to the local, not the global', () => {
@@ -63,7 +61,7 @@ describe('a global array indexed in a function (D77)', () => {
 })
 
 describe('a global graph indexed in a function (D77)', () => {
-  it('the current node labels its vertex of the global graph, and nxt, a loop variable, stays in the Value strip', () => {
+  it('the current node labels its vertex of the global graph, and nxt, a loop variable, is not a Label', () => {
     const state = openTrace(loadFixture('labels_global_graph'))
     const k = stepWhere(state, (frame) => frame.func === 'bfs' && frame.line === 15 && frame.locals.nxt !== undefined)
     const frame = state.trace!.stackAt(k).at(-1)!
@@ -71,8 +69,6 @@ describe('a global graph indexed in a function (D77)', () => {
     const labelled = graphOf(cardByKey(scene.canvas, '<module>::graph')).vertices.filter((v) => v.labels.includes('node'))
     expect(labelled.map((v) => v.id)).toEqual([String(intOf(frame, 'node'))])
     expect(scene.canvas.labelled).toContain('node')
-    const names = scene.values.items.map((item) => item.name)
-    expect(names).not.toContain('node')
-    expect(names).toContain('nxt')
+    expect(scene.canvas.labelled).not.toContain('nxt')
   })
 })

@@ -32,37 +32,33 @@ function rowOf(card: CardScene): ArrayRow {
   return card.body.rows[0]
 }
 
-describe('an indexed string is a Card; a string without an Index binding stays in the Value strip (D46)', () => {
-  it('the string the code indexes is a Card, and the string it does not index is in the Value strip', () => {
+describe('an indexed string is a Card; a string without an Index binding is not (D46)', () => {
+  it('the string the code indexes is a Card', () => {
     const state = openTrace(loadFixture('strings_binary'))
     const k = stepWhere(state, (frame) => frame.func === 'first_at_least' && frame.line === 7)
     const scene = sceneAt(state, k)
     expect(cardByKey(scene.canvas, 'first_at_least::s').view).toBe('array')
-    expect(scene.values.items.map((item) => item.name)).toContain('target')
-    expect(scene.values.items.map((item) => item.name)).not.toContain('s')
   })
 
-  it('a string with no Index binding gets no Card, so it stays in the Value strip', () => {
+  it('a string with no Index binding gets no Card', () => {
     const state = openTrace(loadFixture('strings_rebind'))
     const k = stepWhere(state, (frame) => frame.func === '<module>' && frame.line === 11)
     const scene = sceneAt(state, k)
     expect(scene.canvas.cards.map((c) => c.title)).not.toContain('label')
-    expect(scene.values.items.map((item) => [item.name, item.text])).toContainEqual(['label', "'banana'"])
   })
 
-  it('a drawn indexed string leaves the Value strip, since its Card shows it', () => {
+  it('a drawn indexed string is in the canvas Labels, since its Card shows it', () => {
     const state = openTrace(loadFixture('strings_binary'))
     const k = stepWhere(state, (frame) => frame.func === 'first_at_least' && frame.line === 7)
     expect(sceneAt(state, k).canvas.labelled).toContain('s')
   })
 
-  it('an inner call that holds a number under the same name keeps it in the Value strip, though an outer call holds the string', () => {
+  it('an inner call that holds a number under the same name is not drawn as the string, though an outer call holds the string', () => {
     const state = openTrace(loadFixture('strings_shadowed'))
     const k = stepWhere(state, (frame) => frame.func === 'walk' && frame.locals.n?.k === 'prim' && frame.locals.n.v === 1)
     const scene = sceneAt(state, k)
     expect(state.trace!.stackAt(k).at(-1)!.locals.s).toEqual({ k: 'prim', v: 1 })
     expect(cardByKey(scene.canvas, 'walk::s').greyed).toBe(false)
-    expect(scene.values.items).toContainEqual({ name: 's', text: '1' })
     expect(scene.canvas.labelled).not.toContain('s')
   })
 

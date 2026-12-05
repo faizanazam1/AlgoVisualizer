@@ -1,4 +1,4 @@
-// Banners, the Value strip, the call stack and the output panel (DESIGN.md sections 5 and 10; tickets 08 and 58).
+// Banners, the call stack and the output panel (DESIGN.md sections 5 and 10; tickets 08, 58 and 78).
 // Each draws its part of the Scene and nothing else.
 import { useEffect, useRef, type Dispatch } from 'react'
 import { AlertTriangle, Info, XCircle } from 'lucide-react'
@@ -46,47 +46,8 @@ function PanelHeading({ title, count }: { title: string; count?: string }) {
   )
 }
 
-// The Value strip: the Selected Frame's plain values as small name = value chips (ticket 58). It sits under the call stack
-// in one panel (ticket 74), so it has no border of its own.
-export function ValueStrip({ values }: { values: Scene['values'] }) {
-  const empty = values.items.length === 0 && values.objects.onCanvas.length === 0 && values.objects.hidden.length === 0
-  return (
-    <section aria-label="Values" data-testid="value-strip" className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-      <h2 className={`${PANEL_HEADING} shrink-0`}>{values.frame === null ? 'Values' : `Values in ${values.frame}`}</h2>
-      {empty ? (
-        <p className="text-sm text-neutral-500">No plain values yet.</p>
-      ) : (
-        <ul className="flex min-w-0 flex-wrap gap-1.5 font-mono text-[13px]">
-          {values.items.map((item) => (
-            <li
-              key={item.name}
-              data-testid="value-item"
-              data-name={item.name}
-              className="max-w-full truncate rounded-md border border-line bg-raised px-2 py-0.5"
-              title={`${item.name} = ${item.text}`}
-            >
-              <span className="text-neutral-400">{item.name}</span> <span className="text-neutral-500">=</span>{' '}
-              <span className="text-neutral-100">{item.text}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(values.objects.onCanvas.length > 0 || values.objects.hidden.length > 0) && (
-        <div className="ml-auto flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
-          {values.objects.onCanvas.length > 0 && (
-            <p data-testid="strip-objects">On the canvas: {values.objects.onCanvas.join(', ')}</p>
-          )}
-          {values.objects.hidden.length > 0 && (
-            <p data-testid="strip-hidden-objects">On hidden Cards: {values.objects.hidden.join(', ')}</p>
-          )}
-        </div>
-      )}
-    </section>
-  )
-}
-
-// The call stack (ticket 18), at the top of the visualization above the Value strip (ticket 74, D101): one wrapping row of
-// Frame chips from the outermost call to the innermost, each with its depth; deep stacks scroll inside the row. A chip
+// The call stack (ticket 18): one wrapping row of Frame chips from the outermost call to the innermost, each with its depth;
+// deep stacks scroll inside the row. It is a panel of its own behind the toggle beneath the Cards (ticket 78, D105). A chip
 // selects its Frame when clicked, and previews its Labels while the pointer or focus is on it (D61). The Selected Frame is
 // marked with aria-current. `rows` come innermost first.
 export function CallStack({ rows, dispatch, className = '' }: { rows: Scene['callStack']; dispatch: Dispatch<Action>; className?: string }) {

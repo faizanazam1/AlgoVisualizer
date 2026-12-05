@@ -68,6 +68,9 @@ export interface AppState {
   hoveredFrame: number | null
   // The calls whose open or closed state the user has flipped in the recursion tree (D62), by Frame id.
   callToggles: readonly number[]
+  // The call stack and the recursion tree are shown beneath the Cards (ticket 78, D105). Closed on every page load; a run
+  // keeps the choice.
+  framesOpen: boolean
 }
 
 export type Action =
@@ -97,6 +100,7 @@ export type Action =
   | { type: 'frameSelected'; id: number }
   | { type: 'frameHovered'; id: number | null }
   | { type: 'callToggled'; id: number }
+  | { type: 'framesToggled' }
 
 export function initialState(code: string = DEFAULT_CODE): AppState {
   return {
@@ -118,6 +122,7 @@ export function initialState(code: string = DEFAULT_CODE): AppState {
     selectedFrame: null,
     hoveredFrame: null,
     callToggles: [],
+    framesOpen: false,
   }
 }
 
@@ -252,6 +257,13 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case 'frameHovered':
       return state.hoveredFrame === action.id ? state : { ...state, hoveredFrame: action.id }
+
+    // Closing the panels clears the chosen Frame and the preview (ticket 78, D105): the Selected Frame is the innermost again,
+    // so the Card titles and Labels follow it. Opening them changes nothing else.
+    case 'framesToggled':
+      return state.framesOpen
+        ? { ...state, framesOpen: false, selectedFrame: null, hoveredFrame: null }
+        : { ...state, framesOpen: true }
 
     case 'callToggled': {
       const toggled = state.callToggles.includes(action.id)

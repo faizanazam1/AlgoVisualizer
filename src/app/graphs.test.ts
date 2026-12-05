@@ -118,7 +118,7 @@ describe('the Graph View over a whole Trace (ticket 52; D16)', () => {
     expect(mutual).toBeGreaterThan(0)
   })
 
-  it('the current node of the BFS labels its vertex, and the Value strip leaves that name out', () => {
+  it('the current node of the BFS labels its vertex, and the name is a Label, not a plain value', () => {
     const store = storeOf('graphs_adjacency_dict')
     let found = false
     for (const k of stepsOf(store)) {

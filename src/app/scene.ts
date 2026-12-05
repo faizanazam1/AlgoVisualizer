@@ -4,14 +4,12 @@ import { RUN_TIMEOUT_MS } from '../runner/config'
 import { statusLabel } from '../runner/controller'
 import type { Frame, HeapObj } from '../trace/types'
 import { canvasAt, NO_CANVAS, type CanvasScene } from '../structures/cards'
-import { analysisOf } from '../structures/analysis'
 import { argumentText, previewedFrameOf, selectedFrameOf } from '../structures/frames'
 import { NO_RECURSION, recursionTreeAt, type RecursionTreeScene } from '../structures/recursionTree'
 import { legendMarksOf, type LegendMark } from '../structures/legend'
 import { exampleForCode, exampleGroups, exampleLabel } from '../gallery/gallery'
 import { codeLimitMessage } from './codeLimit'
 import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage } from './callStub'
-import { formatValue } from './format'
 import type { AppState } from './store'
 import { stepOut, stepOver } from './navigation'
 import type { Motion, Speed } from './timeline'
@@ -43,11 +41,6 @@ export type BannerKind =
 export interface Banner {
   kind: BannerKind
   tone: 'info' | 'warning' | 'error'
-  text: string
-}
-
-export interface ValueItem {
-  name: string
   text: string
 }
 
@@ -86,9 +79,6 @@ export interface Scene {
     outBack: boolean
     outForward: boolean
   }
-  // The Selected Frame's variables that refer to a Heap object (ticket 48): the names drawn on the canvas, and the names
-  // whose Structure's Card the user hid. Both in local order.
-  values: { frame: string | null; items: ValueItem[]; objects: { onCanvas: string[]; hidden: string[] } }
   callStack: CallRow[]
   stdout: string
   // The Cards of the Structures drawn at this Step (ticket 11; DESIGN.md section 5).
@@ -108,6 +98,8 @@ export interface Scene {
   }
   // The share link for the code, Card choices and current Step (ticket 26). Over LONG_LINK_CHARS it is warned about.
   share: ShareLink
+  // The call stack and the recursion tree are behind a toggle beneath the Cards (ticket 78, D105); this says whether it is open.
+  framesOpen: boolean
   // The recursion tree up to this Step (ticket 18; D61, D62). Empty before a run.
   recursion: RecursionTreeScene
   // The Frame whose Labels are previewed faded (the pointer is on it in the call stack); null when none (D61).
@@ -175,7 +167,7 @@ export function selectScene(state: AppState): Scene {
     })
   }
   if (trace && error) {
-    // A message cut at the cap shows the marker the Value strip uses: "…+N" (N characters cut).
+    // A message cut at the cap shows the marker the tracer wrote: "…+N" (N characters cut).
     const msg = error.truncated === undefined ? error.msg : `${error.msg}…+${error.truncated}`
     if (error.type === 'SyntaxError') {
       banners.push({ kind: 'syntax', tone: 'error', text: `SyntaxError: ${error.msg} (line ${error.line})` })
@@ -230,7 +222,6 @@ export function selectScene(state: AppState): Scene {
     outForward: count > 0 && stepOut(steps, index, 'forward') !== index,
   }
 
-  let values: Scene['values'] = { frame: null, items: [], objects: { onCanvas: [], hidden: [] } }
   let callStack: CallRow[] = []
   let stdout = ''
   let canvas: CanvasScene = NO_CANVAS
@@ -239,28 +230,12 @@ export function selectScene(state: AppState): Scene {
   if (trace && count > 0) {
     const heap = trace.heapAt(index)
     const frames = trace.stackAt(index)
-    // The Selected Frame (ticket 18) is the innermost unless the user chose another; titles, the Value strip and the Labels
-    // follow it. A Frame previewed in the call stack changes only the Labels, faded (D61).
+    // The Selected Frame (ticket 18) is the innermost unless the user chose another; titles and the Labels follow it. A Frame
+    // previewed in the call stack changes only the Labels, faded (D61).
     const selected = selectedFrameOf(frames, state.selectedFrame)
     const previewed = previewedFrameOf(frames, selected, state.hoveredFrame)
     preview = previewed?.id ?? null
     canvas = canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id, preview)
-    // Drawn first: a variable shown as an Index Label is left out of the Value strip (ticket 12, D37). The strip does not
-    // change while a Frame is previewed, so its Labels are those of the Selected Frame.
-    const labelled = preview === null ? canvas.labelled : canvasAt(trace, index, state.cardPrefs, state.hoveredNode, selected.id).labelled
-    const items: ValueItem[] = []
-    const objects: { onCanvas: string[]; hidden: string[] } = { onCanvas: [], hidden: [] }
-    const analysis = analysisOf(trace)
-    for (const [name, value] of Object.entries(selected.locals)) {
-      if (value.k === 'ref') {
-        // The Structure holding the object decides whether its Card is hidden (cardPrefs, D38).
-        const structure = analysis.structureOf.get(value.id)
-        const key = analysis.structures.find((info) => info.index === structure)?.key
-        const cardHidden = key !== undefined && state.cardPrefs[key]?.hidden === true
-        ;(cardHidden ? objects.hidden : objects.onCanvas).push(name)
-      } else if (!labelled.includes(name)) items.push({ name, text: formatValue(value) })
-    }
-    values = { frame: selected.func, items, objects }
     callStack = frames
       .map((frame, i) => frameRow(frame, i === frames.length - 1, heap, selected.id, preview))
       .reverse()
@@ -284,7 +259,6 @@ export function selectScene(state: AppState): Scene {
     stale,
     step: { index, count, label: stepLabel(index, count) },
     controls,
-    values,
     callStack,
     stdout,
     canvas,
@@ -303,6 +277,7 @@ export function selectScene(state: AppState): Scene {
       groups: GALLERY_GROUPS,
     },
     share,
+    framesOpen: state.framesOpen,
     recursion,
     preview,
     legend: trace && count > 0 ? legendMarksOf(trace) : [],

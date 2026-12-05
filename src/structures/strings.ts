@@ -2,7 +2,7 @@
 // derived, D57) is a Structure drawn in the array View, one character per cell. A string has no Heap identity, so the
 // Structure is keyed by its variable: (function, name) of the innermost Frame that holds it. Its Steps are worked out
 // once per Trace as runs, the spans in which the variable holds the same text. A rebinding (`s = s[1:]`) is a new run
-// of the same Structure, so its Card is updated in place. A string without an Index binding stays in the Value strip.
+// of the same Structure, so its Card is updated in place. A string without an Index binding gets no Card.
 import type { Frame, Value } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { analysisOf } from './analysis'

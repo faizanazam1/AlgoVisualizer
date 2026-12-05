@@ -46,11 +46,10 @@ describe('Scene: step position and controls', () => {
     expect(scene(at(state, 11)).controls).toMatchObject({ forward: false, overForward: false, outForward: false })
   })
 
-  it('an empty Trace has no Steps, no controls and no values', () => {
+  it('an empty Trace has no Steps, no controls and no call stack', () => {
     const s = scene(openTrace(loadFixture('syntax_error')))
     expect(s.step).toEqual({ index: 0, count: 0, label: 'No Steps' })
     expect(Object.values(s.controls).every((on) => on === false)).toBe(true)
-    expect(s.values).toEqual({ frame: null, items: [], objects: { onCanvas: [], hidden: [] } })
     expect(s.callStack).toEqual([])
   })
 })
@@ -170,53 +169,6 @@ describe('Scene: the Run button', () => {
   })
 })
 
-describe('Scene: Value strip', () => {
-  it('lists the plain values of the innermost Frame and counts the objects it leaves out', () => {
-    const state = openTrace(loadFixture('plain_values_and_print'))
-    const s = scene(at(state, state.trace!.length - 1))
-    expect(s.values.frame).toBe('<module>')
-    const byName = Object.fromEntries(s.values.items.map((item) => [item.name, item.text]))
-    expect(byName).toMatchObject({
-      count: '3',
-      ratio: '2.5',
-      name: "'algo'",
-      flags: '(True, None)',
-      big: '1152921504606846976',
-      infinite: 'inf',
-    })
-    // items (a list) and lookup (a dict) are objects, so they are not in the strip.
-    expect(byName.items).toBeUndefined()
-    expect(s.values.objects).toEqual({ onCanvas: ['items', 'lookup'], hidden: [] })
-  })
-
-  it('lists the variables that refer to objects, and those whose Card the user hid', () => {
-    const state = openTrace(loadFixture('gallery_reverse_linked_list'))
-    const at18 = at(state, 18)
-    const before = scene(at18)
-    expect(before.values.frame).toBe('reverse_list')
-    expect(before.values.objects).toEqual({ onCanvas: ['head', 'prev', 'following'], hidden: [] })
-    // The three names point into one list, so one Card: hiding it moves all three to the hidden list, in local order.
-    const key = before.canvas.cards.find((card) => card.title === 'head = prev = following')!.key
-    const hidden = scene(reducer(at18, { type: 'cardHiddenToggled', key }))
-    expect(hidden.values.objects).toEqual({ onCanvas: [], hidden: ['head', 'prev', 'following'] })
-  })
-
-  it('follows the Selected Frame when it is not the innermost', () => {
-    const state = at(openTrace(loadFixture('gallery_reverse_linked_list')), 18)
-    const outer = scene(state).callStack[scene(state).callStack.length - 1]
-    expect(outer.innermost).toBe(false)
-    const s = scene(reducer(state, { type: 'frameSelected', id: outer.frameId }))
-    expect(s.values.frame).toBe('<module>')
-    expect(s.values.objects).toEqual({ onCanvas: ['head'], hidden: [] })
-  })
-
-  it('shows the innermost Frame in a call, not the module', () => {
-    const s = scene(at(openTrace(loadFixture('nested_calls')), 4))
-    expect(s.values.frame).toBe('double')
-    expect(s.values.items).toEqual([{ name: 'n', text: '3' }])
-  })
-})
-
 describe('Scene: call stack', () => {
   it('lists active Frames innermost first, with their parameters', () => {
     const s = scene(at(openTrace(loadFixture('nested_calls')), 4))
@@ -247,7 +199,7 @@ describe('Scene: call stack', () => {
     expect(s.callStack[0].text).toBe('walk(node=<ListNode>, seen=<Counter>, missing=<not recorded>)')
   })
 
-  it('only the parameters appear: other locals stay in the Value strip', () => {
+  it('only the parameters appear: other locals are not in the call stack', () => {
     const frame: Frame = {
       id: 1,
       func: 'f',
@@ -257,10 +209,6 @@ describe('Scene: call stack', () => {
     }
     const s = scene(openTrace(traceWith(frame, {})))
     expect(s.callStack[0].text).toBe('f(n=1)')
-    expect(s.values.items).toEqual([
-      { name: 'n', text: '1' },
-      { name: 'total', text: '9' },
-    ])
   })
 })
 

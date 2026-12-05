@@ -40,8 +40,8 @@ describe('ignoresSwipe', () => {
     expect(ignoresSwipe(inside('[data-no-swipe]'))).toBe(true)
   })
 
-  it('takes touches on the Cards, the Value strip and the bare page', () => {
-    expect(ignoresSwipe(inside('[data-testid="value-strip"]'))).toBe(false)
+  it('takes touches on the Cards and the bare page', () => {
+    expect(ignoresSwipe(inside('[data-testid="canvas"]'))).toBe(false)
     expect(ignoresSwipe(null)).toBe(false)
     expect(ignoresSwipe({})).toBe(false)
   })

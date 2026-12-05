@@ -52,12 +52,11 @@ test('a BFS over an adjacency dict is a graph: its arrows, its mutual pair, the 
   await expect(graph.locator('[data-testid="graph-edge"][data-mutual="true"]')).toHaveAttribute('data-edge', '0->2')
   await expect(graph.locator('[data-testid="graph-edge"]:not([data-mutual])')).toHaveCount(2)
 
-  // Back at the start the BFS is running: the current node labels its vertex, and the Value strip leaves the name out.
+  // Back at the start the BFS is running: the current node labels its vertex.
   await scrubber.fill('0')
   await stepUntilVisible(page, '[data-testid="card"][data-view="graph"] [data-testid="node-label"]')
   await expect(graph.getByTestId('node-label')).toHaveText('node')
   await expect(graph.locator('[data-testid="graph-vertex"][data-labels="node"]')).toHaveCount(1)
-  await expect(page.getByTestId('value-strip').locator('[data-testid="value-item"][data-name="node"]')).toHaveCount(0)
 
   // "View as" lists the hash map, and it can be chosen; the graph is then offered again.
   const key = await graph.getAttribute('data-key')

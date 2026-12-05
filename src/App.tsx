@@ -1,17 +1,17 @@
-// The page (DESIGN.md section 10; D26, D45, D79–D81, D101; tickets 58 and 74). A header bar, then two columns from the lg
-// breakpoint (1024 px): on the left Run and the Examples box, the code panel, Output and the step bar (kept at the bottom of
-// the column), kept in view while the right column scrolls; on the right the call stack with the Value strip (kept at the
-// top), the Cards, the recursion tree and the legend (ticket 62).
+// The page (DESIGN.md section 10; D26, D45, D79–D81, D101, D105; tickets 58, 74 and 78). A header bar, then two columns from
+// the lg breakpoint (1024 px): on the left Run and the Examples box, the code panel, Output and the step bar (kept at the
+// bottom of the column), kept in view while the right column scrolls; on the right the Cards, a toggle for the call stack
+// and the recursion tree beneath them (ticket 78), and the legend (ticket 62).
 // "Hide code" hides the code panel, and on a desktop narrows the left column so the Cards get the room. Below lg the
 // columns stack (code, step bar, visualization, Output); below md (768 px) the step bar is fixed to the bottom and a swipe
 // steps (ticket 28).
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { DEFAULT_CODE } from './app/store'
 import { Controls, RunButton, ShareButton } from './ui/Controls'
 import { GalleryMenu } from './ui/Gallery'
 import { Canvas } from './ui/Canvas'
-import { Banners, CallStack, CallStubNotice, Output, ValueStrip } from './ui/Panels'
+import { Banners, CallStack, CallStubNotice, Output } from './ui/Panels'
 import { RecursionTreePanel } from './views/RecursionTreeView'
 import { Legend } from './ui/Legend'
 import { isButton, isTextEntry, keyboardAction } from './ui/keyboard'
@@ -154,12 +154,6 @@ export default function App({ runner }: { runner: PythonRunner }) {
           </div>
 
           <section ref={visualization} aria-label="Visualization" className="flex min-w-0 scroll-mt-[72px] flex-col gap-4 max-lg:order-3">
-            <div className={`${PANEL} z-10 lg:sticky ${STICKY_TOP} lg:shadow-[0_12px_24px_-12px_rgb(0_0_0/0.8)]`}>
-              <CallStack rows={scene.callStack} dispatch={dispatch} />
-              <div className="border-t border-line-soft">
-                <ValueStrip values={scene.values} />
-              </div>
-            </div>
             <MotionMs.Provider value={transitionMs}>
               <div
                 data-testid="canvas"
@@ -169,7 +163,30 @@ export default function App({ runner }: { runner: PythonRunner }) {
               >
                 <Canvas canvas={scene.canvas} dispatch={dispatch} />
               </div>
-              <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
+              {/* The call stack and the recursion tree (ticket 78, D105): closed on every page load, and closing them clears the
+                  chosen Frame. The panels are not rendered while closed, so the Frames they show are not drawn either. */}
+              <div className="flex flex-col gap-4">
+                <button
+                  type="button"
+                  data-testid="frames-toggle"
+                  aria-expanded={scene.framesOpen}
+                  aria-controls="frames-panels"
+                  onClick={() => dispatch({ type: 'framesToggled' })}
+                  className={`${BUTTON} h-9 self-start max-md:h-10`}
+                >
+                  {scene.framesOpen ? <ChevronUp aria-hidden="true" size={16} /> : <ChevronDown aria-hidden="true" size={16} />}
+                  {scene.framesOpen ? 'Hide call stack and recursion tree' : 'Show call stack and recursion tree'}
+                </button>
+                {/* `empty:hidden` takes the panel out of the column (and its gap) while it has nothing in it. */}
+                <div id="frames-panels" className="flex flex-col gap-4 empty:hidden">
+                  {scene.framesOpen && (
+                    <>
+                      <CallStack rows={scene.callStack} dispatch={dispatch} className={PANEL} />
+                      <RecursionTreePanel tree={scene.recursion} dispatch={dispatch} />
+                    </>
+                  )}
+                </div>
+              </div>
             </MotionMs.Provider>
             <Legend marks={scene.legend} />
           </section>
