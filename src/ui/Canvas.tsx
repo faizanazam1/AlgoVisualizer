@@ -219,29 +219,48 @@ function OverlayRow({ overlay, dispatch }: { overlay: OverlayControl; dispatch: 
   )
 }
 
-// The Cards folded away at this Step (ticket 79, D106): "+ N more" with their titles, or "Show fewer" once every Card is drawn.
-// The page draws it at the top of the visualization, beside the call stack toggle (ticket 80, D107), not the Canvas.
-// The button flips the choice in the store (allCardsShown), which is not saved in share links.
+// The Cards folded away at this Step (ticket 79, D106): "View all" draws them under the active and previous Cards (ticket 84,
+// D111), and "Show fewer" folds them again. The button names no Structures. The page draws it at the top of the visualization,
+// beside the call stack toggle (ticket 80, D107). The button flips the choice in the store (allCardsShown).
 export function FoldedRow({ folded, dispatch }: { folded: FoldedCards; dispatch: Dispatch<Action> }) {
-  const titles = folded.cards.map((card) => card.title).join(', ')
   return (
     <button
       type="button"
       data-testid="folded-cards"
       aria-expanded={folded.open}
-      title={folded.open ? undefined : titles}
       onClick={() => dispatch({ type: 'allCardsToggled' })}
-      className={`${BUTTON} flex h-9 min-w-0 flex-1 basis-64 justify-start px-4 text-xs font-normal text-neutral-300 max-md:h-10`}
+      className={`${BUTTON} h-9 shrink-0 px-4 max-md:h-10`}
     >
-      {folded.open ? (
-        'Show fewer'
-      ) : (
-        <>
-          <span className="shrink-0 font-medium text-neutral-200">+ {folded.cards.length} more</span>
-          <span className="min-w-0 truncate text-neutral-500">{titles}</span>
-        </>
-      )}
+      {folded.open ? 'Show fewer' : 'View all'}
     </button>
+  )
+}
+
+// The Cards the user hid (ticket 85, D112): a menu beside "View all". Choosing one shows it again; it goes back to its place,
+// drawn when it is active, previous or pinned at this Step, and folded otherwise. The menu resets to its label after a choice.
+export function HiddenMenu({ hidden, dispatch }: { hidden: FocusedCanvas['hidden']; dispatch: Dispatch<Action> }) {
+  return (
+    <label className="relative flex shrink-0 items-center">
+      <span className="sr-only">Show a hidden Card</span>
+      <select
+        data-testid="hidden-cards"
+        value=""
+        onChange={(event) => {
+          if (event.target.value !== '') dispatch({ type: 'cardHiddenToggled', key: event.target.value })
+        }}
+        className={`${SELECT} h-9 max-w-56 truncate pr-8 pl-3 text-xs max-md:h-10`}
+      >
+        <option value="" disabled>
+          Hidden ({hidden.length})
+        </option>
+        {hidden.map((card) => (
+          <option key={card.key} value={card.key}>
+            {card.title}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden="true" size={13} className="pointer-events-none absolute right-2.5 text-neutral-500" />
+    </label>
   )
 }
 
@@ -294,21 +313,6 @@ export function Canvas({ canvas, dispatch }: { canvas: FocusedCanvas; dispatch: 
             heapq calls such as heappush and heappop happen in one Step, so a heap is drawn before and after each call, not while it
             runs.
           </p>
-        )}
-        {canvas.hidden.length > 0 && (
-          <div data-testid="hidden-cards" className="flex flex-wrap items-center gap-2 px-1 text-xs text-neutral-400">
-            <span>Hidden:</span>
-            {canvas.hidden.map((card) => (
-              <button
-                key={card.key}
-                type="button"
-                onClick={() => dispatch({ type: 'cardHiddenToggled', key: card.key })}
-                className={`${BUTTON} h-7 px-2.5 text-xs`}
-              >
-                Show {card.title}
-              </button>
-            ))}
-          </div>
         )}
       </div>
     </ChipHoverContext.Provider>

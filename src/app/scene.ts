@@ -13,7 +13,6 @@ import { FILL_IN_MESSAGE, NOT_CALLED_MESSAGE, offeredEntries, placeholderMessage
 import type { AppState } from './store'
 import { stepOut, stepOver } from './navigation'
 import type { Motion, Speed } from './timeline'
-import { LONG_LINK_CHARS, SHARE_ERROR_MESSAGE, shareLinkOf, type ShareLink } from './shareLink'
 
 export type EditorMarkKind = 'current' | 'caught' | 'uncaught' | 'syntax'
 
@@ -33,8 +32,6 @@ export type BannerKind =
   | 'size_limit'
   | 'stale'
   | 'placeholder'
-  | 'share_error'
-  | 'long_share_link'
   | 'tracing_stopped'
   | 'python_failed'
 
@@ -96,8 +93,6 @@ export interface Scene {
     shown: string | null
     groups: { group: string; options: { id: string; label: string }[] }[]
   }
-  // The share link for the code, Card choices and current Step (ticket 26). Over LONG_LINK_CHARS it is warned about.
-  share: ShareLink
   // The call stack and the recursion tree are behind a toggle beneath the Cards (ticket 78, D105); this says whether it is open.
   framesOpen: boolean
   // The recursion tree up to this Step (ticket 18; D61, D62). Empty before a run.
@@ -203,15 +198,6 @@ export function selectScene(state: AppState): Scene {
       text: `Python failed to load: ${(state.runner.message ?? 'unknown error').replace(/\.$/, '')}. Reload the page to try again.`,
     })
   }
-  if (state.shareLinkRejected) banners.push({ kind: 'share_error', tone: 'error', text: SHARE_ERROR_MESSAGE })
-  const share = shareLinkOf(state)
-  if (share.long) {
-    banners.push({
-      kind: 'long_share_link',
-      tone: 'warning',
-      text: `The share link is ${share.length.toLocaleString('en-US')} characters long. Some chat apps cut off links longer than about ${LONG_LINK_CHARS.toLocaleString('en-US')}, so check that the whole link arrives.`,
-    })
-  }
 
   const controls = {
     back: count > 0 && index > 0,
@@ -276,7 +262,6 @@ export function selectScene(state: AppState): Scene {
       shown: exampleForCode(state.code)?.id ?? null,
       groups: GALLERY_GROUPS,
     },
-    share,
     framesOpen: state.framesOpen,
     recursion,
     preview,

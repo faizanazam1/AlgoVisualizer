@@ -1,45 +1,15 @@
-// Run button, step bar (step buttons, Play, scrubber, speed) and the Share button (DESIGN.md sections 10 and 11; tickets
-// 08, 24, 26, 28 and 58). Draws the Scene and dispatches actions.
+// Run button and step bar (step buttons, Play, scrubber, speed) (DESIGN.md section 10; tickets 08, 24, 28 and 58). Draws the Scene and dispatches actions.
 //
 // On a phone (below the md breakpoint, 768 px; DESIGN.md section 18) the step bar is fixed to the bottom of the screen.
 // From md to lg it is kept at the top of the visualization; from lg (1024 px) it sits under Output in the narrow left column
 // (ticket 74), so there it stacks: the step buttons across the width, the step label and speed, then the scrubber. The same elements serve both layouts, so there is one
 // set of controls and one set of test IDs.
-import { useState, type CSSProperties, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Link2, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
+import { type CSSProperties, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import type { Scene } from '../app/scene'
 import type { Action } from '../app/store'
 import { SPEEDS } from '../app/timeline'
-import { publishShareLink, SHARE_NOTE, type ShareOutcome } from './shareUrl'
-import { BUTTON, ICON, PRIMARY } from './buttons'
-
-// Writes the share link into the address bar and onto the clipboard, and says which happened.
-export function ShareButton({ share }: { share: Scene['share'] }) {
-  const [outcome, setOutcome] = useState<ShareOutcome | null>(null)
-  return (
-    <span className="relative inline-flex items-center">
-      <button
-        type="button"
-        data-testid="share"
-        title="Put this code, its View choices and the current Step into the address bar as a link"
-        onClick={() => void publishShareLink(share.hash).then(setOutcome)}
-        className={`${BUTTON} h-9`}
-      >
-        <Link2 aria-hidden="true" size={16} />
-        Share
-      </button>
-      {outcome !== null && (
-        <span
-          data-testid="share-note"
-          role="status"
-          className="absolute right-0 top-full z-40 mt-2 whitespace-nowrap rounded-lg border border-line bg-raised px-3 py-1.5 text-xs text-neutral-200 shadow-lg"
-        >
-          {SHARE_NOTE[outcome]}
-        </span>
-      )}
-    </span>
-  )
-}
+import { ICON, PRIMARY } from './buttons'
 
 export function RunButton({ run, onRun }: { run: Scene['run']; onRun: () => void }) {
   return (

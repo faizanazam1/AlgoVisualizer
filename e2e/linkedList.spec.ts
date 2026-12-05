@@ -27,7 +27,7 @@ test('a reversed list is a linked-list Card whose nodes are labelled by the vari
   await expect(card.locator('[data-testid="link-edge"][data-kind="next"]')).toHaveCount(1)
 })
 
-test('hiding the list Card moves it to the hidden Cards, which name it by the variables that refer to the list', async ({ page }) => {
+test('hiding the list Card moves it to the hidden-Cards menu, which names it by the variables that refer to the list', async ({ page }) => {
   await openRunner(page)
   await page.getByTestId('gallery').selectOption('gallery_reverse_linked_list')
   await expect(page.getByTestId('step-label')).toHaveText(/Step 1 of/)
@@ -37,7 +37,12 @@ test('hiding the list Card moves it to the hidden Cards, which name it by the va
   await expect(page.getByTestId('card-title')).toHaveText(['head = prev = following'])
   await expect(page.getByTestId('hidden-cards')).toHaveCount(0)
 
-  // Hiding the list's Card moves it to the hidden list, under the same names.
+  // Hiding the list's Card moves it to the hidden-Cards menu, under the same names (ticket 85, D112); choosing it there shows
+  // the Card again.
   await page.getByTestId('card').getByRole('button', { name: 'Hide', exact: true }).click()
-  await expect(page.getByTestId('hidden-cards')).toContainText('Show head = prev = following')
+  await expect(page.getByTestId('card')).toHaveCount(0)
+  await expect(page.getByTestId('hidden-cards').locator('option')).toHaveText(['Hidden (1)', 'head = prev = following'])
+  await page.getByTestId('hidden-cards').selectOption({ label: 'head = prev = following' })
+  await expect(page.getByTestId('card-title')).toHaveText(['head = prev = following'])
+  await expect(page.getByTestId('hidden-cards')).toHaveCount(0)
 })

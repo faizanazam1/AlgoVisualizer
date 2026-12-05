@@ -132,6 +132,8 @@ test('Course Schedule is drawn in layers, every arrow pointing down', async ({ p
   await showAllCards(page)
 
   const graph = page.locator('[data-testid="card"][data-view="graph"]').first()
+  // Under load the Card can still be drawing when it is found: wait for its edges before measuring.
+  await expect(graph.locator('[data-testid="graph-edge"]').first()).toBeAttached()
   const centres = new Map<string, number>()
   for (const vertex of await graph.locator('[data-testid="graph-vertex"]').all()) {
     const box = await vertex.boundingBox()

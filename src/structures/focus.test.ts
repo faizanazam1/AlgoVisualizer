@@ -129,10 +129,16 @@ describe('pinned and show-all Cards (ticket 79)', () => {
     expect(pinned.cards.length).toBe(shown.length + 1)
   })
 
-  it('draws every Card when the user shows all, with the row offering "Show fewer"', () => {
+  it('draws every Card when the user views all, the focused ones first and the rest below them (ticket 84, D111)', () => {
     const everyCard = canvasAt(store, last, {}).cards
+    const focused = focusedCanvasAt(store, last, {}, false).cards.map((card) => card.key)
     const scene = focusedCanvasAt(store, last, {}, true)
-    expect(scene.cards.map((card) => card.key)).toEqual(everyCard.map((card) => card.key))
+    const keys = scene.cards.map((card) => card.key)
+    expect([...keys].sort()).toEqual(everyCard.map((card) => card.key).sort())
+    expect(keys.slice(0, focused.length)).toEqual(focused)
+    // The rest keep their order of appearance.
+    const rest = everyCard.map((card) => card.key).filter((key) => !focused.includes(key))
+    expect(keys.slice(focused.length)).toEqual(rest)
     expect(scene.folded).not.toBeNull()
     expect(scene.folded!.open).toBe(true)
     expect(scene.folded!.cards.length).toBe(everyCard.length - 2)
@@ -226,6 +232,29 @@ describe('an overlay on a grid (ticket 79, D106)', () => {
     for (const k of changes) {
       expect(focusAt(islands, k, {}).active, `Step ${k}`).toBe(overlay.overlayOn)
       expect(focusedCanvasAt(islands, k, {}, false).cards.map((card) => card.key), `Step ${k}`).toContain(overlay.overlayOn)
+    }
+  })
+})
+
+describe('the hidden-Cards menu (ticket 85, D112)', () => {
+  it('numbers hidden Cards with the drawn ones, so the menu and the headers agree', () => {
+    const shown = focusedCanvasAt(store, last, {}, true).cards
+    const repeated = shown.find((card) => /^arr \(\d+\)$/.test(card.title))
+    expect(repeated, 'a numbered arr Card').toBeDefined()
+    const scene = focusedCanvasAt(store, last, { [repeated!.key]: { hidden: true } }, false)
+    expect(scene.hidden).toEqual([{ key: repeated!.key, title: repeated!.title }])
+  })
+
+  it('a Card shown again from the menu goes back to its place: drawn when active, folded otherwise', () => {
+    const before = focusedCanvasAt(store, last, {}, false)
+    const active = focusAt(store, last, {}).active!
+    const folded = before.folded!.cards[0].key
+    for (const key of [active, folded]) {
+      const hidden = focusedCanvasAt(store, last, { [key]: { hidden: true } }, false)
+      expect(hidden.cards.map((card) => card.key)).not.toContain(key)
+      const again = focusedCanvasAt(store, last, { [key]: { hidden: false } }, false)
+      expect(again.cards.map((card) => card.key)).toEqual(before.cards.map((card) => card.key))
+      expect(again.folded!.cards.map((card) => card.key)).toEqual(before.folded!.cards.map((card) => card.key))
     }
   })
 })

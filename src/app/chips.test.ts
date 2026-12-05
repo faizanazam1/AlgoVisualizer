@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { CardScene, CanvasScene, Inline, SeqRow } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
+import { canvasAt } from '../structures/cards'
 import { reducer, type AppState } from './store'
 
 function sceneAt(state: AppState, index: number): Scene {
@@ -50,7 +51,8 @@ describe('containers of nodes are Structures apart from the nodes (D28)', () => 
   const scene = sceneAt(state, state.trace!.length - 1)
 
   it('the tree, the stack, the queue, the set, the dict and the list are separate Cards', () => {
-    expect(scene.canvas.cards.map((c) => c.key)).toEqual([
+    // The order of appearance (D26) is canvasAt's; "View all" puts the focused Cards first (ticket 84, D111).
+    expect(canvasAt(state.trace!, state.trace!.length - 1, {}).cards.map((c) => c.key)).toEqual([
       '<module>::root',
       '<module>::stack',
       '<module>::queue',

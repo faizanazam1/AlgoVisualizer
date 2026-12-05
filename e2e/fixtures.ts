@@ -36,7 +36,7 @@ export async function routePyodide(context: BrowserContext): Promise<void> {
 }
 
 // Ticket 79 (D106): the folded row holds the Cards that are neither active nor previous at this Step. A spec that checks such a
-// Card opens the row first, with "+ N more" (it reads "Show fewer" once every Card is drawn, so this is then a no-op). The
+// Card opens the row first, with "View all" (ticket 84) (it reads "Show fewer" once every Card is drawn, so this is then a no-op). The
 // choice stays for later Steps of the page.
 export async function showAllCards(page: Page): Promise<void> {
   const row = page.getByTestId('folded-cards')

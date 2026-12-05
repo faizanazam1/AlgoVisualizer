@@ -9,9 +9,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { DEFAULT_CODE } from './app/store'
-import { Controls, RunButton, ShareButton } from './ui/Controls'
+import { Controls, RunButton } from './ui/Controls'
 import { GalleryMenu } from './ui/Gallery'
-import { Canvas, FoldedRow } from './ui/Canvas'
+import { Canvas, FoldedRow, HiddenMenu } from './ui/Canvas'
 import { Banners, CallStack, CallStubNotice, Output } from './ui/Panels'
 import { RecursionTreePanel } from './views/RecursionTreeView'
 import { Legend } from './ui/Legend'
@@ -94,7 +94,6 @@ export default function App({ runner }: { runner: PythonRunner }) {
             {codeOpen ? <PanelLeftClose aria-hidden="true" size={16} /> : <PanelLeftOpen aria-hidden="true" size={16} />}
             {codeOpen ? 'Hide code' : 'Show code'}
           </button>
-          <ShareButton share={scene.share} />
         </div>
       </header>
 
@@ -173,6 +172,7 @@ export default function App({ runner }: { runner: PythonRunner }) {
                     {scene.framesOpen ? 'Hide call stack and recursion tree' : 'Show call stack and recursion tree'}
                   </button>
                   {scene.canvas.folded !== null && <FoldedRow folded={scene.canvas.folded} dispatch={dispatch} />}
+                  {scene.canvas.hidden.length > 0 && <HiddenMenu hidden={scene.canvas.hidden} dispatch={dispatch} />}
                 </div>
                 {/* `empty:hidden` takes the panel out of the column (and its gap) while it has nothing in it. */}
                 <div id="frames-panels" className="flex flex-col gap-4 empty:hidden">

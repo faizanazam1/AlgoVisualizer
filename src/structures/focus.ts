@@ -261,8 +261,9 @@ function shownCardKeys(store: TraceStore, k: number, prefs: CardPrefs): Set<stri
   return new Set([active, previous, ...pinned].flatMap((key) => (key === null ? [] : [table.cardOf.get(key) ?? key])))
 }
 
-// The Cards drawn at Step k (canvasAt), after folding. `open` is the user's "Show all" choice: then every Card is drawn and the
-// row offers "Show fewer". Otherwise the Cards that are neither active, previous nor pinned are folded: they are given hidden
+// The Cards drawn at Step k (canvasAt), after folding. `open` is the user's "View all" choice: then every Card is drawn, the
+// active, previous and pinned ones first and the others below them in order of appearance (ticket 84, D111), and the row
+// offers "Show fewer". Otherwise the Cards that are neither active, previous nor pinned are folded: they are given hidden
 // for this one canvasAt call, so their Labels and overlays follow them, as for a Card the user hid.
 export function focusedCanvasAt(
   store: TraceStore,
@@ -277,8 +278,9 @@ export function focusedCanvasAt(
   const shown = shownCardKeys(store, k, prefs)
   if (open) {
     const canvas = canvasAt(store, k, prefs, hovered, selectedId, previewId)
-    const folded = canvas.cards.filter((card) => !shown.has(card.key)).map(cardRef)
-    return numbered({ ...canvas, folded: folded.length === 0 ? null : { open: true, cards: folded } }, table)
+    const rest = canvas.cards.filter((card) => !shown.has(card.key))
+    const cards = [...canvas.cards.filter((card) => shown.has(card.key)), ...rest]
+    return numbered({ ...canvas, cards, folded: rest.length === 0 ? null : { open: true, cards: rest.map(cardRef) } }, table)
   }
   const folding: Record<string, CardPref> = { ...prefs }
   for (const key of table.keys) {
@@ -300,13 +302,13 @@ export function focusedCanvasAt(
   )
 }
 
-// Repeated titles numbered by creation order (ticket 82, D109): when Cards drawn or folded at this Step share a title, each
-// becomes `arr (1)`, `arr (2)`, … in order of first appearance, then of index; a unique title stays as it is. The Card headers
-// and the folded row use the same numbers, so a folded `arr (3)` is the Card titled `arr (3)` once shown.
+// Repeated titles numbered by creation order (ticket 82, D109): when Cards drawn, folded or hidden at this Step share a title,
+// each becomes `arr (1)`, `arr (2)`, … in order of first appearance, then of index; a unique title stays as it is. The Card
+// headers and the hidden-Cards menu use the same numbers (ticket 85), so a hidden `arr (3)` is the Card titled `arr (3)` once shown.
 function numbered(canvas: FocusedCanvas, table: FocusTable): FocusedCanvas {
   const order = new Map(table.entries.map((entry) => [entry.key, entry]))
   // Each Card once: with every Card shown, the folded row lists Cards that are also drawn.
-  const all = new Map([...canvas.cards.map(cardRef), ...(canvas.folded?.cards ?? [])].map((card) => [card.key, card.title]))
+  const all = new Map([...canvas.cards.map(cardRef), ...(canvas.folded?.cards ?? []), ...canvas.hidden].map((card) => [card.key, card.title]))
   const byTitle = new Map<string, string[]>()
   for (const [key, title] of all) byTitle.set(title, [...(byTitle.get(title) ?? []), key])
   const renamed = new Map<string, string>()
@@ -325,6 +327,7 @@ function numbered(canvas: FocusedCanvas, table: FocusTable): FocusedCanvas {
     ...canvas,
     cards: canvas.cards.map(rename),
     folded: canvas.folded === null ? null : { ...canvas.folded, cards: canvas.folded.cards.map(rename) },
+    hidden: canvas.hidden.map(rename),
   }
 }
 

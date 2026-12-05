@@ -197,20 +197,20 @@ describe('cycles and other objects fall back to the record View (ticket 16)', ()
   it('a dataclass, a __slots__ class and an LRUCache-style class are records; their containers are drawn inline', () => {
     const state = openTrace(loadFixture('structures_record'))
     const scene = sceneAt(state, lastIndex(state))
-    expect(scene.canvas.cards.map((c) => c.title)).toEqual(['config', 'slot', 'cache'])
+    expect([...scene.canvas.cards.map((c) => c.title)].sort()).toEqual(['cache', 'config', 'slot'])
     expect(scene.canvas.cards.map((c) => c.view)).toEqual(['record', 'record', 'record'])
 
-    const config = recordOf(scene.canvas.cards[0])
+    const config = recordOf(scene.canvas.cards.find((c) => c.title === 'config')!)
     expect(config.tables.map((t) => t.cls)).toEqual(['Config'])
     expect(config.tables[0].rows.map((r) => r.name)).toEqual(['name', 'sizes'])
     // The sizes list is drawn inline as a mini array, not as a Card of its own.
     expect(config.tables[0].rows[1].value.kind).toBe('seq')
 
-    const slot = recordOf(scene.canvas.cards[1])
+    const slot = recordOf(scene.canvas.cards.find((c) => c.title === 'slot')!)
     expect(slot.tables[0].cls).toBe('Slot')
     expect(slot.tables[0].rows.find((r) => r.name === 'items')?.value.kind).toBe('map')
 
-    const cache = recordOf(scene.canvas.cards[2])
+    const cache = recordOf(scene.canvas.cards.find((c) => c.title === 'cache')!)
     expect(cache.tables[0].cls).toBe('LRUCache')
     expect(cache.tables[0].rows.map((r) => r.name).sort()).toEqual(['cache', 'capacity', 'order'])
   })

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { loadFixture, openTrace, withAllCards } from '../testing/fixtures'
 import type { ArrayBody, CardScene } from '../structures/cards'
 import { CARD_MAX_HEIGHT, CARD_MAX_WIDTH } from '../structures/layout'
+import { canvasAt } from '../structures/cards'
 import { selectScene, type Scene } from './scene'
 import { initialState, reducer, type AppState } from './store'
 
@@ -22,6 +23,12 @@ function lastIndex(name: string): number {
 
 function sceneAtEnd(name: string): Scene {
   return sceneAt(name, lastIndex(name))
+}
+
+// Every Card at the last Step of a fixture, in canvasAt's order of appearance.
+function baseCards(name: string): readonly CardScene[] {
+  const state = openTrace(loadFixture(name))
+  return canvasAt(state.trace!, state.trace!.length - 1, {}).cards
 }
 
 function cardKeys(scene: Scene): string[] {
@@ -128,16 +135,17 @@ describe('identity keys and titles (D38)', () => {
   })
 
   it('a rebound variable gets a second Card with a distinct key; the first keeps its key', () => {
-    const scene = sceneAtEnd('structures_greying')
-    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
+    // The order of appearance (D26) is canvasAt's; "View all" puts the focused Cards first (ticket 84, D111).
+    expect(baseCards('structures_greying').map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
   })
 })
 
 describe('greying and order (D26)', () => {
   it('an unreachable Structure stays in place, greyed out, while the rest flow after it', () => {
-    const scene = sceneAtEnd('structures_greying')
-    expect(scene.canvas.cards.map((c) => c.greyed)).toEqual([true, false, false])
-    expect(scene.canvas.cards.map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
+    // The order of appearance (D26) is canvasAt's; "View all" puts the focused Cards first (ticket 84, D111).
+    const cards = baseCards('structures_greying')
+    expect(cards.map((c) => c.greyed)).toEqual([true, false, false])
+    expect(cards.map((c) => c.key)).toEqual(['<module>::xs', '<module>::xs#2', '<module>::ys'])
   })
 
   it('a Structure is not greyed while a Frame reaches it', () => {

@@ -70,10 +70,4 @@ describe('the Examples box label', () => {
     expect(shown(pasted)).toBe('gallery_max_depth')
   })
 
-  it('shows the example a share link holds, and "Your code" for a share link of other code', () => {
-    const shared = (code: string) =>
-      reducer(initialState(), { type: 'shareOpened', shared: { code, cardPrefs: {}, step: 0 } })
-    expect(shown(shared(example.code))).toBe('gallery_two_sum_ii')
-    expect(shown(shared('x = 1\n'))).toBeNull()
-  })
 })

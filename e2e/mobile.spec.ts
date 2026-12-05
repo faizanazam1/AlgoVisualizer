@@ -181,7 +181,6 @@ test('every control has an accessible name, and the step bar works from the keyb
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
   await expect(page.getByRole('slider', { name: 'Step scrubber' })).toBeVisible()
   await expect(page.getByRole('radiogroup', { name: 'Speed' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Hide code' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Python code' })).toBeVisible()
 
