@@ -1,12 +1,18 @@
-// Which Cards a Step shows (DESIGN.md sections 5 and 10; ticket 79, D106). A Structure (an indexed string too) is touched at
-// a Step when it changes there (changes.ts), or when the innermost Frame is a function's and one of its locals refers to one
-// of its members (a string: holds the string in its variable). Module locals do not touch anything: the module refers to
-// everything. The Structures are ranked by their last touch: the most recent is active, the one before it previous. The
-// ranking is worked out once per Trace (cached by TraceStore like changes.ts), so stepping never scans the Trace.
+// Which Cards a Step shows (DESIGN.md sections 5 and 10; ticket 79, D106). A Structure (an indexed string too) is touched at a
+// Step in one of three ways, the strongest first:
+//   - a change: it changes there (changes.ts): a heap delta on one of its objects, or its first appearance;
+//   - on the line: the source line of the innermost Frame names a local of that Frame that refers to one of its members
+//     (`for nxt in graph[node]` touches graph). The module Frame counts here too;
+//   - a reference: the innermost Frame is a function's and one of its locals refers to one of its members. The module
+//     Frame does not count here: the module refers to everything.
+// The most recent touch is what ranks a Structure: the later Step first, then the stronger way, then the later appearance,
+// then the higher index. A Structure drawn as an overlay on a grid (ticket 22) has no Card of its own: its touches count as
+// touches of the grid's Card. The touches are cached once per Trace (like changes.ts), and a query is a binary search per
+// Structure, so stepping never scans the Trace.
 //
-// The Cards drawn at a Step are those of the active and previous Structures and of the pinned ones; every other Card is
-// folded into one row (Canvas.tsx) until the user shows all of them. The Scene filters with focusedCanvasAt, so cards.ts
-// (canvasAt) is never changed for this.
+// The Cards drawn at a Step are those of the active and previous Cards and of the pinned ones; every other Card is folded
+// into one row (Canvas.tsx) until the user shows all of them. A Card the user hid is skipped in the ranking. The Scene filters
+// with focusedCanvasAt, so cards.ts (canvasAt) is not changed for this.
 import type { Frame } from '../trace/types'
 import type { TraceStore } from '../trace/traceStore'
 import { canvasAt, NO_CANVAS, type CanvasScene, type CardPref, type CardPrefs, type CardScene } from './cards'
@@ -15,20 +21,40 @@ import { structureChanges } from './changes'
 import { MODULE_FUNC } from './graphMarks'
 import { stringRefKey, stringStructuresOf, type StringStructure } from './strings'
 
-// The last touch of a Structure: the Step, and whether it was a change (a change beats a reference at the same Step).
-interface Touch {
-  readonly step: number
-  readonly change: boolean
+// How a Structure is touched at a Step, from the weakest to the strongest (see the header).
+const REFERENCE = 0
+const ON_LINE = 1
+const CHANGE = 2
+
+// The Steps (ascending) at which one Structure is touched, and how it is touched at each.
+interface Touches {
+  readonly steps: readonly number[]
+  readonly ranks: readonly number[]
+}
+
+// A Card that can be active or previous: a Structure that is not an overlay, with the overlays drawn on its Card.
+interface Entry {
+  readonly key: string
+  readonly appearsAt: number
+  readonly index: number
+  readonly overlays: readonly string[]
 }
 
 export interface FocusTable {
-  // Per Step: the key of the active Structure and of the previous one, or null.
-  readonly active: readonly (string | null)[]
-  readonly previous: readonly (string | null)[]
+  // The touches of every Structure, by key.
+  readonly touches: ReadonlyMap<string, Touches>
+  // The Cards: every Structure that is not an overlay.
+  readonly entries: readonly Entry[]
   // Every Structure key, heap Structures and indexed strings alike.
   readonly keys: readonly string[]
-  // The Card a Structure is drawn on, when it is not a Card of its own: an overlay (ticket 22) is drawn on its grid's Card.
+  // The Card a Structure is drawn on, when it is an overlay (ticket 22): its grid's Card.
   readonly cardOf: ReadonlyMap<string, string>
+}
+
+// The active and the previous Card at a Step (null when there is none), after the hidden Cards are skipped.
+export interface Focus {
+  readonly active: string | null
+  readonly previous: string | null
 }
 
 const cache = new WeakMap<TraceStore, FocusTable>()
@@ -40,80 +66,153 @@ export function focusOf(store: TraceStore): FocusTable {
   return table
 }
 
+// The identifiers of a source line that a name can be: not inside a string or a comment, and not an attribute (after a dot).
+function namesOf(line: string): string[] {
+  const code = line.replace(/'[^']*'|"[^"]*"/g, ' ').replace(/#.*$/, '')
+  return [...new Set(code.match(/(?<![\w.])[A-Za-z_]\w*/g) ?? [])]
+}
+
 function computeFocus(store: TraceStore): FocusTable {
   const analysis = analysisOf(store)
   const strings = stringStructuresOf(store)
   const changes = structureChanges(store)
+  const code = store.trace.code.split('\n')
 
-  // Where each Structure appears, and its index (the tie-break of a rank), by key.
-  const meta = new Map<string, { appearsAt: number; index: number }>()
+  // The Structure of a local of a Frame, by its key: a heap object, or an indexed string held by that (function, name).
   const keyOfIndex = new Map<number, string>()
   const cardOf = new Map<string, string>()
+  const overlaysOf = new Map<string, string[]>()
+  const meta = new Map<string, { appearsAt: number; index: number }>()
   for (const info of analysis.structures) {
     meta.set(info.key, { appearsAt: info.appearsAt, index: info.index })
     keyOfIndex.set(info.index, info.key)
-    if (info.overlayOn !== undefined) cardOf.set(info.key, info.overlayOn)
+    if (info.overlayOn !== undefined) {
+      cardOf.set(info.key, info.overlayOn)
+      overlaysOf.set(info.overlayOn, [...(overlaysOf.get(info.overlayOn) ?? []), info.key])
+    }
   }
   const stringAt = new Map<string, StringStructure>()
   for (const structure of strings) {
     meta.set(structure.key, { appearsAt: structure.runs[0].from, index: structure.index })
     stringAt.set(stringRefKey(structure.func, structure.keyVar), structure)
   }
+  const keyOfLocal = (frame: Frame, name: string): string | undefined => {
+    const value = frame.locals[name]
+    if (value === undefined) return undefined
+    if (value.k === 'ref') {
+      const index = analysis.structureOf.get(value.id)
+      return index === undefined ? undefined : keyOfIndex.get(index)
+    }
+    if (value.k === 'prim' && typeof value.v === 'string') return stringAt.get(stringRefKey(frame.func, name))?.key
+    return undefined
+  }
 
-  // The keys that change at each Step (changes.ts has them per key).
+  // The keys that change at each Step (changes.ts has them per key), and the names of each source line.
   const changedAt = new Map<number, string[]>()
   for (const [key, steps] of changes) {
     for (const k of steps) changedAt.set(k, [...(changedAt.get(k) ?? []), key])
   }
+  const namesAt = new Map<number, string[]>()
+  const namesOfLine = (line: number): string[] => {
+    let names = namesAt.get(line)
+    if (names === undefined) namesAt.set(line, (names = namesOf(code[line - 1] ?? '')))
+    return names
+  }
 
   const frames = new Map<number, Frame>()
-  const last = new Map<string, Touch>()
-  const active: (string | null)[] = []
-  const previous: (string | null)[] = []
+  const found = new Map<string, { steps: number[]; ranks: number[] }>()
   store.trace.steps.forEach((step, k) => {
     for (const [key, frame] of Object.entries(step.frameDelta)) frames.set(Number(key), frame)
-    // The Structures touched at this Step: `true` for a change, `false` for a reference. A change is recorded first.
-    const touched = new Map<string, boolean>()
-    for (const key of changedAt.get(k) ?? []) touched.set(key, true)
+    // The strongest way each Structure is touched at this Step.
+    const touched = new Map<string, number>()
+    const touch = (key: string | undefined, rank: number) => {
+      if (key !== undefined && rank > (touched.get(key) ?? -1)) touched.set(key, rank)
+    }
+    for (const key of changedAt.get(k) ?? []) touch(key, CHANGE)
     const inner = step.stack.length > 0 ? frames.get(step.stack[step.stack.length - 1]) : undefined
-    if (inner !== undefined && inner.func !== MODULE_FUNC) {
-      for (const [name, value] of Object.entries(inner.locals)) {
-        if (value.k === 'ref') {
-          const index = analysis.structureOf.get(value.id)
-          const key = index === undefined ? undefined : keyOfIndex.get(index)
-          if (key !== undefined && !touched.has(key)) touched.set(key, false)
-        } else if (value.k === 'prim' && typeof value.v === 'string') {
-          const structure = stringAt.get(stringRefKey(inner.func, name))
-          if (structure !== undefined && !touched.has(structure.key)) touched.set(structure.key, false)
-        }
+    if (inner !== undefined) {
+      for (const name of namesOfLine(inner.line)) touch(keyOfLocal(inner, name), ON_LINE)
+      if (inner.func !== MODULE_FUNC) {
+        for (const name of Object.keys(inner.locals)) touch(keyOfLocal(inner, name), REFERENCE)
       }
     }
-    for (const [key, change] of touched) last.set(key, { step: k, change })
-
-    // The two most recent Structures: a later Step first, then a change, then the later appearance, then the higher index.
-    let best: string | null = null
-    let second: string | null = null
-    for (const [key, touch] of last) {
-      if (best === null || ranksAbove(key, touch, best, last.get(best)!, meta)) {
-        second = best
-        best = key
-      } else if (second === null || ranksAbove(key, touch, second, last.get(second)!, meta)) {
-        second = key
-      }
+    for (const [key, rank] of touched) {
+      const entry = found.get(key) ?? { steps: [], ranks: [] }
+      entry.steps.push(k)
+      entry.ranks.push(rank)
+      found.set(key, entry)
     }
-    active.push(best)
-    previous.push(second)
   })
-  return { active, previous, keys: [...meta.keys()], cardOf }
+
+  const entries: Entry[] = analysis.structures
+    .filter((info) => info.overlayOn === undefined)
+    .map((info) => ({ key: info.key, appearsAt: info.appearsAt, index: info.index, overlays: overlaysOf.get(info.key) ?? [] }))
+  for (const structure of strings) {
+    entries.push({ key: structure.key, appearsAt: structure.runs[0].from, index: structure.index, overlays: [] })
+  }
+  return { touches: found, entries, keys: [...meta.keys()], cardOf }
 }
 
-function ranksAbove(a: string, at: Touch, b: string, bt: Touch, meta: ReadonlyMap<string, { appearsAt: number; index: number }>): boolean {
-  if (at.step !== bt.step) return at.step > bt.step
-  if (at.change !== bt.change) return at.change
-  const ma = meta.get(a)!
-  const mb = meta.get(b)!
-  if (ma.appearsAt !== mb.appearsAt) return ma.appearsAt > mb.appearsAt
-  return ma.index > mb.index
+// The last touch of a Structure at or before Step k, or null before it is first touched.
+function lastTouch(touches: Touches | undefined, k: number): { step: number; rank: number } | null {
+  if (touches === undefined) return null
+  let lo = 0
+  let hi = touches.steps.length - 1
+  let at = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (touches.steps[mid] <= k) {
+      at = mid
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  return at < 0 ? null : { step: touches.steps[at], rank: touches.ranks[at] }
+}
+
+// The active and the previous Card at Step k (ticket 79, D106). A Card's last touch is the latest of its own and of the
+// overlays drawn on it that the user has not hidden. A hidden Card is skipped, so the next two are chosen.
+export function focusAt(store: TraceStore, k: number, prefs: CardPrefs): Focus {
+  const table = focusOf(store)
+  let best: Ranked | null = null
+  let second: Ranked | null = null
+  for (const entry of table.entries) {
+    if (prefs[entry.key]?.hidden === true) continue
+    let touch = lastTouch(table.touches.get(entry.key), k)
+    for (const overlay of entry.overlays) {
+      if (prefs[overlay]?.hidden === true) continue
+      const other = lastTouch(table.touches.get(overlay), k)
+      if (other !== null && (touch === null || other.step > touch.step || (other.step === touch.step && other.rank > touch.rank))) {
+        touch = other
+      }
+    }
+    if (touch === null) continue
+    const ranked: Ranked = { key: entry.key, step: touch.step, rank: touch.rank, appearsAt: entry.appearsAt, index: entry.index }
+    if (best === null || ranksAbove(ranked, best)) {
+      second = best
+      best = ranked
+    } else if (second === null || ranksAbove(ranked, second)) {
+      second = ranked
+    }
+  }
+  return { active: best?.key ?? null, previous: second?.key ?? null }
+}
+
+interface Ranked {
+  readonly key: string
+  readonly step: number
+  readonly rank: number
+  readonly appearsAt: number
+  readonly index: number
+}
+
+// Whether `a` ranks above `b`: a later Step, then a stronger touch, then the later appearance, then the higher index.
+function ranksAbove(a: Ranked, b: Ranked): boolean {
+  if (a.step !== b.step) return a.step > b.step
+  if (a.rank !== b.rank) return a.rank > b.rank
+  if (a.appearsAt !== b.appearsAt) return a.appearsAt > b.appearsAt
+  return a.index > b.index
 }
 
 export interface FoldedCards {
@@ -131,13 +230,9 @@ export const NO_FOCUSED_CANVAS: FocusedCanvas = { ...NO_CANVAS, folded: null }
 // The keys of the Cards that stay drawn at Step k: the Cards of the active and previous Structures, and of the pinned ones.
 function shownCardKeys(store: TraceStore, k: number, prefs: CardPrefs): Set<string> {
   const table = focusOf(store)
-  const structures = [table.active[k], table.previous[k], ...table.keys.filter((key) => prefs[key]?.pinned === true)]
-  return new Set(structures.flatMap((key) => (key === null ? [] : [table.cardOf.get(key) ?? key])))
-}
-
-// The Card key a Structure is drawn on (its own key, or its grid's for an overlay). The Scene uses it for the Value strip.
-export function cardKeyOf(store: TraceStore, key: string): string {
-  return focusOf(store).cardOf.get(key) ?? key
+  const { active, previous } = focusAt(store, k, prefs)
+  const pinned = table.keys.filter((key) => prefs[key]?.pinned === true)
+  return new Set([active, previous, ...pinned].flatMap((key) => (key === null ? [] : [table.cardOf.get(key) ?? key])))
 }
 
 // The Cards drawn at Step k (canvasAt), after folding. `open` is the user's "Show all" choice: then every Card is drawn and the

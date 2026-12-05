@@ -8,8 +8,9 @@ import { TraceStore } from '../trace/traceStore'
 import { selectScene } from '../app/scene'
 import { reducer } from '../app/store'
 import { analysisOf } from './analysis'
+import { structureChanges } from './changes'
 import { canvasAt } from './cards'
-import { focusedCanvasAt, focusOf } from './focus'
+import { focusAt, focusedCanvasAt } from './focus'
 
 const NAME = 'user_merge_sort_pipeline'
 const store = new TraceStore(loadFixture(NAME))
@@ -61,7 +62,7 @@ describe('focus on the user merge sort pipeline (ticket 79)', () => {
     for (const k of inSearch) {
       const sorted = keyOfLocal(moduleFrame(k), 'sorted_data')
       expect(keyOfLocal(innermost(k), 'arr'), `Step ${k}`).toBe(sorted)
-      expect(focusOf(store).active[k], `Step ${k}`).toBe(sorted)
+      expect(focusAt(store, k, {}).active, `Step ${k}`).toBe(sorted)
     }
   })
 
@@ -71,11 +72,11 @@ describe('focus on the user merge sort pipeline (ticket 79)', () => {
       return frame.line === 94 && frame.locals.frequencies?.k === 'ref'
     })
     expect(inLoop.length).toBeGreaterThan(0)
-    const table = focusOf(store)
     for (const k of inLoop) {
       const frame = moduleFrame(k)
-      expect(table.active[k], `Step ${k}`).toBe(keyOfLocal(frame, 'frequencies'))
-      expect(table.previous[k], `Step ${k}`).toBe(keyOfLocal(frame, 'sorted_data'))
+      const focus = focusAt(store, k, {})
+      expect(focus.active, `Step ${k}`).toBe(keyOfLocal(frame, 'frequencies'))
+      expect(focus.previous, `Step ${k}`).toBe(keyOfLocal(frame, 'sorted_data'))
     }
   })
 
@@ -139,5 +140,71 @@ describe('the Scene and the Show all choice (ticket 79)', () => {
 
     const again = selectScene(reducer(reducer(jumped, { type: 'allCardsToggled' }), { type: 'allCardsToggled' })).canvas
     expect(again.cards.map((card) => card.key)).toEqual(folded.cards.map((card) => card.key))
+  })
+})
+
+// The gallery's shortest path BFS: `for nxt in graph[node]` reads the graph on its line (ticket 79, D106, on the line).
+describe('the BFS gallery program (ticket 79)', () => {
+  const bfs = new TraceStore(loadFixture('gallery_shortest_path_bfs'))
+  const graph = 'shortest_path::graph'
+  const queue = 'shortest_path::queue'
+  const onLine = (k: number, line: number) => {
+    const frame = bfs.stackAt(k).at(-1)!
+    return frame.func === 'shortest_path' && frame.line === line
+  }
+  const stepsOnLine = (line: number) => {
+    const found: number[] = []
+    for (let k = 0; k < bfs.length; k++) if (onLine(k, line)) found.push(k)
+    return found
+  }
+
+  it('the graph is active on the for line that reads it, when nothing changed on that Step', () => {
+    const forLine = stepsOnLine(15).filter((k) => focusAt(bfs, k, {}).active === graph)
+    expect(forLine.length).toBeGreaterThan(0)
+    for (const k of forLine) expect(changesAt(bfs, k, graph), `Step ${k}`).toBe(false)
+  })
+
+  it('the graph is previous on the for line after the queue changed, the queue being active', () => {
+    const after = stepsOnLine(15).filter((k) => focusAt(bfs, k, {}).previous === graph)
+    expect(after.length).toBeGreaterThan(0)
+    for (const k of after) {
+      expect(focusAt(bfs, k, {}).active, `Step ${k}`).toBe(queue)
+      expect(changesAt(bfs, k, queue), `Step ${k}`).toBe(true)
+    }
+  })
+})
+
+// Whether a Structure changes at Step k (changes.ts).
+function changesAt(store: TraceStore, k: number, key: string): boolean {
+  return (structureChanges(store).get(key) ?? []).includes(k)
+}
+
+describe('a hidden Card in the ranking (ticket 79, D106)', () => {
+  it('a hidden active Card is skipped: the two next most recent Cards are active and previous', () => {
+    const last = store.length - 1
+    const focus = focusAt(store, last, {})
+    expect(focus.active).not.toBeNull()
+    const hidden = focusAt(store, last, { [focus.active!]: { hidden: true } })
+    expect(hidden.active).toBe(focus.previous)
+    expect(hidden.previous).not.toBe(focus.active)
+    expect(hidden.previous).not.toBeNull()
+    const drawn = focusedCanvasAt(store, last, { [focus.active!]: { hidden: true } }, false).cards.map((card) => card.key)
+    expect(drawn).not.toContain(focus.active)
+    expect(drawn).toContain(hidden.active)
+  })
+})
+
+describe('an overlay on a grid (ticket 79, D106)', () => {
+  // Number of Islands draws the visited set on the grid (ticket 22): the set's changes are the grid's touches.
+  const islands = new TraceStore(loadFixture('gallery_number_of_islands'))
+  const overlay = analysisOf(islands).structures.find((info) => info.overlayOn !== undefined)!
+
+  it('an overlaid set changing at a Step makes its grid the active Card there', () => {
+    const changes = structureChanges(islands).get(overlay.key) ?? []
+    expect(changes.length).toBeGreaterThan(0)
+    for (const k of changes) {
+      expect(focusAt(islands, k, {}).active, `Step ${k}`).toBe(overlay.overlayOn)
+      expect(focusedCanvasAt(islands, k, {}, false).cards.map((card) => card.key), `Step ${k}`).toContain(overlay.overlayOn)
+    }
   })
 })

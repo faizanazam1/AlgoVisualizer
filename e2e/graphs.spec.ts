@@ -50,7 +50,6 @@ test('a BFS over an adjacency dict is a graph: its arrows, its mutual pair, the 
   await expect(page.getByTestId('step-label')).toHaveText(/Step 1 of/)
   const scrubber = page.getByTestId('scrubber')
   await scrubber.fill(await scrubber.getAttribute('max') ?? '0')
-  await showAllCards(page)
 
   // At the last Step the dict is still a module variable, so its graph is drawn with all its vertices and arrows: 0->1,
   // 1->2, and the pair 0 and 2, which is one mutual edge with no arrowheads.
