@@ -140,6 +140,21 @@ describe('Scene: banners', () => {
   })
 })
 
+describe('Scene: Python failing to load (ticket 76, D103)', () => {
+  it('shows a banner and a Retry Run button while the runner has failed, and neither otherwise', () => {
+    const failed = { ...initialState(), runner: { phase: 'failed' as const, steps: 0, message: 'Failed to fetch pyodide.mjs' } }
+    expect(scene(failed).banners).toContainEqual({
+      kind: 'python_failed',
+      tone: 'error',
+      text: 'Python failed to load: Failed to fetch pyodide.mjs. Reload the page to try again.',
+    })
+    expect(scene(failed).run).toEqual({ enabled: true, label: 'Retry' })
+    const ready = { ...initialState(), runner: { phase: 'ready' as const, steps: 0 } }
+    expect(scene(ready).banners.map((banner) => banner.kind)).not.toContain('python_failed')
+    expect(scene(initialState()).banners.map((banner) => banner.kind)).not.toContain('python_failed')
+  })
+})
+
 describe('Scene: the Run button', () => {
   it('is enabled when idle, and labelled while a run waits for Python or is running', () => {
     expect(scene({ ...initialState(), runner: { phase: 'ready', steps: 0 } }).run).toEqual({ enabled: true, label: 'Run' })

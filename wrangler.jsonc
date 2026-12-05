@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "algovisualizer",
   "compatibility_date": "2026-11-01",
-  "assets": {
-    "not_found_handling": "single-page-application"
-  }
+  // No not_found_handling (ticket 76, D103): the app has no client routes (share links are #s= hashes), so a missing file
+  // is a 404, never index.html served in place of a script a stale tab asks for.
+  "assets": {}
 }

@@ -38,6 +38,7 @@ export type BannerKind =
   | 'share_error'
   | 'long_share_link'
   | 'tracing_stopped'
+  | 'python_failed'
 
 export interface Banner {
   kind: BannerKind
@@ -202,6 +203,14 @@ export function selectScene(state: AppState): Scene {
     })
   }
   if (stale) banners.push({ kind: 'stale', tone: 'info', text: 'Code changed. Run again to see the new Trace.' })
+  // The header shows no Python status (D102), so a load failure is a banner (ticket 76, D103).
+  if (state.runner.phase === 'failed') {
+    banners.push({
+      kind: 'python_failed',
+      tone: 'error',
+      text: `Python failed to load: ${(state.runner.message ?? 'unknown error').replace(/\.$/, '')}. Reload the page to try again.`,
+    })
+  }
   if (state.shareLinkRejected) banners.push({ kind: 'share_error', tone: 'error', text: SHARE_ERROR_MESSAGE })
   const share = shareLinkOf(state)
   if (share.long) {
@@ -269,7 +278,7 @@ export function selectScene(state: AppState): Scene {
     run: {
       enabled: limit === null && placeholder === null && !state.busy,
       // The header shows no Python status (ticket 75, D102), so Run says when Python is still loading.
-      label: state.busy ? busyLabel : loading ? 'Loading Python…' : 'Run',
+      label: state.busy ? busyLabel : loading ? 'Loading Python…' : state.runner.phase === 'failed' ? 'Retry' : 'Run',
     },
     banners,
     stale,
