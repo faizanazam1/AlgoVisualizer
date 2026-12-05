@@ -3,7 +3,8 @@
 // dashed and bowed further, so the kinds differ by line style, not only colour. Nodes are keyed by Heap object id and
 // slide to their new place (useMotion), and every arrow is redrawn each frame from the same in-between places, so it stays
 // on its nodes (ticket 61); the Labels of the Selected Frame are tags stacked above the node they point at, moving with it,
-// and curved arrows keep to the lanes between columns and the room above the tags (ticket 60).
+// and curved arrows keep to the lanes between columns and the room above the tags (ticket 60). A list handle (a wrapper
+// object holding the chain) is not a node: its caption shows above the chain, and its attributes are tags (ticket 77).
 import type { LinkedBody } from '../structures/cards'
 import type { LinkKind } from '../structures/linkedList'
 import { linkedEdgePath, linkedTagBoxes, NODE_HEIGHT, NODE_WIDTH } from '../structures/linkedList'
@@ -78,6 +79,11 @@ export function LinkedListView({ body, highlight }: { body: LinkedBody; highligh
           </div>
         </div>
       ))}
+      {body.caption !== null && (
+        <span data-testid="linked-caption" className="absolute left-0 top-0 whitespace-nowrap text-xs leading-4 text-neutral-600 dark:text-neutral-400">
+          {body.caption}
+        </span>
+      )}
     </div>
   )
 }

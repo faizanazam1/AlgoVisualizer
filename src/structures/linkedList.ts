@@ -13,6 +13,12 @@
 // Layout: `next` links make the chains. Each chain is one row, left to right; a chain starts at a node no other node
 // links to (or, in a cycle, at its lowest id). A link that joins a node already placed (a shared tail, a cycle back)
 // is drawn as an arrow to that node, so rows link up. A node is keyed by its Heap id, so it animates between Steps.
+//
+// List handles (ticket 77, D104): a wrapper object that holds the chain (`LinkedList` with `head`) is not a node. It is a
+// list handle: an instance that is not a list node and holds a list node directly, or is of a class that does at some
+// Step (`listHandleClassesOf`, so a handle with `head = None` is one too). A handle is not drawn; the chain is, under
+// a caption of the handle (`LinkedList (size=3)`), and each attribute that refers to a node is a tag on that node
+// (`.head`, `.tail`). The chain's Structure is a linked list when every member is a node or a handle.
 import type { HeapObj, Step, Value } from '../trace/types'
 import { NO_SIZE, type Size } from './layout'
 import type { Point } from './motion'
@@ -29,6 +35,8 @@ const LANE = 16
 const ARC_ROOM = 24
 // Between a node and the lowest tag of its stack.
 export const LABEL_GAP = 4
+// Room over the first row for the caption of a list handle (ticket 77): the same room a tree's caption has (tree.ts TOP).
+const CAPTION_ROOM = 24
 // Room under each row for the `prev` and extra arrows that bow under it: the deepest bow, its arrowhead and a margin, and
 // FAN_STEP more for each further extra arrow leaving one node (they fan out).
 const BELOW = 44
@@ -139,15 +147,86 @@ export interface LinkedContext {
   readonly heap: ReadonlyMap<number, HeapObj>
   // See linkNodeClasses.
   readonly nodeClasses: ReadonlySet<string>
+  // See listHandleClassesOf. Absent means no list handles, as in a check that has no wrapper classes to judge.
+  readonly listHandleClasses?: ReadonlySet<string>
 }
 
-// The linked-list Candidate (DESIGN.md section 6): every member of the Structure is a list node, or a node still
-// being built whose class is a list node class. A Structure with a container in it is not a linked list.
+// Whether a Heap object is a list node, a node still being built included: its class is a list node class (see the header).
+function isListNodeIn(obj: HeapObj, ctx: LinkedContext): boolean {
+  return isLinkNode(obj, ctx.heap) || (obj.t === 'instance' && !hasReference(obj) && ctx.nodeClasses.has(obj.cls))
+}
+
+// Whether an instance holds a list node directly in one of its attributes (ticket 77).
+function holdsListNode(obj: Instance, ctx: LinkedContext): boolean {
+  return Object.values(obj.attrs).some((value) => {
+    const id = instanceRefId(value, ctx.heap)
+    return id !== null && isLinkNode(ctx.heap.get(id)!, ctx.heap)
+  })
+}
+
+// A list handle (ticket 77, D104): an instance that is not a list node and holds a list node directly, or is of a list
+// handle class (so a handle with `head = None` is one).
+export function isListHandle(obj: HeapObj, ctx: LinkedContext): obj is Instance {
+  if (obj.t !== 'instance' || isListNodeIn(obj, ctx)) return false
+  return holdsListNode(obj, ctx) || (ctx.listHandleClasses?.has(obj.cls) ?? false)
+}
+
+// The classes that are list handle classes at some Step of the Trace (ticket 77), worked out once per Trace after
+// linkNodeClasses. A class that is a tree handle class (`treeHandles`) is never one.
+export function listHandleClassesOf(steps: readonly Step[], nodeClasses: ReadonlySet<string>, treeHandles: ReadonlySet<string>): ReadonlySet<string> {
+  const heap = new Map<number, HeapObj>()
+  const ctx: LinkedContext = { heap, nodeClasses }
+  const classes = new Set<string>()
+  for (const step of steps) {
+    for (const [key, obj] of Object.entries(step.heapDelta)) heap.set(Number(key), obj)
+    for (const obj of Object.values(step.heapDelta)) {
+      if (obj.t === 'instance' && !classes.has(obj.cls) && !treeHandles.has(obj.cls) && isListHandle(obj, ctx)) classes.add(obj.cls)
+    }
+  }
+  return classes
+}
+
+// The members (Heap ids) that are list nodes: every instance that is not a list handle. The chain is laid out from these.
+export function listNodeIdsOf(ids: readonly number[], ctx: LinkedContext): number[] {
+  return ids.filter((id) => {
+    const obj = ctx.heap.get(id)
+    return obj?.t === 'instance' && !isListHandle(obj, ctx)
+  })
+}
+
+// The list handles among the members (Heap ids), as Heap objects.
+export function listHandlesOf(ids: readonly number[], ctx: LinkedContext): Instance[] {
+  return ids.flatMap((id) => {
+    const obj = ctx.heap.get(id)
+    return obj !== undefined && isListHandle(obj, ctx) ? [obj] : []
+  })
+}
+
+// The tags the list handles put on the list nodes they refer to (ticket 77, D104): one per attribute that refers to a list
+// node, named `.attr` (a leading dot, so it reads as an attribute, not a variable), in attribute order. A Map from node id.
+export function handleTagsOf(handles: readonly Instance[], ctx: LinkedContext): Map<number, string[]> {
+  const tags = new Map<number, string[]>()
+  for (const handle of handles) {
+    for (const [name, value] of Object.entries(handle.attrs)) {
+      const id = instanceRefId(value, ctx.heap)
+      if (id === null || !isListNodeIn(ctx.heap.get(id)!, ctx)) continue
+      tags.set(id, [...(tags.get(id) ?? []), `.${name}`])
+    }
+  }
+  return tags
+}
+
+// The linked-list Candidate (DESIGN.md section 6, ticket 77): every member of the Structure is a list node (a node still
+// being built included) or a list handle, and there is a list node, or every member is a handle of a list handle class (a
+// list with no node yet). A Structure with a container in it is not a linked list.
 export function holdsAsLinkedList(members: readonly HeapObj[], ctx: LinkedContext): boolean {
-  return members.every(
-    (obj) =>
-      isLinkNode(obj, ctx.heap) || (obj.t === 'instance' && !hasReference(obj) && ctx.nodeClasses.has(obj.cls)),
-  ) && members.length > 0
+  if (members.length === 0) return false
+  let nodes = 0
+  for (const obj of members) {
+    if (isListNodeIn(obj, ctx)) nodes++
+    else if (!isListHandle(obj, ctx)) return false
+  }
+  return nodes > 0 || members.every((obj) => obj.t === 'instance' && (ctx.listHandleClasses?.has(obj.cls) ?? false))
 }
 
 // The values a node shows as text: its attributes that are not links, the chain attribute `chain` (from
@@ -166,10 +245,12 @@ export function extraLinkCount(obj: HeapObj, heap: ReadonlyMap<number, HeapObj>)
   return Object.entries(obj.attrs).filter(([name, value]) => name !== next && name !== 'prev' && instanceRefId(value, heap) !== null).length
 }
 
-// Lays out the instance Heap objects `ids` as chains of nodes, with their arrows, in the room reserved over the Trace.
+// Lays out the instance Heap objects `ids` as chains of nodes, with their arrows, in the room reserved over the Trace. The
+// ids are the list nodes (listNodeIdsOf): a list handle is never drawn as a node.
 export function layoutLinked(ids: readonly number[], heap: ReadonlyMap<number, HeapObj>, room: LinkedRoom = NO_LINKED_ROOM): LinkedLayout {
   const ordered = ids.filter((id) => heap.get(id)?.t === 'instance').sort((a, b) => a - b)
-  if (ordered.length === 0) return { nodes: [], edges: [], size: NO_SIZE, doubly: false }
+  // A list with no node yet is drawn as one empty node's room, so its caption (ticket 77) keeps its place.
+  if (ordered.length === 0) return { nodes: [], edges: [], size: room.caption ? linkedSize(1, 1, room) : NO_SIZE, doubly: false }
   const members = new Set(ordered)
 
   const raw: { from: number; to: number; kind: LinkKind }[] = []
@@ -211,7 +292,7 @@ export function layoutLinked(ids: readonly number[], heap: ReadonlyMap<number, H
   const geo = linkedGeometry(room)
   const nodes: LinkedNode[] = ordered.map((id) => {
     const { row, col } = placed.get(id)!
-    return { id, row, col, x: geo.padX + col * geo.pitch, y: row * geo.rowPitch + geo.nodeTop }
+    return { id, row, col, x: geo.padX + col * geo.pitch, y: geo.top + row * geo.rowPitch + geo.nodeTop }
   })
   const at = new Map(nodes.map((node) => [node.id, node]))
   // Arrows into one node from above, and extra arrows out of one node, are numbered so that they fan out.
@@ -250,17 +331,22 @@ export function layoutLinked(ids: readonly number[], heap: ReadonlyMap<number, H
 export interface LinkedRoom {
   readonly labels: LabelRoom
   readonly fan: number
+  // Whether a list handle is a member at some Step, so the first row keeps room for its caption (ticket 77).
+  readonly caption?: boolean
 }
 
 export const NO_LINKED_ROOM: LinkedRoom = { labels: NO_ROOM, fan: 0 }
 
 // The numbers a layout with this room uses. A row band is, from the top: the level room of curved `next` arrows, the tag
-// stacks, the nodes, and the room for the arrows that bow under the row.
+// stacks, the nodes, and the room for the arrows that bow under the row. Above the first band is the caption room, when
+// a list handle is drawn.
 interface LinkedGeometry {
   // From one column to the next, and the clear gap between two nodes.
   readonly pitch: number
   readonly gap: number
   readonly padX: number
+  // The room above the first row band, for a caption (0 without one).
+  readonly top: number
   // The top of a node within its row band, and the height of a band.
   readonly nodeTop: number
   readonly rowPitch: number
@@ -271,14 +357,21 @@ function linkedGeometry(room: LinkedRoom): LinkedGeometry {
   const gap = pitch - NODE_WIDTH
   const labels = room.labels.count > 0 ? stackHeight(room.labels.count) + LABEL_GAP : 0
   const below = BELOW + FAN_STEP * Math.max(0, room.fan - 1)
-  return { pitch, gap, padX: gap / 2 + 8, nodeTop: ARC_ROOM + labels, rowPitch: ARC_ROOM + labels + NODE_HEIGHT + below }
+  return {
+    pitch,
+    gap,
+    padX: gap / 2 + 8,
+    top: room.caption ? CAPTION_ROOM : 0,
+    nodeTop: ARC_ROOM + labels,
+    rowPitch: ARC_ROOM + labels + NODE_HEIGHT + below,
+  }
 }
 
 // The content size of a linked list with `cols` nodes in its longest row and `rows` rows.
 export function linkedSize(cols: number, rows: number, room: LinkedRoom): Size {
   if (cols === 0 || rows === 0) return NO_SIZE
   const geo = linkedGeometry(room)
-  return { width: 2 * geo.padX + cols * NODE_WIDTH + (cols - 1) * geo.gap, height: rows * geo.rowPitch }
+  return { width: 2 * geo.padX + cols * NODE_WIDTH + (cols - 1) * geo.gap, height: geo.top + rows * geo.rowPitch }
 }
 
 // The boxes of a node's tags, top first (ticket 60): a stack centred over the node, its lowest tag LABEL_GAP above it.

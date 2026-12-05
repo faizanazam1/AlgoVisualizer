@@ -1,0 +1,1353 @@
+{
+ "code": "# Ticket 77: a LinkedList object with head, tail and size. Its caption shows the size, and both ends are tags:\n# `.head` on the first node and `.tail` on the last one (D104).\nclass Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\n\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n        self.tail = None\n        self.size = 0\n\n    def push(self, value):\n        node = Node(value)\n        if self.tail is None:\n            self.head = node\n        else:\n            self.tail.next = node\n        self.tail = node\n        self.size += 1\n\n\nqueue = LinkedList()\nqueue.push(1)\nqueue.push(2)\nqueue.push(3)\nprint(queue.size)\n",
+ "steps": [
+  {
+   "event": "line",
+   "line": 3,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 3,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 9,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 9,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 25,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 25,
+     "locals": {}
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 11,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "LinkedList.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 11,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 12,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "LinkedList.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 12,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 13,
+   "stack": [
+    1,
+    2
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "prim",
+       "v": null
+      },
+      "tail": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "2": {
+     "id": 2,
+     "func": "LinkedList.__init__",
+     "params": [
+      "self"
+     ],
+     "line": 13,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 13,
+   "stack": [
+    1,
+    2
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "prim",
+       "v": null
+      },
+      "tail": {
+       "k": "prim",
+       "v": null
+      },
+      "size": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 26,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 26,
+     "locals": {
+      "queue": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "4": {
+     "id": 4,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 2
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    3,
+    4
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 17,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 18,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 18,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "prim",
+       "v": null
+      },
+      "size": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 21,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 22,
+   "stack": [
+    1,
+    3
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 2
+      },
+      "size": {
+       "k": "prim",
+       "v": 0
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "3": {
+     "id": 3,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 22,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "node": {
+       "k": "ref",
+       "id": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 22,
+   "stack": [
+    1,
+    3
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 2
+      },
+      "size": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 27,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 27,
+     "locals": {
+      "queue": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "6": {
+     "id": 6,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 3
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    5,
+    6
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 17,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 20,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "2": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 1
+      },
+      "next": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 21,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 22,
+   "stack": [
+    1,
+    5
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 3
+      },
+      "size": {
+       "k": "prim",
+       "v": 1
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "5": {
+     "id": 5,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 22,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "node": {
+       "k": "ref",
+       "id": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 22,
+   "stack": [
+    1,
+    5
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 3
+      },
+      "size": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 28,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 28,
+     "locals": {
+      "queue": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 16,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 16,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 5,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {}
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 5,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 6,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "8": {
+     "id": 8,
+     "func": "Node.__init__",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 6,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 4
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 6,
+   "stack": [
+    1,
+    7,
+    8
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "4": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 3
+      },
+      "next": {
+       "k": "prim",
+       "v": null
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 17,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 17,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 20,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 20,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 21,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {
+    "3": {
+     "t": "instance",
+     "cls": "Node",
+     "attrs": {
+      "value": {
+       "k": "prim",
+       "v": 2
+      },
+      "next": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 21,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "line",
+   "line": 22,
+   "stack": [
+    1,
+    7
+   ],
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 4
+      },
+      "size": {
+       "k": "prim",
+       "v": 2
+      }
+     }
+    }
+   },
+   "frameDelta": {
+    "7": {
+     "id": 7,
+     "func": "LinkedList.push",
+     "params": [
+      "self",
+      "value"
+     ],
+     "line": 22,
+     "locals": {
+      "self": {
+       "k": "ref",
+       "id": 1
+      },
+      "value": {
+       "k": "prim",
+       "v": 3
+      },
+      "node": {
+       "k": "ref",
+       "id": 4
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 22,
+   "stack": [
+    1,
+    7
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {
+    "1": {
+     "t": "instance",
+     "cls": "LinkedList",
+     "attrs": {
+      "head": {
+       "k": "ref",
+       "id": 2
+      },
+      "tail": {
+       "k": "ref",
+       "id": 4
+      },
+      "size": {
+       "k": "prim",
+       "v": 3
+      }
+     }
+    }
+   },
+   "frameDelta": {}
+  },
+  {
+   "event": "line",
+   "line": 29,
+   "stack": [
+    1
+   ],
+   "heapDelta": {},
+   "frameDelta": {
+    "1": {
+     "id": 1,
+     "func": "<module>",
+     "params": [],
+     "line": 29,
+     "locals": {
+      "queue": {
+       "k": "ref",
+       "id": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "event": "return",
+   "line": 29,
+   "stack": [
+    1
+   ],
+   "returnValue": {
+    "k": "prim",
+    "v": null
+   },
+   "heapDelta": {},
+   "frameDelta": {},
+   "stdoutDelta": "3\n"
+  }
+ ],
+ "status": "ok",
+ "hints": {
+  "indexBindings": [],
+  "subscripts": [],
+  "usage": [],
+  "assignments": [
+   {
+    "func": "LinkedList.push",
+    "target": "node",
+    "line": 16,
+    "names": [
+     "value"
+    ]
+   },
+   {
+    "func": "<module>",
+    "target": "queue",
+    "line": 25,
+    "names": []
+   }
+  ],
+  "magic": [],
+  "forLoops": [],
+  "entry": []
+ }
+}
