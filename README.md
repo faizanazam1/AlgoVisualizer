@@ -120,23 +120,29 @@ AlgoVisualizer runs real Python in your browser using [Pyodide](https://pyodide.
 
 A watchdog stops any run that goes past 5 seconds and quietly restarts Python, so an accidental `while True:` can't hang the tab.
 
-The longer reasoning behind these choices lives in [`docs/adr/`](docs/adr/), and [`DESIGN.md`](DESIGN.md) is the full design, with every rule the detector follows.
-
 ## Running it locally
 
-You only need this if you want to work on AlgoVisualizer itself. The live site is the easiest way to use it.
-
-You'll need Node (LTS) and [uv](https://docs.astral.sh/uv/) (which installs Python 3.14 for you).
+The live site is the easiest way to use it, but you can also run your own copy. You'll need [Node](https://nodejs.org) (LTS) and an internet connection, since Python (Pyodide) is loaded from a CDN when the app starts.
 
 ```sh
+git clone https://github.com/faizanazam1/AlgoVisualizer.git
+cd AlgoVisualizer
 npm install
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173). To serve the production build instead, run `npm run build` and then `npm run preview`.
+
+### Running the tests
+
+The tests also need [uv](https://docs.astral.sh/uv/) (which installs Python 3.14 for you) and Playwright's Chromium:
+
+```sh
 npx playwright install chromium
 
 uv python install 3.14
 uv venv tracer/.venv --python 3.14
 uv pip install --python tracer/.venv -e "tracer[dev]"
-
-npm run dev
 ```
 
 | Command | What it does |
@@ -149,4 +155,4 @@ npm run dev
 | `npm run test:py` | Tracer tests (pytest on Python 3.14) |
 | `npm run fixtures` | Regenerate the recorded test runs in `fixtures/` |
 
-Built with React, TypeScript, Vite, Tailwind, CodeMirror and Pyodide, and hosted as a static site on Cloudflare Workers. GitHub Actions runs every test suite on each push and deploys `main` only when they all pass.
+Built with React, TypeScript, Vite, Tailwind, CodeMirror and Pyodide, and hosted as a static site on Cloudflare Workers.
